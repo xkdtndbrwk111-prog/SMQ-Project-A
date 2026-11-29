@@ -53,10 +53,10 @@ export function verifyRemoteRelease(active, report, runtimeIndex, contentCommit,
     const families=new Map();
     for(const question of d.questions){
       if(typeof question.familyId!=='string'||!question.familyId.trim())fail('QUESTION_FAMILY:'+id);
-      families.set(question.familyId,(families.get(question.familyId)||0)+1);
+      const family=question.familyId.trim();families.set(family,(families.get(family)||0)+1);
     }
     const sizes=[...families.values()];
-    const playableFamilies=new Set(d.questions.filter(q=>q.type==='MULTIPLE'||q.type==='OX').map(q=>q.familyId)).size;
+    const playableFamilies=new Set(d.questions.filter(q=>q.type==='MULTIPLE'||q.type==='OX').map(q=>q.familyId.trim())).size;
     const questionFamilySummary={totalFamilies:sizes.length,playableFamilies,linkedFamilies:sizes.filter(x=>x>1).length,
       linkedQuestions:sizes.filter(x=>x>1).reduce((a,b)=>a+b,0)};
     return {...e,packageSha256:p.sha256,contentPath:path,questionTypeCounts:typeCounts,questionFamilySummary};

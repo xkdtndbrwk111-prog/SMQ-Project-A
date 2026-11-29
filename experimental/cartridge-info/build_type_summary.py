@@ -19,9 +19,10 @@ for entry in catalog['entries']:
     for q in pkg['questions']:
         family=q.get('familyId')
         if not isinstance(family,str) or not family.strip():raise ValueError('missing familyId '+package_id)
+        family=family.strip()
         families[family]=families.get(family,0)+1
     out[package_id]={'sha256':sha,'questionCount':entry['questionCount'],'counts':counts,
-        'familySummary':{'totalFamilies':len(families),'playableFamilies':len({q['familyId'] for q in pkg['questions'] if q['type'] in ('MULTIPLE','OX')}),'linkedFamilies':sum(n>1 for n in families.values()),
+        'familySummary':{'totalFamilies':len(families),'playableFamilies':len({q['familyId'].strip() for q in pkg['questions'] if q['type'] in ('MULTIPLE','OX')}),'linkedFamilies':sum(n>1 for n in families.values()),
                          'linkedQuestions':sum(n for n in families.values() if n>1)}}
 blob=json.dumps(out,ensure_ascii=False,separators=(',',':'),sort_keys=True)
 pathlib.Path(sys.argv[3]).write_text('/* Generated from hash-verified packages; metadata only. */\nconst HOJA_QUESTION_TYPE_COUNTS_=Object.freeze('+blob+');\n')
