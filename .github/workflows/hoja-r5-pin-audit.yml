@@ -1,0 +1,38 @@
+name: HOJA R5 approved source pin audit
+on:
+  push:
+    branches: [work/soc5-r5-pin-audit-20261129]
+permissions:
+  contents: read
+jobs:
+  pins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          repository: xkdtndbrwk111-prog/HOJA-QUESTION-BANK
+          ref: e633427ceda62f27c0cadef60f7b3253c52b3265
+          path: qbank-source
+      - name: Build canonical index and verify all previous effective pins
+        run: |
+          set -euo pipefail
+          P=experimental/usage-v4-unified/approved-catalog
+          node "$P/build_approved_index.mjs" --qbank qbank-source --out "$RUNNER_TEMP/index"
+          node --input-type=module - "$RUNNER_TEMP/index/approved-source-index.json" "$P/deployment/hoja15-remote-release.json" <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const index=JSON.parse(fs.readFileSync(process.argv[2]));
+          const prior=JSON.parse(fs.readFileSync(process.argv[3]));
+          assert.equal(index.approvalUnits,38);assert.equal(index.approvalQuestions,1411);
+          assert.equal(prior.entries.length,34);
+          for(const e of prior.entries) assert.equal(index.entries.find(x=>x.cartridgeId===e.cartridgeId).effectiveSha256,e.effectiveSha256);
+          const added=index.entries.filter(e=>!prior.entries.some(x=>x.cartridgeId===e.cartridgeId));
+          assert.equal(added.length,4);
+          assert.equal(added.reduce((s,e)=>s+e.questionCount,0),216);
+          for(const e of added) console.log('R5_PIN '+JSON.stringify({id:e.cartridgeId,effectiveSha256:e.effectiveSha256,count:e.questionCount,mediaRights:e.mediaRights,unitTitle:e.unitTitle}));
+          console.log('R5_ALL_PREVIOUS_EFFECTIVE_PINS_PASS');
+          JS
