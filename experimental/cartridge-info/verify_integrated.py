@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Rebuild twice and verify both GAS head inputs fail closed on modification."""
+import hashlib,json,pathlib,subprocess,sys,tempfile
+if len(sys.argv)!=3:raise SystemExit('usage: verify_integrated.py BASE_GAME BASE_CODE')
+base=pathlib.Path(sys.argv[1]);code=pathlib.Path(sys.argv[2]);builder=pathlib.Path(__file__).with_name('build_integrated.py')
+with tempfile.TemporaryDirectory() as td:
+    d=pathlib.Path(td);outputs=[]
+    for n in ('first','second'):
+        p=subprocess.run([sys.executable,str(builder),str(base),str(code),str(d/n)],capture_output=True,text=True,check=True)
+        outputs.append(json.loads(p.stdout))
+    assert outputs[0]==outputs[1], 'NONDETERMINISTIC_BUILD'
+    altered_game=d/'altered-game';altered_game.write_bytes(base.read_bytes()+b' ')
+    altered_code=d/'altered-code';altered_code.write_bytes(code.read_bytes()+b' ')
+    for i,g,c in [(1,altered_game,code),(2,base,altered_code)]:
+        p=subprocess.run([sys.executable,str(builder),str(g),str(c),str(d/('bad'+str(i)))],capture_output=True,text=True)
+        assert p.returncode!=0,'TAMPERED_BASE_ACCEPTED'
+    print(json.dumps({'status':'PASS','files':outputs[0],'tamperedInputsRejected':True},indent=2))
