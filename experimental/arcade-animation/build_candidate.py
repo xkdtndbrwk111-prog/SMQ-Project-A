@@ -32,7 +32,7 @@ def injection():
         lines.append(' s=substituteOnce(s,%s,%s);' % (js_string(old), js_string(new)))
     once('      const b=e.bodyObj.body;e.step++;',
          '      const b=e.bodyObj.body;e.step++;\n'
-         '      e.hojaVisualStep=(e.hojaVisualStep||0)+hojaArcadeClockDelta(delta,this.game.loop,document.visibilityState)*0.06;')
+         '      e.hojaVisualStep=(Number.isFinite(e.hojaVisualStep)?e.hojaVisualStep:e.step-1)+hojaArcadeClockDelta(delta,this.game.loop,document.visibilityState)*0.06;')
     once('    e.timer=700;e.shellTimer=0;e.step=0;e.dashStart=0;e.riseTarget=0;',
          '    e.timer=700;e.shellTimer=0;e.step=0;e.hojaVisualStep=0;e.dashStart=0;e.riseTarget=0;')
     for old, count in VISUAL_EXPRESSIONS:

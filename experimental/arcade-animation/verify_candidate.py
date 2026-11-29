@@ -29,7 +29,7 @@ r=subprocess.run(['node','-e',program],input=json.dumps({'source':inner,'inject'
 patched=json.loads(r.stdout)['patched']
 for old,_ in b.VISUAL_EXPRESSIONS:
     patched=patched.replace(old.replace('e.step','e.hojaVisualStep'),old)
-patched=patched.replace('      e.hojaVisualStep=(e.hojaVisualStep||0)+hojaArcadeClockDelta(delta,this.game.loop,document.visibilityState)*0.06;\n','')
+patched=patched.replace('      e.hojaVisualStep=(Number.isFinite(e.hojaVisualStep)?e.hojaVisualStep:e.step-1)+hojaArcadeClockDelta(delta,this.game.loop,document.visibilityState)*0.06;\n','')
 patched=patched.replace('e.step=0;e.hojaVisualStep=0;e.dashStart=0;', 'e.step=0;e.dashStart=0;')
 assert patched == inner, 'Nonvisual inner source changed'
 print('PASS: deterministic candidate, tampered base rejected, actual inner anchors, exact reverse diff')
