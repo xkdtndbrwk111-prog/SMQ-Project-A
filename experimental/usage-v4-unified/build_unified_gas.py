@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GAS = Path(__file__).resolve().parent / 'gas'
 VER = ROOT / 'versions' / '2.0.0'
-FILES = ['appsscript.json', 'Code.gs', 'ApprovedActiveCatalog.gs', 'UsageV4Core.gs', 'UsageV4Public.gs', 'UsageV4Unified.gs', 'Hoja15Join.gs', 'Stats.html']
+FILES = ['appsscript.json', 'Code.gs', 'QuestionTypeSummary.gs', 'ApprovedActiveCatalog.gs', 'UsageV4Core.gs', 'UsageV4Public.gs', 'UsageV4Unified.gs', 'Hoja15Join.gs', 'Stats.html']
 TELEMETRY_OPEN = b'<script id="hojaProdUsageTelemetry">'
 
 def game_bytes():
