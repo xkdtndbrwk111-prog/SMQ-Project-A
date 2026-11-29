@@ -51,6 +51,8 @@ These are milliseconds per animation frame if the existing update-count constant
 
 The original natural-navigation regression `verify_arcade_question.py` passed entry and left/right movement, but repeatedly fell in one area and ended `ARCADE_PLAYER_QUESTION_NOT_REACHED`. It did not reach the question and is not a pass. This observation alone does not establish a candidate regression; a separate fixture teleported the player onto an actual balloon and passed collision, an OX correct answer, countdown freeze/resume, intro restart and SFX request checks. This fixture is `verify_question_fixture.py` and does not establish natural navigation or audible hardware output.
 
+Representative `sci5-s2-heat-common` solo and two-player team browser tests passed (2 flows; the team test checks question presentation, not a complete match). An isolated cache test passed 29 units / 899 questions, direct and pinned relay retrieval, and reload without downloads; mock-local services only. Raw timing summaries are in `browser-measurements.json`. A 3-second-per-stage test using the QA stage-start API observed texture changes from all 9 spawned types; see `stage-samples.json`. It did not exercise all states, combat, natural progression or verify physical motion.
+
 ## Outstanding — no completion claim
 
 - Confirm the historical device/display rate if an exact previously experienced wall-clock rate is required; version 406 itself varies with FPS, so do not claim one unique measured historical rate.

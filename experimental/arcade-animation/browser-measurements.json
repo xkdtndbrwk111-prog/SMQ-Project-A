@@ -1,0 +1,173 @@
+{
+  "note": "Controlled child-frame timer; requested rates were not physical refresh rates. Random spawns; only a sampled texture per key.",
+  "results": [
+    {
+      "sample": "animation-v406-60.json",
+      "requestedFps": 60,
+      "actualFps": 53.982455701886835,
+      "durationMs": 8002.60000000149,
+      "errors": [],
+      "frameIntervals": {
+        "martianRun": null,
+        "roachRun": {
+          "count": 72,
+          "medianMs": 112.5,
+          "meanMs": 110.98611111111111
+        },
+        "balloonFly": {
+          "count": 43,
+          "medianMs": 186.30000000447035,
+          "meanMs": 185.42093023259278
+        }
+      }
+    },
+    {
+      "sample": "animation-v406-120.json",
+      "requestedFps": 120,
+      "actualFps": 95.81391862685753,
+      "durationMs": 8005.10000000149,
+      "errors": [],
+      "frameIntervals": {
+        "martianRun": null,
+        "roachRun": {
+          "count": 127,
+          "medianMs": 63.100000001490116,
+          "meanMs": 62.59921259843693
+        },
+        "balloonFly": {
+          "count": 77,
+          "medianMs": 104.89999999850988,
+          "meanMs": 103.76363636359766
+        }
+      }
+    },
+    {
+      "sample": "animation-head-60.json",
+      "requestedFps": 60,
+      "actualFps": 56.980056980025154,
+      "durationMs": 8002.80000000447,
+      "errors": [],
+      "frameIntervals": {
+        "martianRun": {
+          "count": 51,
+          "medianMs": 157,
+          "meanMs": 156.15294117655824
+        },
+        "roachRun": {
+          "count": 19,
+          "medianMs": 104.5,
+          "meanMs": 101.7210526317358
+        },
+        "balloonFly": {
+          "count": 46,
+          "medianMs": 174.60000000149012,
+          "meanMs": 172.72608695648935
+        }
+      }
+    },
+    {
+      "sample": "animation-head-120.json",
+      "requestedFps": 120,
+      "actualFps": 107.10090229692334,
+      "durationMs": 8001.80000000447,
+      "errors": [],
+      "frameIntervals": {
+        "martianRun": {
+          "count": 94,
+          "medianMs": 83.29999999701977,
+          "meanMs": 84.05744680849479
+        },
+        "roachRun": null,
+        "balloonFly": {
+          "count": 86,
+          "medianMs": 92.39999999850988,
+          "meanMs": 92.85930232556407
+        }
+      }
+    },
+    {
+      "sample": "animation-candidate-phase-30.json",
+      "requestedFps": 30,
+      "actualFps": 26.366101440778472,
+      "durationMs": 8002.69999999553,
+      "errors": [],
+      "frameIntervals": {
+        "martianRun": null,
+        "roachRun": {
+          "count": 13,
+          "medianMs": 110.89999999850988,
+          "meanMs": 98.25384615419003
+        },
+        "balloonFly": {
+          "count": 47,
+          "medianMs": 157.30000000447035,
+          "meanMs": 167.01063829787233
+        }
+      }
+    },
+    {
+      "sample": "animation-candidate-phase-60.json",
+      "requestedFps": 60,
+      "actualFps": 54.59906544388364,
+      "durationMs": 8003.80000000447,
+      "errors": [],
+      "frameIntervals": {
+        "martianRun": {
+          "count": 53,
+          "medianMs": 149.89999999850988,
+          "meanMs": 148.29245283018867
+        },
+        "roachRun": null,
+        "balloonFly": {
+          "count": 48,
+          "medianMs": 167.79999999701977,
+          "meanMs": 164.93541666663563
+        }
+      }
+    },
+    {
+      "sample": "animation-candidate-phase-120.json",
+      "requestedFps": 120,
+      "actualFps": 106.44677661169416,
+      "durationMs": 8004,
+      "errors": [],
+      "frameIntervals": {
+        "martianRun": {
+          "count": 16,
+          "medianMs": 150,
+          "meanMs": 145.11874999990687
+        },
+        "roachRun": {
+          "count": 80,
+          "medianMs": 101,
+          "meanMs": 99.94249999998138
+        },
+        "balloonFly": {
+          "count": 48,
+          "medianMs": 166.5,
+          "meanMs": 166.16666666666666
+        }
+      }
+    },
+    {
+      "sample": "animation-candidate-phase-144.json",
+      "requestedFps": 144,
+      "actualFps": 133.08840068976073,
+      "durationMs": 8002.20000000298,
+      "errors": [],
+      "frameIntervals": {
+        "martianRun": {
+          "count": 19,
+          "medianMs": 150.29999999701977,
+          "meanMs": 159.11578947384106
+        },
+        "roachRun": null,
+        "balloonFly": {
+          "count": 47,
+          "medianMs": 166.5,
+          "meanMs": 168.5531914893617
+        }
+      }
+    }
+  ]
+}

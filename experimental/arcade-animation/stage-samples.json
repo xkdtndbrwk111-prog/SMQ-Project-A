@@ -1,0 +1,233 @@
+{
+  "note": "Test fixture used startStage directly and observed texture changes over 3s; not natural progression or complete state/physics coverage.",
+  "samples": [
+    {
+      "stage": 1,
+      "spawnedTypes": [
+        "MARTIAN",
+        "JUMPY",
+        "ROACH",
+        "BALLOONEY"
+      ],
+      "observed": {
+        "MARTIAN": {
+          "calls": 1232,
+          "states": [
+            "PATROL",
+            "IDLE"
+          ],
+          "textures": [
+            "martianRun",
+            "martianIdle"
+          ]
+        },
+        "JUMPY": {
+          "calls": 4,
+          "states": [
+            "IDLE"
+          ],
+          "textures": [
+            "jumpyIdle"
+          ]
+        },
+        "ROACH": {
+          "calls": 5,
+          "states": [
+            "PATROL"
+          ],
+          "textures": [
+            "roachRun"
+          ]
+        },
+        "BALLOONEY": {
+          "calls": 57,
+          "states": [
+            "QUESTION"
+          ],
+          "textures": [
+            "balloonFly"
+          ]
+        }
+      }
+    },
+    {
+      "stage": 2,
+      "spawnedTypes": [
+        "ROACH",
+        "OWL",
+        "BLANKEY",
+        "BALLOONEY"
+      ],
+      "observed": {
+        "ROACH": {
+          "calls": 39,
+          "states": [
+            "PATROL",
+            "IDLE"
+          ],
+          "textures": [
+            "roachRun"
+          ]
+        },
+        "BALLOONEY": {
+          "calls": 57,
+          "states": [
+            "QUESTION"
+          ],
+          "textures": [
+            "balloonFly"
+          ]
+        },
+        "OWL": {
+          "calls": 8,
+          "states": [
+            "PERCH"
+          ],
+          "textures": [
+            "owlIdle"
+          ]
+        },
+        "BLANKEY": {
+          "calls": 3,
+          "states": [
+            "IDLE"
+          ],
+          "textures": [
+            "blankeyFloat"
+          ]
+        }
+      }
+    },
+    {
+      "stage": 3,
+      "spawnedTypes": [
+        "HERMIE",
+        "OWL",
+        "JUMPY",
+        "BALLOONEY"
+      ],
+      "observed": {
+        "HERMIE": {
+          "calls": 36,
+          "states": [
+            "GO",
+            "IDLE",
+            "STOP"
+          ],
+          "textures": [
+            "hermieCrawl"
+          ]
+        },
+        "BALLOONEY": {
+          "calls": 57,
+          "states": [
+            "QUESTION"
+          ],
+          "textures": [
+            "balloonFly"
+          ]
+        },
+        "OWL": {
+          "calls": 6,
+          "states": [
+            "PERCH"
+          ],
+          "textures": [
+            "owlIdle"
+          ]
+        },
+        "JUMPY": {
+          "calls": 7,
+          "states": [
+            "IDLE"
+          ],
+          "textures": [
+            "jumpyIdle"
+          ]
+        }
+      }
+    },
+    {
+      "stage": 4,
+      "spawnedTypes": [
+        "ROBOT",
+        "BLANKEY",
+        "CIRCUIT",
+        "OWL",
+        "BALLOONEY"
+      ],
+      "observed": {
+        "ROBOT": {
+          "calls": 997,
+          "states": [
+            "PAUSE",
+            "IDLE",
+            "PATROL"
+          ],
+          "textures": [
+            "robotIdle",
+            "robotMove"
+          ]
+        },
+        "BLANKEY": {
+          "calls": 22,
+          "states": [
+            "WATCHED",
+            "IDLE"
+          ],
+          "textures": [
+            "blankeyFloat"
+          ]
+        },
+        "CIRCUIT": {
+          "calls": 1097,
+          "states": [
+            "PATROL",
+            "IDLE"
+          ],
+          "textures": [
+            "circuitRun",
+            "circuitIdle"
+          ]
+        },
+        "BALLOONEY": {
+          "calls": 57,
+          "states": [
+            "QUESTION"
+          ],
+          "textures": [
+            "balloonFly"
+          ]
+        },
+        "OWL": {
+          "calls": 4,
+          "states": [
+            "PERCH"
+          ],
+          "textures": [
+            "owlIdle"
+          ]
+        }
+      }
+    },
+    {
+      "stage": 5,
+      "spawnedTypes": [
+        "BALLOONEY"
+      ],
+      "observed": {
+        "BALLOONEY": {
+          "calls": 114,
+          "states": [
+            "QUESTION"
+          ],
+          "textures": [
+            "balloonFly"
+          ]
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "dialogs": []
+}
