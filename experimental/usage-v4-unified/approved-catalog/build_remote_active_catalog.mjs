@@ -44,7 +44,22 @@ export function verifyRemoteRelease(active, report, runtimeIndex, contentCommit,
     parts.push(clean(e.subjectLabel)||'기타');if(e.subject==='english')parts.push(clean(e.publisher)+(e.author?'('+clean(e.author)+')':'')||'출판사 미구분');
     parts.push(String(e.title));const name=parts.join('-');
     if(names.has(name)||name.length>180)fail('GAME_NAME:'+id);names.add(name);
-    return {...e,packageSha256:p.sha256,contentPath:path};
+    // Derived from the already verified package: future catalogs need no extra reads at LIST time.
+    const typeCounts={MULTIPLE:0,SUBJECTIVE:0,OX:0};
+    for(const question of d.questions){
+      if(!Object.hasOwn(typeCounts,question?.type))fail('QUESTION_TYPE:'+id);
+      typeCounts[question.type]++;
+    }
+    const families=new Map();
+    for(const question of d.questions){
+      if(typeof question.familyId!=='string'||!question.familyId.trim())fail('QUESTION_FAMILY:'+id);
+      families.set(question.familyId,(families.get(question.familyId)||0)+1);
+    }
+    const sizes=[...families.values()];
+    const playableFamilies=new Set(d.questions.filter(q=>q.type==='MULTIPLE'||q.type==='OX').map(q=>q.familyId)).size;
+    const questionFamilySummary={totalFamilies:sizes.length,playableFamilies,linkedFamilies:sizes.filter(x=>x>1).length,
+      linkedQuestions:sizes.filter(x=>x>1).reduce((a,b)=>a+b,0)};
+    return {...e,packageSha256:p.sha256,contentPath:path,questionTypeCounts:typeCounts,questionFamilySummary};
   });
   return {...active,buildType:'RELEASE',entries,contentSource:{kind:'GITHUB_RAW_PINNED_V1',repo,commit:contentCommit}};
 }
