@@ -11,7 +11,11 @@ import { execFileSync } from 'node:child_process';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const source=path.join(root,'web/current');
 const test=process.env.HOJA_TEST_PROBE==='1';
-const output=path.join(root,test?'dist-current-test':'dist-current');
+// Phase A: restricted third-party packs (industrial) exist only in a separate
+// local development output. Never combined with a release build.
+const restricted=process.env.HOJA_RESTRICTED_LOCAL==='1';
+if(restricted&&!test)throw Error('제한 에셋 로컬 빌드는 시험 빌드(HOJA_TEST_PROBE=1)에서만 만들 수 있습니다.');
+const output=path.join(root,restricted?'dist-current-restricted':test?'dist-current-test':'dist-current');
 if(process.argv.length!==2)throw Error('출력 경로를 지정할 수 없습니다.');
 if(fs.existsSync(output)&&fs.lstatSync(output).isSymbolicLink())throw Error('출력 경로에 심볼릭 링크를 사용할 수 없습니다.');
 const hash=v=>crypto.createHash('sha256').update(v).digest('hex');
@@ -68,6 +72,31 @@ if(test){
  reviewFiles['maker-compat-arcade.html']=makerArcade.replace('</body>','<style>#hojaTestControls,#hojaTestDialogueControls{display:none!important}#hojaMakerLoading:not([hidden]){position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#132c3d;color:#fff1c9;font:bold 24px sans-serif}</style><div id="hojaMakerLoading" role="status">선택한 맵을 준비하고 있습니다…</div><script src="maker-compat-boot.js"></script></body>');
  for(const [name,data] of Object.entries(reviewFiles))files[name]=hash(data);
 }
+const restrictedFiles={};
+if(restricted){
+ const {status,LOCAL_DIR}=await import('./restricted/industrial.mjs');
+ const st=status();
+ if(!st.installed)throw Error('산업 테마 제한 에셋이 설치되지 않았거나 변경되었습니다: '+st.reason+' (node tools/restricted/industrial.mjs install <HOJA-GAME-ASSETS>)');
+ const vm=await import('node:vm');
+ const ctx={window:{}};vm.createContext(ctx);
+ vm.runInContext(fs.readFileSync(path.join(source,'js/registry/hoja-registry.js'),'utf8'),ctx);
+ const REG=ctx.window.HOJA_REGISTRY,sk=REG.themes.industrial.skin,ids=new Set(REG.industrialDecor.map(d=>d.id));
+ for(const set of sk.terrainSets)REG.skinIds(REG.skinFiles(sk,set)).forEach(x=>ids.add(x));
+ for(const id of [...ids].sort()){
+  const t=REG.textureFor(id),src=path.join(LOCAL_DIR,t.path);
+  if(!fs.existsSync(src))throw Error('제한 에셋 파일 없음: '+id+' -> '+t.path);
+  restrictedFiles['restricted/industrial/'+t.path]=fs.readFileSync(src);
+ }
+ const hook='restricted/industrial-local.js';
+ reviewFiles[hook]="'use strict';\n// LOCAL DEVELOPMENT ONLY — restricted third-party assets. Never publish.\nwindow.HOJA_RESTRICTED_LOCAL=Object.freeze({industrial:Object.freeze({installed:true,base:'restricted/industrial/'})});\n";
+ for(const page of ['maker-compat.html','maker-compat-arcade.html']){
+  const tag='<script src="js/registry/hoja-registry.js"></script>';
+  if(reviewFiles[page].split(tag).length!==2)throw Error(page+': 레지스트리 태그 위치 오류');
+  reviewFiles[page]=reviewFiles[page].replace(tag,'<script src="'+hook+'"></script>'+tag);
+ }
+ for(const [name,data] of Object.entries(reviewFiles))files[name]=hash(data);
+ for(const [name,data] of Object.entries(restrictedFiles))files[name]=hash(data);
+}
 // Preserve Phase 1 QR compatibility at the frozen baseline. Any source asset change
 // produces a new version, including copied scripts and cartridge files.
 const version=unchanged&&!test?baseline.gameVersion:hash(JSON.stringify(Object.entries(files).sort())+'\0'+hash(arcade)+'\0'+(test?'test':'production')).slice(0,10);
@@ -100,20 +129,31 @@ for(const name of Object.keys(pages)){
 const template=JSON.parse(fs.readFileSync(path.join(source,'BUILD.json'),'utf8'));
 // Hash the exact bytes served, including every external module and cartridge.
 const generated=test?['teacher-review.html','teacher-review.js','teacher-review-arcade.html','teacher-review-play.html','js/teacher-review-gameplay.js','maker-compat.html','maker-compat-arcade.html','maker-compat-boot.js','maker-fragment-system.js','fragment-practice.json']:[];
+if(restricted)generated.push('restricted/industrial-local.js',...Object.keys(restrictedFiles));
 const outputFiles=[...production,...generated];
+const outputBytes=name=>Object.hasOwn(pages,name) ? Buffer.from(pages[name]) : Object.hasOwn(restrictedFiles,name)?restrictedFiles[name]:Object.hasOwn(reviewFiles,name)?Buffer.from(reviewFiles[name]):fs.readFileSync(path.join(source,name));
 const artifacts = outputFiles.map(name => {
- const bytes = Object.hasOwn(pages,name) ? Buffer.from(pages[name]) : Object.hasOwn(reviewFiles,name)?Buffer.from(reviewFiles[name]):fs.readFileSync(path.join(source,name));
+ const bytes = outputBytes(name);
  return [name, {bytes:bytes.length, sha256:hash(bytes)}];
 });
+// Leak guard: outside the restricted local build, no output may contain a
+// restricted pack file (by SHA-256, any of the 471 files or the ZIPs) or the
+// local-install hook. The source tree is checked the same way.
+{
+ const {checkNoRestricted}=await import('./restricted/guard.mjs');
+ const problems=checkNoRestricted(outputFiles.map(n=>[n,outputBytes(n)]),{allowRestricted:restricted});
+ for(const p of production)if(!outputFiles.includes(p))problems.push('source missing from output: '+p);
+ if(problems.length)throw Error('제한 에셋 혼입 차단: '+problems.join(' | '));
+}
 let revision=null,dirty=null;
 if(test){try{revision=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();dirty=!!execFileSync('git',['status','--porcelain','--untracked-files=normal'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();}catch{}}
-const info = {...template, gameVersion:version, testProbe:test, ...(test?{reviewSourceCommit:revision,reviewSourceDirty:dirty}:{}), builtAt:new Date().toISOString(),
+const info = {...template, gameVersion:version, testProbe:test, restrictedLocal:restricted, ...(restricted?{distribution:'LOCAL DEVELOPMENT ONLY - contains restricted third-party assets; do not publish'}:{}), ...(test?{reviewSourceCommit:revision,reviewSourceDirty:dirty}:{}), builtAt:new Date().toISOString(),
  files:Object.fromEntries(artifacts)};
 if(fs.existsSync(output)){
  const existing = paths(output);
  if(!existing.includes('BUILD.json'))throw Error('빌드 정보가 없는 폴더를 보존합니다.');
  const previous = JSON.parse(fs.readFileSync(path.join(output,'BUILD.json'),'utf8'));
- if(previous.testProbe!==test)throw Error('다른 종류의 빌드 출력이므로 삭제를 중단합니다.');
+ if(previous.testProbe!==test||(previous.restrictedLocal===true)!==restricted)throw Error('다른 종류의 빌드 출력이므로 삭제를 중단합니다.');
  const expected = new Set([...outputFiles,'BUILD.json']);
  for(const name of existing){
   if(expected.has(name))continue;
@@ -126,7 +166,7 @@ if(fs.existsSync(output)){
 fs.rmSync(output,{recursive:true,force:true});
 fs.mkdirSync(output,{recursive:true});
 for(const f of outputFiles){const target=path.join(output,f);fs.mkdirSync(path.dirname(target),{recursive:true});
- if(Object.hasOwn(pages,f))fs.writeFileSync(target,pages[f]);else if(Object.hasOwn(reviewFiles,f))fs.writeFileSync(target,reviewFiles[f]);else fs.copyFileSync(path.join(source,f),target);
+ if(Object.hasOwn(pages,f))fs.writeFileSync(target,pages[f]);else if(Object.hasOwn(restrictedFiles,f))fs.writeFileSync(target,restrictedFiles[f]);else if(Object.hasOwn(reviewFiles,f))fs.writeFileSync(target,reviewFiles[f]);else fs.copyFileSync(path.join(source,f),target);
 }
 fs.writeFileSync(path.join(output,'BUILD.json'),JSON.stringify(info,null,1)+'\n');
-console.log(`빌드 완료 → ${path.basename(output)}, 게임 버전 ${version}, 시험 훅 ${test?'포함':'없음'}`);
+console.log(`빌드 완료 → ${path.basename(output)}, 게임 버전 ${version}, 시험 훅 ${test?'포함':'없음'}${restricted?`, 제한 에셋 ${Object.keys(restrictedFiles).length}개 포함 (로컬 개발 전용 · 배포 금지)`:''}`);
