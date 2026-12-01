@@ -131,7 +131,7 @@
 ```
 cd ~/Documents/Codex/2026-11-20/hoja-quiz-claude-code-codex-claude/work/hoja-quiz
 HOJA_TEST_PROBE=1 node tools/build_current.mjs
-python3 -m http.server 18210 --bind 127.0.0.1 --directory dist-current-test
+node tools/serve_dist.mjs dist-current-test 18210
 ```
 일반 개발용: http://127.0.0.1:18210/maker-compat.html
 
@@ -139,9 +139,11 @@ python3 -m http.server 18210 --bind 127.0.0.1 --directory dist-current-test
 ```
 node tools/restricted/industrial.mjs install ../HOJA-GAME-ASSETS
 HOJA_TEST_PROBE=1 HOJA_RESTRICTED_LOCAL=1 node tools/build_current.mjs
-python3 -m http.server 18211 --bind 127.0.0.1 --directory dist-current-restricted
+node tools/serve_dist.mjs dist-current-restricted 18211
 ```
-http://127.0.0.1:18211/maker-compat.html — 맵 속성 테마 "공장", 팔레트 "공장" 탭, "공장 지형 재질".
+http://127.0.0.1:18211/maker-compat.html — 맵 속성 테마 "공장", 팔레트 "공장" 탭, "공장 지형 재질"(4종).
+
+(기존 `python3 -m http.server`도 같은 폴더로 동작하나, 일부 실행 환경에서 python이 `~/Documents` 접근 권한이 없어 404가 날 수 있어 Node 서버를 기본으로 한다. 2026-12-01 두 주소 모두 실브라우저로 확인.)
 
 ## 11. 미구현·보류·감독 결정 필요
 
