@@ -7,6 +7,7 @@ import {actionHandlers,emergencyReturnMethod} from './current-test-actions.mjs';
 import {profilerSource,profilerHandler} from './current-test-profiler.mjs';
 import {caveRenderTestSource,caveRenderProductionSource} from './current-test-cave-render.mjs';
 import {benchmarkSource,benchmarkHandlers} from './current-test-benchmarks.mjs';
+import {hojaLabMethods} from './current-test-hoja-lab.mjs';
 // Test-only instrumentation for the materialized Phase 2B source. Never emitted to a production build.
 export function instrumentArcade(input, {keepProductionCave=false}={}) {
   let arcade = input;
@@ -40,6 +41,7 @@ export function instrumentArcade(input, {keepProductionCave=false}={}) {
   A.edit('  respawnNow(){',emergencyReturnMethod+'  respawnNow(){');
   A.edit('  prepareStaticCulling(){',controlMethods+'\n  prepareStaticCulling(){');
   A.edit('  applyUrgencyState(){',visionMetricsMethods+'\n  applyUrgencyState(){');
+  A.edit('  applyLightBackground(){',hojaLabMethods+'\n  applyLightBackground(){');
   A.edit('  initCaveFov(){','  initCaveFov(){\n'+visionMetricsInit);
   A.edit('    this.updateFps(time,delta);','    this.updateFps(time,delta);\n    this.updateVisionBenchmark(time,delta);');
 
@@ -124,6 +126,14 @@ export function instrumentArcade(input, {keepProductionCave=false}={}) {
     'caveCheckpointRespawn(){const s=ACTIVE_SCENE;s.respawnNow();return {x:s.playerBody.x,y:s.playerBody.y,enabled:s.playerBody.body.enable,dying:!!s.dying,transitioning:!!s.transitioning};},' +
     'phase4bPipes(){const s=ACTIVE_SCENE;return {stage:STAGE_INDEX,spawn:s?.spawnKind,pipes:(s?.pipes||[]).map(p=>({x:p.x,top:p.top,target:p.target,orientation:p.orientation,portalId:p.portalId,targetPortalId:p.targetPortalId}))};},' +
     'enemyAiInfo(){return (ACTIVE_SCENE?.enemies||[]).map(e=>({type:e.type,mode:e.makerMoveMode,min:e.min,max:e.max}));},' +
+    'hojaLab(cfg){return ACTIVE_SCENE.hojaLabApply(cfg);},' +
+    'hojaLayerState(){return ACTIVE_SCENE?.hojaLayerState?.()||null;},' +
+    'hojaLayerComposite(g,i,e){return ACTIVE_SCENE.hojaLayerComposite(g,i,e);},' +
+    'hojaRenderSample(){return ACTIVE_SCENE.hojaRenderSample();},' +
+    'hojaPaletteMap(list,band,theme){return list.map(([r,g,b])=>{const v=hojaCachedPaletteRGB(r,g,b,band,"foreground",theme);return [(v>>16)&255,(v>>8)&255,v&255];});},' +
+    'hojaLabCrop(a){const h=ACTIVE_SCENE.hoja;if(a)window.HOJA_EYE_LAYER.applyCrop(h,...a);else h.setCrop();ACTIVE_SCENE.hojaEyeLayerUpdate?.();return {body:h.isCropped,eye:ACTIVE_SCENE.hojaEye.isCropped};},' +
+    'hojaOverHoja(){return ACTIVE_SCENE.hojaOverHoja();},' +
+    'hojaLabFrames(){return Object.fromEntries(Object.entries(RAW_GROUPS).map(([k,v])=>[k,v.length]));},' +
     'pipeEntryReady(){const s=ACTIVE_SCENE;return !!s&&!s.transitioning&&s.time.now>=(s.pipeArrivalCooldownUntil||0);},' +
     'groundPieces(cells){const g=ACTIVE_SCENE?.hojaMakerGroundGrid;return g?cells.map(([x,y])=>g.pieces(x,y)):null;},' +
     'registryInfo(){const s=ACTIVE_SCENE;const kids=s?.children?.list||[];const ind=[...HOJA_MAKER_IMAGES.keys()].filter(k=>window.HOJA_REGISTRY.textureFor(k));return {registry:window.HOJA_REGISTRY.SCHEMA,themeId:STAGE.makerThemeId||null,engineTheme:STAGE.theme,skin:STAGE.makerSkin?{pack:STAGE.makerSkin.pack,set:STAGE.makerSkin.terrainSet}:null,skinBackground:s?.hojaSkinBg?{visible:s.hojaSkinBg.visible,w:s.hojaSkinBg.width,h:s.hojaSkinBg.height}:null,skinSolids:kids.filter(o=>o.__hojaSkinSolid).length,defaultSolids:kids.filter(o=>o.__hojaV2Solid&&!o.__hojaSkinSolid).length,groundSheets:[...new Set(kids.filter(o=>o.__hojaGroundSheet).map(o=>o.__hojaGroundSheet))],industrialTextures:ind.length,industrialDecor:kids.filter(o=>!o.__hojaV2Solid&&o!==s.hojaSkinBg&&o.texture?.key?.startsWith?.("v061MakerAsset_")&&ind.some(k=>o.texture.getSourceImage()===HOJA_MAKER_IMAGES.get(k))).length,bgLayers:(s?.bgLayers||[]).length,enemies:(s?.enemies||[]).map(e=>e.type),gimmicks:(STAGE.gimmicks||[]).map(g=>g.kind)};},' +

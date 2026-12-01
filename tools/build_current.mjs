@@ -55,6 +55,7 @@ if(test){
  reviewFiles['maker-fragment-system.js']=fs.readFileSync(path.join(root,'tools/maker_fragments/fragment-system.js'),'utf8');
  reviewFiles['fragment-practice.json']=JSON.stringify([0,4,3].map(n=>JSON.parse(fs.readFileSync(path.join(root,`verification/phase4e/fragments/practice-${n}.json`),'utf8'))));
  reviewFiles['maker-compat-boot.js']=fs.readFileSync(path.join(root,'tools/maker_compat/boot.js'),'utf8');
+ reviewFiles['hoja-lab.html']=fs.readFileSync(path.join(root,'tools/hoja_lab/index.html'),'utf8');
  const gp=fs.readFileSync(path.join(source,'js/parent-gameplay.js'),'utf8');
  const needle="f.src='arcade.html?season='";
  if(gp.split(needle).length!==2)throw Error('review host anchor missing');
@@ -128,7 +129,7 @@ for(const name of Object.keys(pages)){
 }
 const template=JSON.parse(fs.readFileSync(path.join(source,'BUILD.json'),'utf8'));
 // Hash the exact bytes served, including every external module and cartridge.
-const generated=test?['teacher-review.html','teacher-review.js','teacher-review-arcade.html','teacher-review-play.html','js/teacher-review-gameplay.js','maker-compat.html','maker-compat-arcade.html','maker-compat-boot.js','maker-fragment-system.js','fragment-practice.json']:[];
+const generated=test?['teacher-review.html','teacher-review.js','teacher-review-arcade.html','teacher-review-play.html','js/teacher-review-gameplay.js','maker-compat.html','maker-compat-arcade.html','maker-compat-boot.js','maker-fragment-system.js','fragment-practice.json','hoja-lab.html']:[];
 if(restricted)generated.push('restricted/industrial-local.js',...Object.keys(restrictedFiles));
 const outputFiles=[...production,...generated];
 const outputBytes=name=>Object.hasOwn(pages,name) ? Buffer.from(pages[name]) : Object.hasOwn(restrictedFiles,name)?restrictedFiles[name]:Object.hasOwn(reviewFiles,name)?Buffer.from(reviewFiles[name]):fs.readFileSync(path.join(source,name));

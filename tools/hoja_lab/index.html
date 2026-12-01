@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOJA 2.0 · 호자 그래픽 시험판 (Phase B)</title>
+<style>
+:root{color-scheme:dark;--bg:#151b24;--panel:#1f2833;--line:#344252;--text:#e8eef5;--muted:#9fb0c3;--accent:#f3c969}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,sans-serif;display:grid;grid-template-columns:330px 1fr;height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:14px;overflow:auto}
+h1{font-size:16px;margin:0 0 4px}p.sub{margin:0 0 12px;color:var(--muted);font-size:12px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:8px 10px}legend{color:var(--accent);font-size:12px;padding:0 4px}
+label{display:flex;align-items:center;gap:6px;margin:4px 0}select,input[type=range]{flex:1}select,button{background:#2b3644;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
+button{cursor:pointer}button.on{background:#4a5d2c;border-color:#8fbf5a}.row{display:flex;gap:6px;flex-wrap:wrap}.row>*{flex:1}
+main{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0}
+#game{width:100%;height:100%;border:0;background:#000}
+#bottom{display:flex;gap:16px;padding:10px 14px;border-top:1px solid var(--line);background:var(--panel);align-items:flex-start;overflow:auto}
+.mag{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+canvas.zoom{image-rendering:pixelated;background:repeating-conic-gradient(#2a323d 0 25%,#222932 0 50%) 0 0/16px 16px;border:1px solid var(--line)}
+pre{margin:0;font:12px/1.4 ui-monospace,monospace;color:var(--muted);white-space:pre-wrap;max-width:520px}
+#busy{color:var(--accent);font-size:12px;min-height:1.4em}
+</style></head><body>
+<aside>
+  <h1>호자 그래픽 시험판</h1>
+  <p class="sub">실제 게임(시험 빌드)의 호자를 그대로 띄워 검토합니다. 눈 없는 승인 몸체 + 독립 눈 레이어, 게임과 같은 팔레트·조명 경로.</p>
+  <fieldset><legend>동작·표정</legend>
+    <label>동작 <select id="motion"></select></label>
+    <label>표정 <select id="expr"></select></label>
+    <div class="row"><button id="left">◀ 왼쪽</button><button id="right">오른쪽 ▶</button></div>
+  </fieldset>
+  <fieldset><legend>재생</legend>
+    <div class="row"><button id="play">▶ 재생</button><button id="prev">◀ 프레임</button><button id="next">프레임 ▶</button></div>
+    <label>속도 <input id="fps" type="range" min="1" max="20" value="8"><span id="fpsv">8</span>fps</label>
+    <div id="frameinfo" class="sub"></div>
+  </fieldset>
+  <fieldset><legend>환경</legend>
+    <div class="row" id="envs"><button data-env="ground">지상</button><button data-env="water">수중</button><button data-env="cave">동굴</button></div>
+    <label>시간대 <select id="tod"><option value="day">낮</option><option value="sunset">석양</option><option value="night">밤</option></select></label>
+    <label><input id="lamp" type="checkbox"> 가로등·랜턴 조명</label>
+    <label>조명 거리 <input id="lampd" type="range" min="0" max="170" value="0"><span id="lampv">0</span>px</label>
+    <p class="sub">가로등은 석양·밤에만 켜집니다(게임 규칙). 동굴은 항상 어둡습니다.</p>
+  </fieldset>
+  <fieldset><legend>확대 보기</legend>
+    <label>배율 <select id="zoom"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></label>
+    <label><input id="grid" type="checkbox"> 픽셀 격자</label>
+  </fieldset>
+  <div id="busy">게임을 불러오는 중…</div>
+</aside>
+<main>
+  <iframe id="game" src="maker-compat-arcade.html" title="HOJA 게임(시험 빌드)"></iframe>
+  <div id="bottom">
+    <div class="mag"><canvas id="render" class="zoom"></canvas>실제 화면(WebGL 렌더)</div>
+    <div class="mag"><canvas id="ref" class="zoom"></canvas>몸체+눈 레이어 합성(현재 조명)</div>
+    <div class="mag"><canvas id="eye" class="zoom"></canvas>눈 레이어만</div>
+    <pre id="info"></pre>
+  </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const EXPR=[['auto','게임 규칙(깜빡임 등)'],['default','기본 눈'],['smile','smile'],['angry','angry'],['twinkle1','twinkle1'],['twinkle2','twinkle2'],['twinkle3','twinkle3'],['heart','heart'],['close eye','close eye'],['straight face2','straight face2'],['straight face copy','straight face copy']];
+const MOTIONS=[['IDLE','대기'],['WALK','걷기'],['RUN','달리기'],['JUMP','점프·낙하'],['SIT','앉기'],['break','브레이크'],['SLEEP','수면(원본 유지)']];
+const labMap=(id,theme)=>({id,name:id,theme,hojaGroundStyle:'seasonal',width:64,height:32,spawn:{x:4,y:15},
+  terrain:[{id:'l',kind:'ground',x:0,y:15,w:10,h:17},{id:'r',kind:'ground',x:20,y:15,w:44,h:17},{id:'b',kind:'ground',x:10,y:27,w:10,h:5}],
+  objects:[{id:'pool',type:'water',waterType:'swim',x:10,y:15,w:10,h:12,collision:'pass'}],events:[]});
+const PROJECT={format:'HOJA_MAKER_PROJECT',schemaVersion:6101,title:'호자 그래픽 시험판',maps:[labMap('lab','grassland'),labMap('labcave','cave')]};
+const S={motion:'IDLE',frame:0,playing:false,fps:8,facing:'right',expression:'default',timeOfDay:'day',lamp:false,lampOffset:0,env:'ground'};
+let G=null,P=null,frames={},busy=false;
+for(const [v,t] of MOTIONS)$('motion').add(new Option(t,v));
+for(const [v,t] of EXPR)$('expr').add(new Option(t,v));
+$('expr').value='default';
+const say=t=>$('busy').textContent=t;
+function apply(extra={}){if(!P)return;Object.assign(S,extra);return P.hojaLab({motion:S.motion,frame:S.frame,playing:S.playing,fps:S.fps,facing:S.facing,expression:S.expression,timeOfDay:S.timeOfDay,lamp:S.lamp,lampOffset:S.lampOffset,...extra});}
+function sync(){$('play').textContent=S.playing?'⏸ 일시정지':'▶ 재생';$('play').classList.toggle('on',S.playing);
+  $('left').classList.toggle('on',S.facing==='left');$('right').classList.toggle('on',S.facing==='right');
+  for(const b of $('envs').children)b.classList.toggle('on',b.dataset.env===S.env);}
+async function place(env){
+  if(!P)return;S.env=env;sync();say('환경 전환 중…');
+  const wantCave=env==='cave';
+  const st=P.hojaLayerState();
+  if(wantCave!==(st?.theme==='cave')){
+    await G.HOJA_V061_IMPORT(structuredClone(PROJECT),null,wantCave?'labcave':'lab');
+    await until(()=>{try{const s=P.hojaLayerState();return s&&((s.theme==='cave')===wantCave);}catch{return false}});
+  }
+  apply({freeze:false});P.moveVisual(env==='water'?240:64,env==='water'?380:200);
+  await new Promise(r=>setTimeout(r,env==='water'?150:700));apply({freeze:true});say('');
+}
+const until=(f,ms=30000)=>new Promise((res,rej)=>{const t0=Date.now();const k=()=>{try{if(f())return res();}catch{}if(Date.now()-t0>ms)return rej(Error('timeout'));setTimeout(k,100)};k();});
+function draw(id,b64,mask){
+  const z=+$('zoom').value,c=$(id);c.width=64*z;c.height=64*z;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+  const bin=atob(b64),px=new Uint8ClampedArray(bin.length);for(let i=0;i<bin.length;i++)px[i]=bin.charCodeAt(i);
+  if(mask)for(let i=0;i<4096;i++)if(!mask[i*4+3])px[i*4+3]=0;
+  const t=document.createElement('canvas');t.width=64;t.height=64;t.getContext('2d').putImageData(new ImageData(px,64,64),0,0);
+  x.drawImage(t,0,0,64*z,64*z);
+  if($('grid').checked){x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;x.beginPath();for(let i=0;i<=64;i++){x.moveTo(i*z+.5,0);x.lineTo(i*z+.5,64*z);x.moveTo(0,i*z+.5);x.lineTo(64*z,i*z+.5);}x.stroke();}
+}
+async function refresh(){
+  if(!P||busy)return;busy=true;
+  try{
+    const st=P.hojaLayerState();if(!st)return;
+    const lab=st.lab||{};const n=frames[S.motion]||1;S.frame=lab.frame??S.frame;
+    $('frameinfo').textContent=`프레임 ${S.frame+1} / ${n}`;
+    const key=(st.body.key||'').match(/^hoja_([A-Za-z]+)_(\d+)/);
+    if(key){
+      const exprNow=(st.eye.frame||'').split(':')[1]||'default';
+      const ref=P.hojaLayerComposite(key[1],+key[2],exprNow==='default'?null:exprNow);
+      const opaque=Uint8Array.from(atob(ref.rgba),c=>c.charCodeAt(0));
+      const r=await P.hojaRenderSample();draw('render',r.rgba,opaque);draw('ref',ref.rgba);
+      if(ref.eye)draw('eye',ref.eye);else{const c=$('eye');c.getContext('2d').clearRect(0,0,c.width,c.height);}
+    }
+    const f=o=>o?`${o.key}${o.frame&&o.frame!=='__BASE'?' · '+o.frame:''}${o.visible?'':' (숨김)'}`:'-';
+    $('info').textContent=`테마 ${st.theme} · 시간대 ${st.timeOfDay} · 팔레트 밴드 ${st.band}/16\n수중 ${st.swim?'예':'아니오'} · 조명 세기 ${(st.lampIntensity||0).toFixed(2)}\n몸체  ${f(st.body)}  반전 ${st.body.flipX}\n눈    ${f(st.eye)}  반전 ${st.eye.flipX}  틴트 ${st.eye.tint===st.body.tint?'몸체와 동일':'다름!'}\n가로등 사본 ${f(st.lamp)}  알파 ${st.lamp?.alpha?.toFixed?.(2)}\n수중 사본  ${f(st.ghost)}`;
+  }catch(e){$('info').textContent='오류: '+e.message;}finally{busy=false;}
+}
+async function boot(){
+  G=$('game').contentWindow;
+  // The arcade host accepts HOJA_V058_ARCADE_START only from its parent: start it
+  // with the same built-in test cartridge maker-compat-boot.js uses in a popup.
+  const catalog=await (await fetch('cartridges/catalog.json')).json();
+  const entry=catalog.cartridges.find(c=>c.id==='test-joseon-a'&&c.test);
+  const data=await (await fetch(entry.path)).json();
+  G.postMessage({type:'HOJA_V058_ARCADE_START',names:[entry.name],sources:[{sheetName:entry.name,data}]},location.origin);
+  // The test host starts the base game first (maker-compat-boot.js); import only once it runs.
+  await until(()=>typeof G.HOJA_V061_IMPORT==='function'&&G.HOJA_TEST_PROBE&&!!G.HOJA_TEST_PROBE.state(),90000);
+  await G.HOJA_V061_IMPORT(structuredClone(PROJECT),null,'lab');
+  P=G.HOJA_TEST_PROBE;
+  await until(()=>{try{return !!P.hojaLayerState()?.eye}catch{return false}},60000);
+  frames=P.hojaLabFrames();apply({freeze:true});await place('ground');sync();setInterval(refresh,250);say('');
+}
+$('motion').onchange=e=>{S.frame=0;apply({motion:e.target.value,frame:0});};
+$('expr').onchange=e=>apply({expression:e.target.value});
+$('left').onclick=()=>{apply({facing:'left'});sync();};$('right').onclick=()=>{apply({facing:'right'});sync();};
+$('play').onclick=()=>{apply({playing:!S.playing});sync();};
+$('prev').onclick=()=>{const n=frames[S.motion]||1;apply({playing:false,frame:(S.frame-1+n)%n});sync();};
+$('next').onclick=()=>{const n=frames[S.motion]||1;apply({playing:false,frame:(S.frame+1)%n});sync();};
+$('fps').oninput=e=>{$('fpsv').textContent=e.target.value;apply({fps:+e.target.value});};
+$('tod').onchange=e=>apply({timeOfDay:e.target.value});
+$('lamp').onchange=e=>apply({lamp:e.target.checked});
+$('lampd').oninput=e=>{$('lampv').textContent=e.target.value;apply({lampOffset:+e.target.value});};
+for(const b of $('envs').children)b.onclick=()=>place(b.dataset.env);
+$('game').addEventListener('load',()=>boot().catch(e=>say('불러오기 실패: '+e.message)));
+</script>
+</body></html>
