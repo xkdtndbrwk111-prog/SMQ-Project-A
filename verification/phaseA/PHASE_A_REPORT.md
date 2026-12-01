@@ -39,9 +39,13 @@
 `web/current/js/registry/hoja-registry.js` 하나를 게임과 Maker가 함께 로드. 적 9·기믹 프리셋 7·테마 6·제한 팩·미구현 19항목. 값 범위는 `model.js`가 계속 정본(복제 없음). 에셋은 논리 ID(`industrial:props/toolbox`)로만 저장, 파일 경로는 팩의 텍스처 소스 한 곳에서 결정 → 그래픽 교체 시 코드·JSON 불변.
 검증기 `tools/registry/check_registry.mjs`: 오류 0, 게임 적 텍스처 21개 = 정본 바이트. 잘못된 정의 8종 거부 시험 PASS. 게임·Maker 부팅 시에도 검증.
 
-## 6. 지면 자동 연결 통일 (추가 지시) — `docs/AUTOTILE_SPEC.md`
+## 6. 지면 자동 연결 통일·그래픽 제작 규격 (추가 지시) — `docs/AUTOTILE_SPEC.md`, `docs/autotile/`
 
-기존 `HOJA_GROUND_AUTOTILE.pieces()`(8방향 이웃 → 8×8 사분면 4개) 하나만 사용. 공장 테마는 9-slice를 폐기하고 같은 272×112 아틀라스 배열 시트를 공급하도록 변경(제한 팩은 10조각을 시트로 합성). 필수 21셀 목록·픽셀 규격·인접 규칙 제출. Maker=게임 동일 결과, 배치·이동·삭제 시 이웃 갱신 시험 PASS. **수중(물)은 명세만, 미적용**(사유: 수영·둑 기능 회귀 위험, 그래픽 적용은 승인 후).
+제출물: 272×112 좌표 규격, 필수 21셀 위치·용도, 사분면 규칙, 바깥/안쪽 모서리 규칙, 256조합 표(64행 축약 + JSON 원값), 흙 변형 선택 규칙, 교체 경로, 좌표·셀 번호 템플릿(SVG 4배 + 1배 가이드 PNG), CC0 예제(초원 아틀라스) 미리보기, 검증 도구 `node tools/autotile/atlas.mjs check`. 공장 재질 ID 4종 확정: `steel`(기본 청회색 철제)·`hazard`(안전 경고선)·`rust`(녹슨 철제)·`girder`(철골 구조).
+수중: `createWater`·수영·부력·수면 판정은 변경하지 않음. 수중 맵의 고체 지형은 이미 같은 오토타일을 쓰고 있음을 실브라우저로 확인(Maker=게임 일치, 수영 구역 유지).
+
+
+기존 `HOJA_GROUND_AUTOTILE.pieces()`(8방향 이웃 → 8×8 사분면 4개) 하나만 사용. 공장 테마는 9-slice를 폐기하고 같은 272×112 아틀라스 배열 시트를 공급하도록 변경(제한 팩은 10조각을 시트로 합성). 필수 21셀 목록·픽셀 규격·인접 규칙 제출. Maker=게임 동일 결과, 배치·이동·삭제 시 이웃 갱신 시험 PASS. (이전 판의 '물 영역 자체 오토타일 명세'는 감독 지시 명확화에 따라 범위에서 제외.)
 
 ## 7. 시험 결과
 
@@ -55,21 +59,35 @@
 | 기존 기믹 | 새 톱날 g_saw | 동일 | PASS |
 | 신규 아이템 | 변신 아이템 | 레지스트리 `graphics_only`, 팔레트 비노출 | 그래픽 연결 PASS / **동작 NOT RUN (Phase F)** |
 | 기존 배경·타일셋 | 초원 | 렌더 + 오토타일 Maker=게임 일치 | PASS |
-| 공장 배경·타일셋 | 공장 rust 세트 | 제한 ZIP→로컬 설치→레지스트리→Maker→저장(논리 ID)→불러오기→Play→렌더 | PASS (로컬 빌드) |
+| 수중 맵 고체 지형 | 물 속 바닥·암석·벽·계단 | 공통 오토타일, Maker=게임 일치, 수영 구역 유지 | PASS |
+| 공장 배경·타일셋 | 공장 rust 재질 | 제한 ZIP→로컬 설치→레지스트리→Maker→저장(논리 ID)→불러오기→Play→렌더 | PASS (로컬 빌드) |
 | 공장 장식 | 공구함·보일러 | 동일 | PASS |
 | 제한 에셋 미설치 | 공장 프로젝트 | 경고 배너·데이터 무변경 보존·게임 명확한 거부 | PASS |
 | 미등록 적 | GRIZZLY | 명확한 오류(조용한 JUMPY 변환 없음) | PASS |
 
 ### 회귀 (A-5)
 
-FINAL_REGRESSION_TABLE
+| 범위 | 변경 전(8ec69bc) | 최종 빌드 |
+|---|---|---|
+| Phase 4E 실브라우저 시험 32개 | 31 PASS / 1 FAIL | 30 PASS / 2 FAIL (아래 2건, 둘 다 기존 실패) |
+| `maker-import-repro` (A→A→B 반복 전송) | PASS | PASS |
+| Phase A 시험 12개(통합 5 + 레지스트리·가드 7) | — | 12 PASS |
+| Phase 1 기준판 해시 11개 | PASS | PASS |
+| `check_web` (정식 빌드) | ALL PASS | ALL PASS |
+| 레지스트리 검증기 | — | 오류 0 |
+
+포함 항목: 6101 호환·미지 필드 보존·저장 후 재불러오기(compatibility, integration), 현재 맵 실행·동일 창 재사용·요청 ID/ACK(maker-current-map, compatibility, import-repro), 조각 컴파일(fragments 4종), 다중 선택·실행 취소(multiselect, maker-features), 맵 크기(map-background-limits, maker-bottom-extension), 토관(placement-pipe, long-pipe-jump), 계절(maker-seasonal), 수중(maker-swim·water 4종), 동굴, 기존 기믹(spike-head, saw-death-ghost, spring-sinking, path-handles), 반응형 불꽃·탑승형 상승 발판(reactive-platforms), 대화(dialogue-seven), 적 방향(enemy-facing).
+
+**최종 빌드의 FAIL 2건 — 모두 이번 변경과 무관한 기존 문제(시험은 완화·삭제하지 않음):**
+- `reference-editor.test.mjs`: 변경 전에도 같은 단계에서 FAIL. 이분 탐색 결과 6dc7858부터(§8).
+- `maker-water-exit.test.mjs`: 간헐 실패. 키를 300ms 누른 뒤 x가 183–187이어야 하는데 188/189(1–2px 초과). 변경 전 8ec69bc 원본에서도 5회 중 1회 같은 실패. 전체 실행 횟수 기준 변경 전 6회 중 1회, 변경 후 11회 중 3회 실패 — 표본이 작아 차이를 주장할 수 없고, 이번 변경은 수영 이동 코드를 건드리지 않음. 타이밍 의존 시험의 안정화는 후속 과제.
 
 ### 빌드·보안
 
 | 시험 | 결과 |
 |---|---|
 | 일반 개발용 빌드 `dist-current-test` | PASS, 제한 에셋 0 |
-| 제한 에셋 로컬 빌드 `dist-current-restricted` (시험 빌드에서만 허용) | PASS, 제한 파일 91개만 `restricted/industrial/`에 |
+| 제한 에셋 로컬 빌드 `dist-current-restricted` (시험 빌드에서만 허용) | PASS, 제한 파일 78개만 `restricted/industrial/`에 |
 | 정식 빌드 `dist-current` | PASS, 시험 프로브·Maker·제한 훅·제한 파일 없음 |
 | 정식 빌드에 제한 모드 요청 | 빌드 거부 PASS |
 | 소스에 제한 PNG를 심으면 | 빌드 거부 PASS |
@@ -128,7 +146,7 @@ http://127.0.0.1:18211/maker-compat.html — 맵 속성 테마 "공장", 팔레�
 ## 11. 미구현·보류·감독 결정 필요
 
 - 공장 그래픽 재제작 여부·재질 수·디자인, 정식 배포 승인(현재 차단).
-- 수중(물) 오토타일 적용(명세만 확보).
+- `maker-water-exit` 간헐 실패(기존) 안정화 여부.
 - `reference-editor` 기존 실패 수정 여부.
 - 에셋 저장소 `animation_registry.additional_settings` 경로 갱신(정본 저장소 수정 승인 필요).
 - 레지스트리 정의상 미등록 문자열 테마·적이 오류로 바뀜(정상 V0.61 데이터에는 영향 없음).

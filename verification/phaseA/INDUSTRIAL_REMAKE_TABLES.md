@@ -424,7 +424,7 @@
 |---|---|---|
 | 최소(공장 맵 성립) | 지면 연결 시트 1장(21셀) + 일방 발판 3 + 배경 1 + 장식 6 | 시트 1 + 16×16 10장 |
 | 표준(현 레지스트리) | 지면 시트 5재질 + 발판 5×3 + 배경 1 + 장식 25 | 시트 5 + 16×16 41장 |
-| 전체(Phase D 기믹 포함) | 표준 + 컨베이어 6 + 액체 3×3 + 위험물(레이저·크러셔·가시 4방향 등) + 이동 발판 4 | 46+약 30 |
+| 전체(Phase D 기믹 포함) | 표준 + 컨베이어 6 + 액체 3×3 + 위험물(레이저·크러셔·가시 4방향 등) + 이동 발판 4 | 42+약 30 |
 
 ### 최소 구성 ID 목록
 
@@ -461,22 +461,18 @@
 | `industrial:platforms/steel_plat_left` | 일방 발판 steel · left | 16×16 | 1 | oneway |
 | `industrial:platforms/steel_plat_mid` | 일방 발판 steel · mid | 16×16 | 1 | oneway |
 | `industrial:platforms/steel_plat_right` | 일방 발판 steel · right | 16×16 | 1 | oneway |
+| `industrial:ground/hazard` | 지면 연결 시트 hazard (신규 제작 단위, GROUND_ATLAS 배열) | 272×112 | 1 | solid |
+| `industrial:platforms/concrete_plat_left` | 일방 발판 hazard · left | 16×16 | 1 | oneway |
+| `industrial:platforms/concrete_plat_mid` | 일방 발판 hazard · mid | 16×16 | 1 | oneway |
+| `industrial:platforms/concrete_plat_right` | 일방 발판 hazard · right | 16×16 | 1 | oneway |
 | `industrial:ground/rust` | 지면 연결 시트 rust (신규 제작 단위, GROUND_ATLAS 배열) | 272×112 | 1 | solid |
 | `industrial:platforms/rust_plat_left` | 일방 발판 rust · left | 16×16 | 1 | oneway |
 | `industrial:platforms/rust_plat_mid` | 일방 발판 rust · mid | 16×16 | 1 | oneway |
 | `industrial:platforms/rust_plat_right` | 일방 발판 rust · right | 16×16 | 1 | oneway |
-| `industrial:ground/brick` | 지면 연결 시트 brick (신규 제작 단위, GROUND_ATLAS 배열) | 272×112 | 1 | solid |
-| `industrial:platforms/brick_plat_left` | 일방 발판 brick · left | 16×16 | 1 | oneway |
-| `industrial:platforms/brick_plat_mid` | 일방 발판 brick · mid | 16×16 | 1 | oneway |
-| `industrial:platforms/brick_plat_right` | 일방 발판 brick · right | 16×16 | 1 | oneway |
-| `industrial:ground/concrete` | 지면 연결 시트 concrete (신규 제작 단위, GROUND_ATLAS 배열) | 272×112 | 1 | solid |
-| `industrial:platforms/concrete_plat_left` | 일방 발판 concrete · left | 16×16 | 1 | oneway |
-| `industrial:platforms/concrete_plat_mid` | 일방 발판 concrete · mid | 16×16 | 1 | oneway |
-| `industrial:platforms/concrete_plat_right` | 일방 발판 concrete · right | 16×16 | 1 | oneway |
-| `industrial:ground/tech` | 지면 연결 시트 tech (신규 제작 단위, GROUND_ATLAS 배열) | 272×112 | 1 | solid |
-| `industrial:platforms/tech_plat_left` | 일방 발판 tech · left | 16×16 | 1 | oneway |
-| `industrial:platforms/tech_plat_mid` | 일방 발판 tech · mid | 16×16 | 1 | oneway |
-| `industrial:platforms/tech_plat_right` | 일방 발판 tech · right | 16×16 | 1 | oneway |
+| `industrial:ground/girder` | 지면 연결 시트 girder (신규 제작 단위, GROUND_ATLAS 배열) | 272×112 | 1 | solid |
+| `industrial:platforms/tech_plat_left` | 일방 발판 girder · left | 16×16 | 1 | oneway |
+| `industrial:platforms/tech_plat_mid` | 일방 발판 girder · mid | 16×16 | 1 | oneway |
+| `industrial:platforms/tech_plat_right` | 일방 발판 girder · right | 16×16 | 1 | oneway |
 | `industrial:background/brick_bg` | 배경 타일(반복) | 16×16 | 1 | pass |
 | `industrial:props/toolbox` | 장식 스탬프 | 16×16 | 1 | pass |
 | `industrial:props/barrel_oil` | 장식 스탬프 | 16×16 | 1 | pass |
