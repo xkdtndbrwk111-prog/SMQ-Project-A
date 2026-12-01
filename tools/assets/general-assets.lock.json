@@ -1,0 +1,309 @@
+{
+ "schema": "hoja-general-assets-lock-v1",
+ "assetRepoHead": "0edc43a7233b2f1a77b227b7b2d5b4f8d52d0979",
+ "source": "HOJA-GAME-ASSETS",
+ "note": "Approved project-owned graphics only. Overlays (retired cover method) and restricted packs excluded.",
+ "hoja": {
+  "frameSize": [
+   64,
+   64
+  ],
+  "patternSize": [
+   8,
+   8
+  ],
+  "patternAnchor": [
+   2,
+   0
+  ],
+  "lighting": {
+   "apply_same_rgb_tint_to_body_and_eye_sprite": true,
+   "same_world_transform_and_flip": true,
+   "same_visibility_and_alpha": true,
+   "no_body_color_cover_in_eye_layer": true,
+   "no_per_frame_texture_upload": true
+  },
+  "sleep": "keep existing sleep.png (not in source eye groups)"
+ },
+ "files": [
+  {
+   "src": "graphics/characters/hoja/body_without_eyes/idle.png",
+   "dest": "assets/hoja/body/idle.png",
+   "role": "hoja_body",
+   "motion": "idle",
+   "frames": 4,
+   "sha256": "ed6a4ff1fe68425fdceca36288da5bf5c359ec2ead36a60929ce9ede0adcfbfa"
+  },
+  {
+   "src": "graphics/characters/hoja/eyes/default/idle.png",
+   "dest": "assets/hoja/eyes/default/idle.png",
+   "role": "hoja_default_eyes",
+   "motion": "idle",
+   "frames": 4,
+   "anchors": [
+    [
+     16,
+     20
+    ],
+    [
+     16,
+     19
+    ],
+    [
+     16,
+     20
+    ],
+    [
+     16,
+     21
+    ]
+   ],
+   "sha256": "6c1caea6cf5675132f018ee0780819636ceb109cf70e5e895e21340420d57d27"
+  },
+  {
+   "src": "graphics/characters/hoja/body_without_eyes/walk.png",
+   "dest": "assets/hoja/body/walk.png",
+   "role": "hoja_body",
+   "motion": "walk",
+   "frames": 8,
+   "sha256": "8cfe48ee9b4d42da8f0d4aed25318927e8522391b42280de384c8b637e134d6c"
+  },
+  {
+   "src": "graphics/characters/hoja/eyes/default/walk.png",
+   "dest": "assets/hoja/eyes/default/walk.png",
+   "role": "hoja_default_eyes",
+   "motion": "walk",
+   "frames": 8,
+   "anchors": [
+    [
+     16,
+     20
+    ],
+    [
+     16,
+     19
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     16,
+     19
+    ],
+    [
+     16,
+     20
+    ],
+    [
+     16,
+     19
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     16,
+     19
+    ]
+   ],
+   "sha256": "72a900fa6264bac2d5310a2aafdfabf7a74ad3cc250aa0e3cf9cb1be8234d9bd"
+  },
+  {
+   "src": "graphics/characters/hoja/body_without_eyes/sit.png",
+   "dest": "assets/hoja/body/sit.png",
+   "role": "hoja_body",
+   "motion": "sit",
+   "frames": 1,
+   "sha256": "e5776221ea1af86bd9fde5bff433fd606feab19c89d8781d6f875298efa1af4a"
+  },
+  {
+   "src": "graphics/characters/hoja/eyes/default/sit.png",
+   "dest": "assets/hoja/eyes/default/sit.png",
+   "role": "hoja_default_eyes",
+   "motion": "sit",
+   "frames": 1,
+   "anchors": [
+    [
+     16,
+     26
+    ]
+   ],
+   "sha256": "a1f3ea03e171965228408091fed322dbd6b651b0159e7e7203326526f1052345"
+  },
+  {
+   "src": "graphics/characters/hoja/body_without_eyes/run.png",
+   "dest": "assets/hoja/body/run.png",
+   "role": "hoja_body",
+   "motion": "run",
+   "frames": 8,
+   "sha256": "c8ad25e9ac74ef3071211216b866489df19f22bf9a66f649cd767893992dc818"
+  },
+  {
+   "src": "graphics/characters/hoja/eyes/default/run.png",
+   "dest": "assets/hoja/eyes/default/run.png",
+   "role": "hoja_default_eyes",
+   "motion": "run",
+   "frames": 8,
+   "anchors": [
+    [
+     16,
+     19
+    ],
+    [
+     16,
+     20
+    ],
+    [
+     16,
+     19
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     16,
+     19
+    ],
+    [
+     16,
+     20
+    ],
+    [
+     16,
+     19
+    ],
+    [
+     16,
+     18
+    ]
+   ],
+   "sha256": "1127bc6a1f8777616d65411910a05089f92856a36f64e01b6a04e96efb46fddc"
+  },
+  {
+   "src": "graphics/characters/hoja/body_without_eyes/jump.png",
+   "dest": "assets/hoja/body/jump.png",
+   "role": "hoja_body",
+   "motion": "jump",
+   "frames": 5,
+   "sha256": "00801a59838fb2c662d1343bcb768bfcc6a7a35bb3ff1bae556433e42aa51903"
+  },
+  {
+   "src": "graphics/characters/hoja/eyes/default/jump.png",
+   "dest": "assets/hoja/eyes/default/jump.png",
+   "role": "hoja_default_eyes",
+   "motion": "jump",
+   "frames": 5,
+   "anchors": [
+    [
+     14,
+     27
+    ],
+    [
+     15,
+     23
+    ],
+    [
+     16,
+     23
+    ],
+    [
+     15,
+     27
+    ],
+    [
+     15,
+     26
+    ]
+   ],
+   "sha256": "032fc7593ccc3f7eb701a2a04a2673dadaed1b0ef3b1b282f35971dbb2371901"
+  },
+  {
+   "src": "graphics/characters/hoja/body_without_eyes/break.png",
+   "dest": "assets/hoja/body/break.png",
+   "role": "hoja_body",
+   "motion": "break",
+   "frames": 1,
+   "sha256": "d1bfb3884afd27c3826c0f4f0aea52c4e546417ee5f0467322018637f5c45fd8"
+  },
+  {
+   "src": "graphics/characters/hoja/eyes/default/break.png",
+   "dest": "assets/hoja/eyes/default/break.png",
+   "role": "hoja_default_eyes",
+   "motion": "break",
+   "frames": 1,
+   "anchors": [
+    [
+     12,
+     31
+    ]
+   ],
+   "sha256": "11d6f6cc87ec984a696958e6c25393b43b1282fb56c959e744abe7e939c1ad4e"
+  },
+  {
+   "src": "graphics/characters/hoja/eyes/patterns/straight_face2.png",
+   "dest": "assets/hoja/eyes/patterns/straight_face2.png",
+   "role": "hoja_expression",
+   "expression": "straight face2",
+   "sha256": "9688dfac7cac0cb0c3ec8784d384ca884f29f34777a25173ae736ccbabb3d6bd"
+  },
+  {
+   "src": "graphics/characters/hoja/eyes/patterns/straight_face_copy.png",
+   "dest": "assets/hoja/eyes/patterns/straight_face_copy.png",
+   "role": "hoja_expression",
+   "expression": "straight face copy",
+   "sha256": "ab9ee6693822e17bee1eb6f4268fe9bab6bc68d689794e1cb3e2f0ed3be50ffc"
+  },
+  {
+   "src": "graphics/characters/hoja/eyes/patterns/smile.png",
+   "dest": "assets/hoja/eyes/patterns/smile.png",
+   "role": "hoja_expression",
+   "expression": "smile",
+   "sha256": "bc15d0fc5d8209120b3289a4e10bde3eab630296d9bcf7689fc7fbca40c67f05"
+  },
+  {
+   "src": "graphics/characters/hoja/eyes/patterns/angry.png",
+   "dest": "assets/hoja/eyes/patterns/angry.png",
+   "role": "hoja_expression",
+   "expression": "angry",
+   "sha256": "7580aa4a1135057d3e43fdebdad7ec16adafa9ad5fee0af32035d484e5a99bb3"
+  },
+  {
+   "src": "graphics/characters/hoja/eyes/patterns/twinkle1.png",
+   "dest": "assets/hoja/eyes/patterns/twinkle1.png",
+   "role": "hoja_expression",
+   "expression": "twinkle1",
+   "sha256": "e302ec50b6343552bf9bb407e2bc1b255d0f599e617c7e44fa8349484e5ef728"
+  },
+  {
+   "src": "graphics/characters/hoja/eyes/patterns/twinkle2.png",
+   "dest": "assets/hoja/eyes/patterns/twinkle2.png",
+   "role": "hoja_expression",
+   "expression": "twinkle2",
+   "sha256": "b773582adb604387302a177b474822270d7ffc7f01c05c0b44ab182ba00a27a0"
+  },
+  {
+   "src": "graphics/characters/hoja/eyes/patterns/twinkle3.png",
+   "dest": "assets/hoja/eyes/patterns/twinkle3.png",
+   "role": "hoja_expression",
+   "expression": "twinkle3",
+   "sha256": "728a57f1c96e1c46719f3b4a4d6b4d71a6af31251be1382563c611067cdb1469"
+  },
+  {
+   "src": "graphics/characters/hoja/eyes/patterns/close_eye.png",
+   "dest": "assets/hoja/eyes/patterns/close_eye.png",
+   "role": "hoja_expression",
+   "expression": "close eye",
+   "sha256": "47af7558391f3c491e2aef38aa0375bfc560612ce7a1070145749be568e17fa0"
+  },
+  {
+   "src": "graphics/characters/hoja/eyes/patterns/heart.png",
+   "dest": "assets/hoja/eyes/patterns/heart.png",
+   "role": "hoja_expression",
+   "expression": "heart",
+   "sha256": "2f2e9ef07f325d3831304cbd47ca675ae6b3310fc6686fd26519d1d8034147fe"
+  }
+ ]
+}
