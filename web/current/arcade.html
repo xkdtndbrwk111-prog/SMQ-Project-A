@@ -1354,6 +1354,7 @@ main{max-width:none!important;width:100%!important;height:100dvh!important;
 <script src="js/enemies/martian.js"></script>
 <script src="js/enemies/robot.js"></script>
 <script src="js/enemies/circuit.js"></script>
+<script src="js/registry/hoja-registry.js"></script>
 <script src="js/keyboard.js"></script>
 <script src="js/quiz-normalizer.js"></script>
 <script src="js/hud.js"></script>
@@ -1392,8 +1393,13 @@ const requiredModules={
 const missingModules=Object.entries(requiredModules).filter(([name,value]) =>
   ['Phaser','HojaCave43','HojaCave44'].includes(name) ? !value : typeof value!=='function'
 ).map(([name])=>name);
-for(const name of ['JUMPY','OWL','HERMIE','ROACH','BLANKEY','BALLOONEY','MARTIAN','ROBOT','CIRCUIT']){
-  if(!window.HOJA_ENEMIES?.types?.[name])missingModules.push('적 '+name);
+if(!window.HOJA_REGISTRY)missingModules.push('공통 레지스트리');
+else{
+  for(const name of window.HOJA_REGISTRY.implementedEnemyIds()){
+    if(!window.HOJA_ENEMIES?.types?.[name])missingModules.push('적 '+name);
+  }
+  const registryErrors=window.HOJA_REGISTRY.validate(window.HOJA_GIMMICK_MODEL,window.HOJA_ENEMIES?.types);
+  if(registryErrors.length)missingModules.push('레지스트리 오류: '+registryErrors.join(', '));
 }
 if(missingModules.length){
   const status=document.getElementById('bootStatus');
@@ -2101,6 +2107,8 @@ function hojaMakerValidateProject(p){
     if(!Number.isInteger(m.width)||m.width<32||m.width>512||!Number.isInteger(m.height)||m.height<24||m.height>256)throw Error('맵 크기 범위 오류');
     if(!Array.isArray(m.terrain)||!Array.isArray(m.objects)||m.terrain.length>4000||m.objects.length>1200)throw Error('지형/오브젝트 수 초과');
     if(m.hojaGroundStyle!==undefined&&!['legacy','seasonal'].includes(m.hojaGroundStyle))throw Error('지원하지 않는 지면 스타일');
+    window.HOJA_REGISTRY.resolveMapTheme(m.theme);
+    for(const o of m.objects)if(o?.type==='enemy')window.HOJA_REGISTRY.resolveEnemyType(o.enemyType);
     objectCount+=m.objects.length;
     for(const o of m.objects)if(o?.type==='gimmick')hojaMakerGimmick(o);
     for(const t of [...m.terrain,...m.objects]){
@@ -2113,6 +2121,8 @@ function hojaMakerValidateProject(p){
     }
   }
   if(objectCount>4000)throw Error('총 오브젝트 수 초과');
+  const missingRestricted=window.HOJA_REGISTRY.missingReport(p);
+  if(missingRestricted.length)throw Error(missingRestricted.map(x=>x.message).join(' / '));
   for(const m of p.maps)for(const o of m.objects){
     if(!['pipe','maker_start','maker_goal'].includes(o.type)||o.type==='pipe'&&(o.pipeMode==='solid'||(!o.targetMapId&&o.pipeMode!=='linked'))||o.type!=='pipe'&&!o.targetMapId)continue;
     if(!o.targetMapId||!o.targetPortalId)throw Error(`연결 토관 ${o.id}: 도착 맵과 도착 토관을 지정하세요. 빈 토관은 '빈 토관'으로 전환하세요.`);
@@ -2132,7 +2142,9 @@ function hojaMakerCustomTerrain(t){
 }
 function hojaMakerToStage(m,i){
   const tx=v=>Math.round(Number(v)*TILE);
-  const theme=['grassland','autumn','tropics','winter','cave'].includes(m.theme)?m.theme:'grassland';
+  // Common registry: the wire theme id may be a visual skin over an engine theme.
+  const themeInfo=window.HOJA_REGISTRY.resolveMapTheme(m.theme);
+  const theme=themeInfo.engine;
   const objects=m.objects||[];
   const goalNode=objects.find(o=>o.type==='maker_goal');
   const bricks=objects.filter(o=>o.type==='brick').flatMap(o=>{
@@ -2141,16 +2153,20 @@ function hojaMakerToStage(m,i){
   return {
     id:i+1,theme,worldW:m.width,worldH:tx(m.height),goal:goalNode?goalNode.x+goalNode.w/2:m.width-3,start:m.spawn?.x??6,
     checkpoints:[m.spawn?.x??6],
-    solids:m.terrain.filter(t=>!hojaMakerCustomTerrain(t)).map(t=>({x:tx(t.x),y:tx(t.y),w:tx(t.w),h:tx(t.h),kind:t.kind==='ground'?'ground':'platform',hojaGroundStyle:t.hojaGroundStyle||m.hojaGroundStyle||'legacy'})),
+    solids:m.terrain.filter(t=>!hojaMakerCustomTerrain(t)).map(t=>({x:tx(t.x),y:tx(t.y),w:tx(t.w),h:tx(t.h),kind:t.kind==='ground'?'ground':'platform',
+      // A skin theme always uses the shared connected-ground renderer for
+      // grid-aligned ground (runtime copy only; saved data is unchanged).
+      hojaGroundStyle:themeInfo.skin&&[t.x,t.y,t.w,t.h].every(Number.isInteger)?'seasonal':(t.hojaGroundStyle||m.hojaGroundStyle||'legacy')})),
     moving:objects.filter(o=>o.type==='moving').map(o=>({x:tx(o.x),y:tx(o.y),w:tx(o.w),h:8,makerSkin:o.platformSkin==='grey'?'grey':'brown',makerStandable:o.standable!==false,axis:'x',min:tx(o.x),max:tx(o.x+10),speed:Number(o.speed)||60,
       waypoints:(o.patrol?.waypoints||[]).map(p=>({x:tx(p.x),y:tx(p.y)})),pathMode:o.patrol?.mode||'pingpong'})).concat(objects.filter(o=>o.type==='sinking'||o.type==='rising').map(o=>({x:tx(o.x),y:tx(o.y),w:tx(o.w),h:8,makerSink:true,makerRise:o.type==='rising',makerStandable:true,sinkSpeed:Math.max(8,Math.min(120,Number(o.sinkSpeed)||32)),returnSpeed:Math.max(8,Math.min(120,Number(o.returnSpeed)||48))}))),
-    bricks,enemies:objects.filter(o=>o.type==='enemy').map(o=>({type:['JUMPY','OWL','HERMIE','ROACH','BLANKEY','BALLOONEY','MARTIAN','ROBOT','CIRCUIT'].includes(o.enemyType)?o.enemyType:'JUMPY',
+    bricks,enemies:objects.filter(o=>o.type==='enemy').map(o=>({type:window.HOJA_REGISTRY.resolveEnemyType(o.enemyType),
       x:tx(o.x+1),y:tx(o.y+2),min:0,max:tx(m.width),makerMode:'native',makerSpeed:Number(o.speed)||80,makerFacing:['left','right'].includes(o.facing)?o.facing:null})),
     water:objects.filter(o=>o.type==='water').map(o=>[o.x,o.x+o.w,o.y,o.h,o.waterType==='swim'?'swim':'opaque']),decor:[],crumbles:objects.filter(o=>o.type==='crumble').map(o=>({x:tx(o.x),y:tx(o.y),w:tx(o.w),h:tx(o.h)})),
     rafts:[],springs:objects.filter(o=>o.type==='spring').map(o=>({x:tx(o.x),y:tx(o.y+1)})),flowers:[],secrets:[],caves:[],
     makerTerrainCustom:m.terrain.filter(hojaMakerCustomTerrain),makerId:m.id,makerName:m.name,makerHeight:tx(m.height),makerSpawnY:tx(m.spawn?.y??(m.height-5)),makerParallaxAnchorY:Number.isFinite(m.parallaxAnchorY)?tx(m.parallaxAnchorY):null,makerObjects:objects,makerCave:m.theme==='cave',
     gimmicks:objects.filter(o=>o.type==='gimmick').map(hojaMakerGimmick),
-    makerEvents:objects.filter(o=>o.type==='trigger')
+    makerEvents:objects.filter(o=>o.type==='trigger'),
+    makerThemeId:themeInfo.id,makerSkin:themeInfo.skin?{...themeInfo.skin,terrainSet:themeInfo.skin.terrainSets.includes(m.industrialTerrainSet)?m.industrialTerrainSet:themeInfo.skin.defaultTerrainSet}:null
   };
 }
 async function hojaMakerPreload(p){
@@ -2161,7 +2177,16 @@ async function hojaMakerPreload(p){
   if(p.maps.some(m=>(m.objects||[]).some(o=>o?.type==='gimmick'&&o.gimmick?.kind==='stepping_blocks')))paths.add('Free/Traps/Blocks/Idle.png');
   if(p.maps.some(m=>(m.objects||[]).some(o=>o?.type==='gimmick'&&o.gimmick?.kind==='spike_head')))for(const path of ['Free/Traps/Spike Head/Idle.png','Free/Traps/Spike Head/Bottom Hit (54x52).png'])paths.add(path);
   for(const m of p.maps)for(const o of m.objects||[])if(o.type==='asset'&&o.assetPath)paths.add(o.assetPath);
+  // Registry asset IDs (e.g. industrial:*) resolve to a texture only through
+  // the registry; a release build has no base URL, so this cannot load them.
+  for(const need of window.HOJA_REGISTRY.projectRestrictedFiles(p)){
+    const url=window.HOJA_REGISTRY.textureUrl(need.id);
+    if(!url)throw Error('제한 에셋이 설치되지 않았습니다: '+need.pack);
+    const img=new Image();img.src=url;
+    try{await img.decode();HOJA_MAKER_IMAGES.set(need.id,img)}catch(err){throw Error('제한 에셋을 불러오지 못했습니다: '+need.id)}
+  }
   for(const path of paths){
+    if(window.HOJA_REGISTRY.textureFor(path))continue;
     const data=HOJA_V061_PA1_ASSETS[path];if(!data)continue;
     const img=new Image();img.src=data;
     try{await img.decode();HOJA_MAKER_IMAGES.set(path,img)}catch(err){console.warn('Asset decode failed',path,err)}
@@ -3014,6 +3039,7 @@ class HojaScene extends Phaser.Scene{
     // Scene.restart reuses this instance: drop references to destroyed
     // objects and any quiz overlay left open by a mid-quiz restart.
     this.bgLayers=null;
+    this.hojaSkinBg=null;
     this.weather=null;
     this.hojaCheckpoint=null;
     this.hojaCaveCheckpoint=null;
@@ -3347,7 +3373,54 @@ class HojaScene extends Phaser.Scene{
     }
   }
 
+  // Registry visual skin (e.g. local-only industrial theme): images come from
+  // HOJA_MAKER_IMAGES, filled only by a restricted local build. Returns false
+  // when the skin is unavailable so the engine theme renders unchanged.
+  hojaSkinImage(id){return HOJA_MAKER_IMAGES.get(id)||null;}
+  hojaSkinBackground(){
+    const skin=STAGE.makerSkin,img=this.hojaSkinImage(skin.background);
+    if(!img)return false;
+    if(this.bgLayers)for(const layer of this.bgLayers)layer.sprite.destroy();
+    this.bgLayers=null;
+    if(this.hojaSkinBg){this.hojaSkinBg.destroy();this.hojaSkinBg=null;}
+    const key='hojaSkinBg_'+skin.pack;
+    if(!this.textures.exists(key))this.textures.addImage(key,img);
+    this.cameras.main.setBackgroundColor(skin.sky);
+    this.hojaSkinBg=this.add.tileSprite(0,0,WORLD_W,STAGE.makerHeight+160,key).setOrigin(0,0).setDepth(-49).setTint(0x9aa3b4);
+    this.hojaSkinBg.__hojaSkin=skin.pack;
+    this.bgLayerScale=1;this.bgBaseY=VIEW_H/2;this.bgInitialScrollY=0;
+    return true;
+  }
+  // Ground under a skin uses the shared seasonal autotile (same neighbour
+  // rules as every theme); only the sheet differs. Built once per skin/set.
+  hojaSkinGroundKey(){
+    const skin=STAGE.makerSkin,key='hojaSkinGround_'+skin.pack+'_'+skin.terrainSet;
+    if(this.textures.exists(key))return key;
+    const A=window.HOJA_REGISTRY.GROUND_ATLAS,canvas=document.createElement('canvas');canvas.width=A.width;canvas.height=A.height;
+    const missing=window.HOJA_REGISTRY.composeGroundAtlas(canvas.getContext('2d'),window.HOJA_REGISTRY.skinFiles(skin,skin.terrainSet),id=>this.hojaSkinImage(id));
+    if(missing.length)throw new Error('스킨 지면 타일 누락: '+missing.join(', '));
+    if(!this.textures.addCanvas(key,canvas))throw new Error('Skin ground texture failed: '+key);
+    return key;
+  }
+  // One-way platforms: 3-piece strip (seasonal platforms are not autotiled either).
+  hojaSkinDrawSolid(s){
+    const skin=STAGE.makerSkin,files=window.HOJA_REGISTRY.skinFiles(skin,skin.terrainSet);
+    const cols=Math.round(s.w/TILE);
+    if(!cols)return true;
+    for(let c=0;c<cols;c++)if(!this.hojaSkinImage(window.HOJA_REGISTRY.platformPiece(files,cols,c)))return false;
+    const canvas=document.createElement('canvas');canvas.width=cols*TILE;canvas.height=TILE;
+    const ctx=canvas.getContext('2d',{alpha:true});ctx.imageSmoothingEnabled=false;
+    for(let c=0;c<cols;c++)ctx.drawImage(this.hojaSkinImage(window.HOJA_REGISTRY.platformPiece(files,cols,c)),0,0,TILE,TILE,c*TILE,0,TILE,TILE);
+    const key='hojaV2Solid_'+STAGE_INDEX+'_'+(this.hojaV2Serial++)+'_skinplat';
+    if(!this.textures.addCanvas(key,canvas))throw new Error('Skin platform texture creation failed: '+key);
+    const im=this.add.image(s.x,s.y,key).setOrigin(0,0).setDepth(0);
+    im.__hojaV2Solid=true;im.__hojaSkinSolid=skin.pack+':'+skin.terrainSet;im.__hojaTerrainKind=s.kind;
+    return true;
+  }
+
   createBackground(){
+    if(HOJA_MAKER_MODE&&STAGE.makerSkin&&this.hojaSkinBackground())return;
+    if(this.hojaSkinBg){this.hojaSkinBg.destroy();this.hojaSkinBg=null;}
     if(STAGE.theme==='cave'){
       if(this.caveBackground)this.caveBackground.destroy();
       if(this.bgLayers)for(const layer of this.bgLayers)layer.sprite.destroy();
@@ -3585,8 +3658,9 @@ class HojaScene extends Phaser.Scene{
   }
   hojaV2DrawSolid(s,isCave){
     if(!Number.isFinite(s.x)||!Number.isFinite(s.y)||s.w<=0||s.h<=0)return;
+    if(HOJA_MAKER_MODE&&STAGE.makerSkin&&!isCave&&s.kind!=='ground'&&this.hojaSkinDrawSolid(s))return;
     const isGround=(!HOJA_MAKER_MODE||s.hojaGroundStyle==='seasonal')&&!isCave&&s.kind==='ground'&&!s.cave;
-    const sheet=this.textures.get(isGround?'hojaGround_'+STAGE.theme:'paV2Terrain');
+    const sheet=this.textures.get(isGround?(STAGE.makerSkin?this.hojaSkinGroundKey():'hojaGround_'+STAGE.theme):'paV2Terrain');
     const original=sheet?.getSourceImage();
     if(!original)throw new Error('Terrain image unavailable');
     const cols=Math.round(s.w/TILE),rows=Math.round(s.h/TILE);
@@ -3642,7 +3716,7 @@ class HojaScene extends Phaser.Scene{
       if(!tex)throw new Error('V2 solid texture creation failed: '+key);
       tex.source?.[0]?.setWrap?.(Phaser.Textures.WrapMode.CLAMP_TO_EDGE,Phaser.Textures.WrapMode.CLAMP_TO_EDGE);
       const im=this.add.image(s.x+start*TILE,s.y,key).setOrigin(0,0).setDepth(0).setTint(tint);
-      im.__hojaV2Solid=true;im.__hojaGroundRenderer=isGround;im.__hojaTerrainKind=s.kind;
+      im.__hojaV2Solid=true;im.__hojaGroundRenderer=isGround;im.__hojaTerrainKind=s.kind;im.__hojaGroundSheet=isGround?sheet.key:null;
       if(isCave){(this.hojaV2CaveArt||(this.hojaV2CaveArt=[])).push(im);}
     }
   }
