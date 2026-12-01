@@ -2862,7 +2862,7 @@ class HojaScene extends Phaser.Scene{
   preload(){
     this.load.imageLoadType='HTMLImageElement';
     // Phase B: approved eyeless Hoja bodies, default eyes and expression patterns.
-    if(!this.textures.exists('hojaSrcBody_idle'))window.HOJA_EYE_LAYER.preload(this);
+    if(!this.textures.exists('hojaLayers'))window.HOJA_EYE_LAYER.preload(this);
     if(SPRINGS.length){
       if(!this.textures.exists('hojaMakerSpringIdle'))this.load.image('hojaMakerSpringIdle','assets/gimmicks/trampoline-idle.png');
       if(!this.textures.exists('hojaMakerSpringJump'))this.load.spritesheet('hojaMakerSpringJump','assets/gimmicks/trampoline-jump.png',{frameWidth:28,frameHeight:28});
@@ -5175,9 +5175,10 @@ class HojaScene extends Phaser.Scene{
     this.hojaSwimGhost=null;
     this.hojaSurfaceJumpZone=null;
     if(this.hojaSwimZones?.length){
-      const maskShape=this.add.graphics().setVisible(false);maskShape.fillStyle(0xffffff,1);
-      for(const z of this.hojaSwimZones)maskShape.fillRect(z.x,z.y,z.width,z.height);
-      this.hojaSwimGhost=this.add.sprite(sx,gy,'hoja_IDLE_0').setOrigin(0.5,61/64).setDepth(14.5).setAlpha(.38).setVisible(false).setMask(maskShape.createGeometryMask());
+      // Phaser 4.2.1 WebGL ignores setMask (GeometryMask is Canvas-only and only logs
+      // a warning), so the old pool mask never clipped. The ghost is clipped exactly
+      // to the swim water in updateHojaSwimGhost() with a flip-safe crop instead.
+      this.hojaSwimGhost=this.add.sprite(sx,gy,'hoja_IDLE_0').setOrigin(0.5,61/64).setDepth(14.5).setAlpha(.38).setVisible(false);
     }
     // R3.4: restore pre-R2 rendering. The authoritative Hoja sprite is the
     // only visible actor, exactly as in R1.1; the same camera draws the
@@ -7602,12 +7603,24 @@ class HojaScene extends Phaser.Scene{
   updateHojaSwimGhost(){
     const h=this.hoja,g=this.hojaSwimGhost;
     if(!h||!g)return;
-    // The pool geometry mask does not clip in this renderer, so show the ghost
-    // only while Hoja overlaps a swim zone (otherwise it tinted him on land).
-    const hb=h.getBounds(),inWater=(this.hojaSwimZones||[]).some(z=>hb.right>z.x&&hb.x<z.x+z.width&&hb.bottom>z.y&&hb.y<z.y+z.height);
+    // Clip the ghost exactly to the swim water (setMask is a no-op in Phaser 4
+    // WebGL). Frame rect in world space, intersected with the swim zones; a
+    // partially submerged Hoja gets a ghost only below the surface / inside the pool.
+    const fw=h.frame.width*h.scaleX,fh=h.frame.height*h.scaleY,left=h.x-h.originX*fw,top=h.y-h.originY*fh;
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+    for(const z of this.hojaSwimZones||[]){
+      const ax=Math.max(left,z.x),ay=Math.max(top,z.y),bx=Math.min(left+fw,z.x+z.width),by=Math.min(top+fh,z.y+z.height);
+      if(bx>ax&&by>ay){x0=Math.min(x0,ax);y0=Math.min(y0,ay);x1=Math.max(x1,bx);y1=Math.max(y1,by);}
+    }
+    const inWater=x1>x0&&y1>y0;
     g.setTexture(h.texture.key,h.frame.name).setPosition(h.x,h.y)
       .setFlipX(h.flipX).setFlipY(h.flipY).setScale(h.scaleX,h.scaleY)
       .setAngle(h.angle).setAlpha(h.alpha*.38).setVisible(h.visible&&!this.transitioning&&inWater);
+    // Snap the clip to whole source pixels so no pixel-art texel is cut in half.
+    const cx0=Math.round((x0-left)/h.scaleX),cy0=Math.round((y0-top)/h.scaleY),cx1=Math.round((x1-left)/h.scaleX),cy1=Math.round((y1-top)/h.scaleY);
+    g.__hojaClip=inWater&&cx1>cx0&&cy1>cy0?[cx0,cy0,cx1-cx0,cy1-cy0]:null;
+    if(!g.__hojaClip)g.setVisible(false);
+    if(g.__hojaClip)window.HOJA_EYE_LAYER.applyCrop(g,...g.__hojaClip);else if(g.isCropped)g.setCrop();
   }
 
   startDeath(reason='enemy'){

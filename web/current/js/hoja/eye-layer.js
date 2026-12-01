@@ -18,21 +18,21 @@ window.HOJA_EYE_LAYER = (() => {
   const EXPRESSIONS = Object.freeze(['straight face2', 'straight face copy', 'smile', 'angry', 'twinkle1', 'twinkle2', 'twinkle3', 'close eye', 'heart']);
   const ROWS = Object.freeze(['default', ...EXPRESSIONS]);
   const file = (name) => name.replace(/ /g, '_');
-  const bodyKey = (m) => 'hojaSrcBody_' + m, eyesKey = (m) => 'hojaSrcEyes_' + m, patternKey = (e) => 'hojaSrcPattern_' + file(e);
+  // B-9: all approved layer PNGs arrive as ONE lossless build atlas + region map.
+  const bodyKey = (m) => 'body/' + m, eyesKey = (m) => 'eyes/' + m, patternKey = (e) => 'pattern/' + file(e);
   const atlasKey = (group) => 'hoja_eyes_' + group;
   const frameName = (i, expr) => i + ':' + (expr || 'default');
 
   function preload(scene) {
-    for (const m of Object.values(GROUPS)) {
-      scene.load.image(bodyKey(m), 'assets/hoja/body/' + m + '.png');
-      scene.load.image(eyesKey(m), 'assets/hoja/eyes/default/' + m + '.png');
-    }
-    for (const e of EXPRESSIONS) scene.load.image(patternKey(e), 'assets/hoja/eyes/patterns/' + file(e) + '.png');
+    scene.load.image('hojaLayers', 'assets/hoja/hoja-layers.png');
+    scene.load.json('hojaLayersMap', 'assets/hoja/hoja-layers.json');
   }
+  /** Region of the build atlas: { img, x, y, w, h }. */
   const source = (scene, key) => {
-    const img = scene.textures.exists(key) && scene.textures.get(key).getSourceImage();
-    if (!img || !img.width) throw new Error('Hoja layer source missing: ' + key);
-    return img;
+    const img = scene.textures.exists('hojaLayers') && scene.textures.get('hojaLayers').getSourceImage();
+    const r = scene.cache.json.get('hojaLayersMap')?.regions?.[key];
+    if (!img || !img.width || !r) throw new Error('Hoja layer source missing: ' + key);
+    return { img, x: r.x, y: r.y, w: r.w, h: r.h };
   };
   const pixels = (img, sx, sy, w, h) => {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -44,14 +44,15 @@ window.HOJA_EYE_LAYER = (() => {
   function bodyCanvas(scene, group, i) {
     const c = document.createElement('canvas'); c.width = SIZE; c.height = SIZE;
     const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(source(scene, bodyKey(GROUPS[group])), i * SIZE, 0, SIZE, SIZE, 0, 0, SIZE, SIZE);
+    const b = source(scene, bodyKey(GROUPS[group]));
+    ctx.drawImage(b.img, b.x + i * SIZE, b.y, SIZE, SIZE, 0, 0, SIZE, SIZE);
     return c;
   }
   /** Per-frame eye anchor = top-left of the default eye pixels (registry definition). */
   function anchors(scene, group, frames) {
-    const img = source(scene, eyesKey(GROUPS[group])), out = [];
+    const e = source(scene, eyesKey(GROUPS[group])), out = [];
     for (let i = 0; i < frames; i++) {
-      const d = pixels(img, i * SIZE, 0, SIZE, SIZE).data; let x0 = Infinity, y0 = Infinity;
+      const d = pixels(e.img, e.x + i * SIZE, e.y, SIZE, SIZE).data; let x0 = Infinity, y0 = Infinity;
       for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) if (d[(y * SIZE + x) * 4 + 3]) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); }
       out.push(Number.isFinite(x0) ? [x0, y0] : null);
     }
@@ -63,10 +64,11 @@ window.HOJA_EYE_LAYER = (() => {
     if (scene.textures.exists(key)) return key;
     const c = document.createElement('canvas'); c.width = frames * SIZE; c.height = ROWS.length * SIZE;
     const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(source(scene, eyesKey(GROUPS[group])), 0, 0, frames * SIZE, SIZE, 0, 0, frames * SIZE, SIZE);
+    const de = source(scene, eyesKey(GROUPS[group]));
+    ctx.drawImage(de.img, de.x, de.y, frames * SIZE, SIZE, 0, 0, frames * SIZE, SIZE);
     const a = anchors(scene, group, frames);
     EXPRESSIONS.forEach((e, r) => {
-      const patch = pixels(source(scene, patternKey(e)), 0, 0, PATTERN, PATTERN).data;
+      const pr = source(scene, patternKey(e)), patch = pixels(pr.img, pr.x, pr.y, PATTERN, PATTERN).data;
       const out = ctx.createImageData(frames * SIZE, SIZE);
       for (let i = 0; i < frames; i++) {
         if (!a[i]) continue;
@@ -99,7 +101,7 @@ window.HOJA_EYE_LAYER = (() => {
       const eyes = scene.textures.get(atlasKey(group)).getSourceImage(), body = source(scene, bodyKey(GROUPS[group]));
       const c = document.createElement('canvas'); c.width = frames * SIZE; c.height = ROWS.length * SIZE;
       const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
-      for (let r = 0; r < ROWS.length; r++) ctx.drawImage(body, 0, 0, frames * SIZE, SIZE, 0, r * SIZE, frames * SIZE, SIZE);
+      for (let r = 0; r < ROWS.length; r++) ctx.drawImage(body.img, body.x, body.y, frames * SIZE, SIZE, 0, r * SIZE, frames * SIZE, SIZE);
       ctx.drawImage(eyes, 0, 0);
       const tex = scene.textures.addCanvas(key, c); addFrames(tex, frames);
       if (tex.setFilter && Phaser.Textures?.FilterMode) tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
@@ -152,6 +154,8 @@ window.HOJA_EYE_LAYER = (() => {
         if (!sprite || !d) return;
         const key = prefix + d.group, frame = frameName(d.i, expr);
         if (sprite.texture.key !== key || sprite.frame.name !== frame) sprite.setTexture(key, frame);
+        // A texture switch recomputes crop UVs: re-apply the owner's clip (e.g. swim ghost).
+        if (sprite.__hojaClip) applyCrop(sprite, ...sprite.__hojaClip); else if (sprite.isCropped) sprite.setCrop();
       };
       dup(scene.lampHero, 'hojaLamp_');
       dup(scene.hojaSwimGhost, 'hoja_comp_');

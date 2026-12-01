@@ -29,6 +29,7 @@ export const hojaLabMethods = `  hojaLabApply(cfg={}){
     if(this.lampHero&&this.lampHero.visible){const d=this.dayHojaTexture(key);if(d&&this.lampHero.texture.key!==d)this.lampHero.setTexture(d);this.lampHero.setFlipX(flip).setPosition(this.hoja.x,this.hoja.y);}
     if(this.hojaSwimGhost)this.updateHojaSwimGhost();
     this.hojaEyeLayerUpdate?.();
+    if(L.ghostHidden&&this.hojaSwimGhost)this.hojaSwimGhost.setVisible(false);
   }
   hojaLayerState(){
     const d=o=>o?{key:o.texture?.key,frame:o.frame?.name,flipX:o.flipX,x:Math.round(o.x*100)/100,y:Math.round(o.y*100)/100,alpha:o.alpha,visible:o.visible,depth:o.depth,cropped:!!o.isCropped,tint:o.tintTopLeft}:null;
