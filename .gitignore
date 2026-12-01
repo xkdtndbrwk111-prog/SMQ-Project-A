@@ -12,3 +12,7 @@ __pycache__/
 /dist-current-test/
 
 /verification/phase3b2/node_modules
+
+# Restricted third-party packs: local development only (public repository).
+/.local-restricted/
+/dist-current-restricted/

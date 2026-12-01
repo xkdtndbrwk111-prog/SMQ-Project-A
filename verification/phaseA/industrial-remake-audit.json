@@ -1,0 +1,1637 @@
+{
+ "schema": "hoja-phaseA-industrial-remake-audit-v1",
+ "generatedAt": "2026-12-01T08:38:52.343Z",
+ "note": "Metadata only. No graphics were remade. Retouching or recolouring does not lift the original licence restrictions.",
+ "totals": {
+  "png": 451,
+  "independentGroups": 121,
+  "allGroups": 131
+ },
+ "facts": {
+  "x4DuplicatesVerified": 202,
+  "x4Mismatch": [],
+  "frameFilesMatchingSheets": 0,
+  "atlasCoveredTiles": 0,
+  "exactPixelDuplicates": [
+   [
+    "factory/PNG/native/collectibles/coin_spin_1.png",
+    "factory/PNG/native/collectibles/coin_spin_3.png"
+   ],
+   [
+    "factory/PNG/x4/collectibles/coin_spin_1.png",
+    "factory/PNG/x4/collectibles/coin_spin_3.png"
+   ]
+  ]
+ },
+ "groups": [
+  {
+   "key": "other:sample_level.png",
+   "kind": "non_runtime",
+   "members": [
+    "sample_level.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "atlas",
+   "kind": "atlas_of_individual_pngs",
+   "members": [
+    "spritesheet.png",
+    "tileset.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 2
+  },
+  {
+   "key": "other:tileset_x4.png",
+   "kind": "non_runtime",
+   "members": [
+    "tileset_x4.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "background_tile",
+   "kind": "background",
+   "members": [
+    "PNG/native/background/brick_bg.png",
+    "PNG/native/background/grate_bg.png",
+    "PNG/native/background/night_bg.png",
+    "PNG/native/background/panel_bg.png"
+   ],
+   "variants": [
+    "brick_bg",
+    "grate_bg",
+    "night_bg",
+    "panel_bg"
+   ],
+   "frames": 0,
+   "count": 4
+  },
+  {
+   "key": "climb/chain_climb",
+   "kind": "climb",
+   "members": [
+    "PNG/native/climb/chain_climb.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "climb/ladder_mid",
+   "kind": "climb",
+   "members": [
+    "PNG/native/climb/ladder_mid.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "climb/ladder_top",
+   "kind": "climb",
+   "members": [
+    "PNG/native/climb/ladder_top.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "climb/pole",
+   "kind": "climb",
+   "members": [
+    "PNG/native/climb/pole.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "collectibles/battery",
+   "kind": "collectibles",
+   "members": [
+    "PNG/native/collectibles/battery.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "collectibles/bolt",
+   "kind": "collectibles",
+   "members": [
+    "PNG/native/collectibles/bolt.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "collectibles/coin_spin",
+   "kind": "collectibles",
+   "members": [
+    "PNG/native/collectibles/coin_spin_0.png",
+    "PNG/native/collectibles/coin_spin_1.png",
+    "PNG/native/collectibles/coin_spin_2.png",
+    "PNG/native/collectibles/coin_spin_3.png"
+   ],
+   "variants": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "frames": 0,
+   "count": 4
+  },
+  {
+   "key": "collectibles/energy_cell",
+   "kind": "collectibles",
+   "members": [
+    "PNG/native/collectibles/energy_cell.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "collectibles/gear_coin",
+   "kind": "collectibles",
+   "members": [
+    "PNG/native/collectibles/gear_coin.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "collectibles/heart",
+   "kind": "collectibles",
+   "members": [
+    "PNG/native/collectibles/heart.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "collectibles/keycard",
+   "kind": "collectibles",
+   "members": [
+    "PNG/native/collectibles/keycard.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "collectibles/oil_can",
+   "kind": "collectibles",
+   "members": [
+    "PNG/native/collectibles/oil_can.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "collectibles/wrench",
+   "kind": "collectibles",
+   "members": [
+    "PNG/native/collectibles/wrench.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "conveyor_belt",
+   "kind": "animated_tile",
+   "members": [
+    "PNG/native/conveyor/belt_left_0.png",
+    "PNG/native/conveyor/belt_left_1.png",
+    "PNG/native/conveyor/belt_mid_0.png",
+    "PNG/native/conveyor/belt_mid_1.png",
+    "PNG/native/conveyor/belt_right_0.png",
+    "PNG/native/conveyor/belt_right_1.png"
+   ],
+   "variants": [],
+   "frames": 2,
+   "pieces": [
+    "left",
+    "mid",
+    "right"
+   ],
+   "count": 6
+  },
+  {
+   "key": "doors/door",
+   "kind": "doors",
+   "members": [
+    "PNG/native/doors/door_closed.png",
+    "PNG/native/doors/door_locked.png",
+    "PNG/native/doors/door_open.png"
+   ],
+   "variants": [
+    "closed",
+    "locked",
+    "open"
+   ],
+   "frames": 0,
+   "count": 3
+  },
+  {
+   "key": "doors/exit_sign",
+   "kind": "doors",
+   "members": [
+    "PNG/native/doors/exit_sign.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "enemies/drone_a",
+   "kind": "enemies",
+   "members": [
+    "PNG/native/enemies/drone_a.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "enemies/drone_b",
+   "kind": "enemies",
+   "members": [
+    "PNG/native/enemies/drone_b.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "enemies/mech_boss_head",
+   "kind": "enemies",
+   "members": [
+    "PNG/native/enemies/mech_boss_head.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "enemies/robot_walker_a",
+   "kind": "enemies",
+   "members": [
+    "PNG/native/enemies/robot_walker_a.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "enemies/robot_walker_b",
+   "kind": "enemies",
+   "members": [
+    "PNG/native/enemies/robot_walker_b.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "enemies/rolling_bomb",
+   "kind": "enemies",
+   "members": [
+    "PNG/native/enemies/rolling_bomb.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "enemies/rust_bucket",
+   "kind": "enemies",
+   "members": [
+    "PNG/native/enemies/rust_bucket.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "enemies/spider_bot",
+   "kind": "enemies",
+   "members": [
+    "PNG/native/enemies/spider_bot.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "enemies/toxic_slime",
+   "kind": "enemies",
+   "members": [
+    "PNG/native/enemies/toxic_slime.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "enemies/turret",
+   "kind": "enemies",
+   "members": [
+    "PNG/native/enemies/turret.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "gadgets/button_pressed",
+   "kind": "gadgets",
+   "members": [
+    "PNG/native/gadgets/button_pressed.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "gadgets/button",
+   "kind": "gadgets",
+   "members": [
+    "PNG/native/gadgets/button_up.png"
+   ],
+   "variants": [
+    "up"
+   ],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "gadgets/cable_coil",
+   "kind": "gadgets",
+   "members": [
+    "PNG/native/gadgets/cable_coil.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "gadgets/checkpoint",
+   "kind": "gadgets",
+   "members": [
+    "PNG/native/gadgets/checkpoint_off.png",
+    "PNG/native/gadgets/checkpoint_on.png"
+   ],
+   "variants": [
+    "off",
+    "on"
+   ],
+   "frames": 0,
+   "count": 2
+  },
+  {
+   "key": "gadgets/crumbling_block",
+   "kind": "gadgets",
+   "members": [
+    "PNG/native/gadgets/crumbling_block.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "gadgets/elevator_pad",
+   "kind": "gadgets",
+   "members": [
+    "PNG/native/gadgets/elevator_pad.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "gadgets/lever",
+   "kind": "gadgets",
+   "members": [
+    "PNG/native/gadgets/lever_off.png",
+    "PNG/native/gadgets/lever_on.png"
+   ],
+   "variants": [
+    "off",
+    "on"
+   ],
+   "frames": 0,
+   "count": 2
+  },
+  {
+   "key": "gadgets/metal_crate",
+   "kind": "gadgets",
+   "members": [
+    "PNG/native/gadgets/metal_crate.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "gadgets/question_block",
+   "kind": "gadgets",
+   "members": [
+    "PNG/native/gadgets/question_block.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "gadgets/spring_extended",
+   "kind": "gadgets",
+   "members": [
+    "PNG/native/gadgets/spring_extended.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "gadgets/spring_idle",
+   "kind": "gadgets",
+   "members": [
+    "PNG/native/gadgets/spring_idle.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "gadgets/steel_block",
+   "kind": "gadgets",
+   "members": [
+    "PNG/native/gadgets/steel_block.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "gadgets/teleporter",
+   "kind": "gadgets",
+   "members": [
+    "PNG/native/gadgets/teleporter.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "gadgets/used_block",
+   "kind": "gadgets",
+   "members": [
+    "PNG/native/gadgets/used_block.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "gadgets/wood_crate",
+   "kind": "gadgets",
+   "members": [
+    "PNG/native/gadgets/wood_crate.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "hazards/acid_drip",
+   "kind": "hazards",
+   "members": [
+    "PNG/native/hazards/acid_drip.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "hazards/crusher_head",
+   "kind": "hazards",
+   "members": [
+    "PNG/native/hazards/crusher_head.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "hazards/electric_arc",
+   "kind": "hazards",
+   "members": [
+    "PNG/native/hazards/electric_arc.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "hazards/explosive_barrel",
+   "kind": "hazards",
+   "members": [
+    "PNG/native/hazards/explosive_barrel.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "hazards/falling_weight",
+   "kind": "hazards",
+   "members": [
+    "PNG/native/hazards/falling_weight.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "hazards/hazard_stripes",
+   "kind": "hazards",
+   "members": [
+    "PNG/native/hazards/hazard_stripes.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "hazards/laser_beam",
+   "kind": "hazards",
+   "members": [
+    "PNG/native/hazards/laser_beam.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "hazards/laser_emitter",
+   "kind": "hazards",
+   "members": [
+    "PNG/native/hazards/laser_emitter.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "hazards/laser_receiver",
+   "kind": "hazards",
+   "members": [
+    "PNG/native/hazards/laser_receiver.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "hazards/saw_blade",
+   "kind": "hazards",
+   "members": [
+    "PNG/native/hazards/saw_blade.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "hazards/skull_sign",
+   "kind": "hazards",
+   "members": [
+    "PNG/native/hazards/skull_sign.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "hazards/spikes",
+   "kind": "hazards",
+   "members": [
+    "PNG/native/hazards/spikes_down.png",
+    "PNG/native/hazards/spikes_left.png",
+    "PNG/native/hazards/spikes_right.png",
+    "PNG/native/hazards/spikes_up.png"
+   ],
+   "variants": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "frames": 0,
+   "count": 4
+  },
+  {
+   "key": "hazards/tesla_coil",
+   "kind": "hazards",
+   "members": [
+    "PNG/native/hazards/tesla_coil.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "hazards/toxic_barrel",
+   "kind": "hazards",
+   "members": [
+    "PNG/native/hazards/toxic_barrel.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "hazards/warning_sign",
+   "kind": "hazards",
+   "members": [
+    "PNG/native/hazards/warning_sign.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "lights/alarm_light",
+   "kind": "lights",
+   "members": [
+    "PNG/native/lights/alarm_light_off.png",
+    "PNG/native/lights/alarm_light_on.png"
+   ],
+   "variants": [
+    "off",
+    "on"
+   ],
+   "frames": 0,
+   "count": 2
+  },
+  {
+   "key": "lights/ceiling_lamp",
+   "kind": "lights",
+   "members": [
+    "PNG/native/lights/ceiling_lamp.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "lights/hanging_cable",
+   "kind": "lights",
+   "members": [
+    "PNG/native/lights/hanging_cable.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "lights/spark",
+   "kind": "lights",
+   "members": [
+    "PNG/native/lights/spark.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "lights/wall_lamp",
+   "kind": "lights",
+   "members": [
+    "PNG/native/lights/wall_lamp.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "lights/warning_light",
+   "kind": "lights",
+   "members": [
+    "PNG/native/lights/warning_light.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "liquid_acid",
+   "kind": "hazard_liquid",
+   "members": [
+    "PNG/native/liquid/acid_fill.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "liquid/acid_top_a",
+   "kind": "liquid",
+   "members": [
+    "PNG/native/liquid/acid_top_a.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "liquid/acid_top_b",
+   "kind": "liquid",
+   "members": [
+    "PNG/native/liquid/acid_top_b.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "liquid_molten",
+   "kind": "hazard_liquid",
+   "members": [
+    "PNG/native/liquid/molten_fill.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "liquid/molten_top_a",
+   "kind": "liquid",
+   "members": [
+    "PNG/native/liquid/molten_top_a.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "liquid/molten_top_b",
+   "kind": "liquid",
+   "members": [
+    "PNG/native/liquid/molten_top_b.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "liquid_oil",
+   "kind": "hazard_liquid",
+   "members": [
+    "PNG/native/liquid/oil_fill.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "liquid/oil_top_a",
+   "kind": "liquid",
+   "members": [
+    "PNG/native/liquid/oil_top_a.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "liquid/oil_top_b",
+   "kind": "liquid",
+   "members": [
+    "PNG/native/liquid/oil_top_b.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "machinery/antenna_tower",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/antenna_tower.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "machinery/boiler",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/boiler.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "machinery/chimney_smoke",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/chimney_smoke.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "machinery/control_panel",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/control_panel.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "machinery/fuse_box",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/fuse_box.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "machinery/gear",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/gear_large.png",
+    "PNG/native/machinery/gear_rusty.png",
+    "PNG/native/machinery/gear_small.png"
+   ],
+   "variants": [
+    "large",
+    "rusty",
+    "small"
+   ],
+   "frames": 0,
+   "count": 3
+  },
+  {
+   "key": "machinery/generator",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/generator.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "machinery/monitor",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/monitor.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "machinery/pipe_corner",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/pipe_corner_bl.png",
+    "PNG/native/machinery/pipe_corner_br.png",
+    "PNG/native/machinery/pipe_corner_tl.png",
+    "PNG/native/machinery/pipe_corner_tr.png"
+   ],
+   "variants": [
+    "bl",
+    "br",
+    "tl",
+    "tr"
+   ],
+   "frames": 0,
+   "count": 4
+  },
+  {
+   "key": "machinery/pipe",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/pipe_h.png",
+    "PNG/native/machinery/pipe_v.png"
+   ],
+   "variants": [
+    "h",
+    "v"
+   ],
+   "frames": 0,
+   "count": 2
+  },
+  {
+   "key": "machinery/pipe_leak",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/pipe_leak.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "machinery/pipe_valve",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/pipe_valve.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "machinery/piston",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/piston_down.png",
+    "PNG/native/machinery/piston_up.png"
+   ],
+   "variants": [
+    "down",
+    "up"
+   ],
+   "frames": 0,
+   "count": 2
+  },
+  {
+   "key": "machinery/smokestack",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/smokestack.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "machinery/steam_puff",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/steam_puff.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "machinery/tank_vertical",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/tank_vertical.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "machinery/vent_fan",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/vent_fan.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "machinery/vent_grate",
+   "kind": "machinery",
+   "members": [
+    "PNG/native/machinery/vent_grate.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "moving_platform/chain",
+   "kind": "moving_platform",
+   "members": [
+    "PNG/native/moving_platform/chain.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "moving_platform/crane_hook",
+   "kind": "moving_platform",
+   "members": [
+    "PNG/native/moving_platform/crane_hook.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "moving_platform/metal",
+   "kind": "moving_platform",
+   "members": [
+    "PNG/native/moving_platform/metal_left.png",
+    "PNG/native/moving_platform/metal_right.png"
+   ],
+   "variants": [
+    "left",
+    "right"
+   ],
+   "frames": 0,
+   "count": 2
+  },
+  {
+   "key": "moving_platform/metal_mid",
+   "kind": "moving_platform",
+   "members": [
+    "PNG/native/moving_platform/metal_mid.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "oneway_platform_strip",
+   "kind": "tileset",
+   "members": [
+    "PNG/native/platforms/brick_plat_left.png",
+    "PNG/native/platforms/brick_plat_mid.png",
+    "PNG/native/platforms/brick_plat_right.png",
+    "PNG/native/platforms/concrete_plat_left.png",
+    "PNG/native/platforms/concrete_plat_mid.png",
+    "PNG/native/platforms/concrete_plat_right.png",
+    "PNG/native/platforms/rust_plat_left.png",
+    "PNG/native/platforms/rust_plat_mid.png",
+    "PNG/native/platforms/rust_plat_right.png",
+    "PNG/native/platforms/steel_plat_left.png",
+    "PNG/native/platforms/steel_plat_mid.png",
+    "PNG/native/platforms/steel_plat_right.png",
+    "PNG/native/platforms/tech_plat_left.png",
+    "PNG/native/platforms/tech_plat_mid.png",
+    "PNG/native/platforms/tech_plat_right.png"
+   ],
+   "variants": [
+    "brick",
+    "concrete",
+    "rust",
+    "steel",
+    "tech"
+   ],
+   "frames": 0,
+   "pieces": [
+    "left",
+    "mid",
+    "right"
+   ],
+   "count": 15
+  },
+  {
+   "key": "props/anvil",
+   "kind": "props",
+   "members": [
+    "PNG/native/props/anvil.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "props/barrel_oil",
+   "kind": "props",
+   "members": [
+    "PNG/native/props/barrel_oil.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "props/blueprint",
+   "kind": "props",
+   "members": [
+    "PNG/native/props/blueprint.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "props/hardhat",
+   "kind": "props",
+   "members": [
+    "PNG/native/props/hardhat.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "props/locker",
+   "kind": "props",
+   "members": [
+    "PNG/native/props/locker.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "props/ore_cart",
+   "kind": "props",
+   "members": [
+    "PNG/native/props/ore_cart.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "props/pallet",
+   "kind": "props",
+   "members": [
+    "PNG/native/props/pallet.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "props/robot_arm",
+   "kind": "props",
+   "members": [
+    "PNG/native/props/robot_arm.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "props/shelf",
+   "kind": "props",
+   "members": [
+    "PNG/native/props/shelf.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "props/sign_caution_wet",
+   "kind": "props",
+   "members": [
+    "PNG/native/props/sign_caution_wet.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "props/toolbox",
+   "kind": "props",
+   "members": [
+    "PNG/native/props/toolbox.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "terrain_autotile_set",
+   "kind": "tileset",
+   "members": [
+    "PNG/native/terrain/brick_bl.png",
+    "PNG/native/terrain/brick_block.png",
+    "PNG/native/terrain/brick_bottom.png",
+    "PNG/native/terrain/brick_br.png",
+    "PNG/native/terrain/brick_center.png",
+    "PNG/native/terrain/brick_fill_b.png",
+    "PNG/native/terrain/brick_left.png",
+    "PNG/native/terrain/brick_right.png",
+    "PNG/native/terrain/brick_tl.png",
+    "PNG/native/terrain/brick_top.png",
+    "PNG/native/terrain/brick_tr.png",
+    "PNG/native/terrain/concrete_bl.png",
+    "PNG/native/terrain/concrete_block.png",
+    "PNG/native/terrain/concrete_bottom.png",
+    "PNG/native/terrain/concrete_br.png",
+    "PNG/native/terrain/concrete_center.png",
+    "PNG/native/terrain/concrete_fill_b.png",
+    "PNG/native/terrain/concrete_left.png",
+    "PNG/native/terrain/concrete_right.png",
+    "PNG/native/terrain/concrete_tl.png",
+    "PNG/native/terrain/concrete_top.png",
+    "PNG/native/terrain/concrete_tr.png",
+    "PNG/native/terrain/rust_bl.png",
+    "PNG/native/terrain/rust_block.png",
+    "PNG/native/terrain/rust_bottom.png",
+    "PNG/native/terrain/rust_br.png",
+    "PNG/native/terrain/rust_center.png",
+    "PNG/native/terrain/rust_fill_b.png",
+    "PNG/native/terrain/rust_left.png",
+    "PNG/native/terrain/rust_right.png",
+    "PNG/native/terrain/rust_tl.png",
+    "PNG/native/terrain/rust_top.png",
+    "PNG/native/terrain/rust_tr.png",
+    "PNG/native/terrain/steel_bl.png",
+    "PNG/native/terrain/steel_block.png",
+    "PNG/native/terrain/steel_bottom.png",
+    "PNG/native/terrain/steel_br.png",
+    "PNG/native/terrain/steel_center.png",
+    "PNG/native/terrain/steel_fill_b.png",
+    "PNG/native/terrain/steel_left.png",
+    "PNG/native/terrain/steel_right.png",
+    "PNG/native/terrain/steel_tl.png",
+    "PNG/native/terrain/steel_top.png",
+    "PNG/native/terrain/steel_tr.png",
+    "PNG/native/terrain/tech_bl.png",
+    "PNG/native/terrain/tech_block.png",
+    "PNG/native/terrain/tech_bottom.png",
+    "PNG/native/terrain/tech_br.png",
+    "PNG/native/terrain/tech_center.png",
+    "PNG/native/terrain/tech_fill_b.png",
+    "PNG/native/terrain/tech_left.png",
+    "PNG/native/terrain/tech_right.png",
+    "PNG/native/terrain/tech_tl.png",
+    "PNG/native/terrain/tech_top.png",
+    "PNG/native/terrain/tech_tr.png"
+   ],
+   "variants": [
+    "brick",
+    "concrete",
+    "rust",
+    "steel",
+    "tech"
+   ],
+   "frames": 0,
+   "pieces": [
+    "bl",
+    "block",
+    "bottom",
+    "br",
+    "center",
+    "fill_b",
+    "left",
+    "right",
+    "tl",
+    "top",
+    "tr"
+   ],
+   "count": 55
+  },
+  {
+   "key": "anim:acid_surface",
+   "kind": "animation_sheet",
+   "members": [
+    "animations/acid_surface_sheet.png"
+   ],
+   "variants": [],
+   "frames": 2,
+   "count": 1
+  },
+  {
+   "key": "anim:alarm_light",
+   "kind": "animation_sheet",
+   "members": [
+    "animations/alarm_light_sheet.png"
+   ],
+   "variants": [],
+   "frames": 2,
+   "count": 1
+  },
+  {
+   "key": "anim:checkpoint",
+   "kind": "animation_sheet",
+   "members": [
+    "animations/checkpoint_sheet.png"
+   ],
+   "variants": [],
+   "frames": 2,
+   "count": 1
+  },
+  {
+   "key": "anim:coin_spin",
+   "kind": "animation_sheet",
+   "members": [
+    "animations/coin_spin_sheet.png"
+   ],
+   "variants": [],
+   "frames": 4,
+   "count": 1
+  },
+  {
+   "key": "anim:conveyor_left",
+   "kind": "animation_sheet",
+   "members": [
+    "animations/conveyor_left_sheet.png"
+   ],
+   "variants": [],
+   "frames": 2,
+   "count": 1
+  },
+  {
+   "key": "anim:conveyor_mid",
+   "kind": "animation_sheet",
+   "members": [
+    "animations/conveyor_mid_sheet.png"
+   ],
+   "variants": [],
+   "frames": 2,
+   "count": 1
+  },
+  {
+   "key": "anim:conveyor_right",
+   "kind": "animation_sheet",
+   "members": [
+    "animations/conveyor_right_sheet.png"
+   ],
+   "variants": [],
+   "frames": 2,
+   "count": 1
+  },
+  {
+   "key": "anim:drone_fly",
+   "kind": "animation_sheet",
+   "members": [
+    "animations/drone_fly_sheet.png"
+   ],
+   "variants": [],
+   "frames": 2,
+   "count": 1
+  },
+  {
+   "key": "anim:molten_surface",
+   "kind": "animation_sheet",
+   "members": [
+    "animations/molten_surface_sheet.png"
+   ],
+   "variants": [],
+   "frames": 2,
+   "count": 1
+  },
+  {
+   "key": "anim:oil_surface",
+   "kind": "animation_sheet",
+   "members": [
+    "animations/oil_surface_sheet.png"
+   ],
+   "variants": [],
+   "frames": 2,
+   "count": 1
+  },
+  {
+   "key": "anim:robot_walk",
+   "kind": "animation_sheet",
+   "members": [
+    "animations/robot_walk_sheet.png"
+   ],
+   "variants": [],
+   "frames": 2,
+   "count": 1
+  },
+  {
+   "key": "anim:spring_bounce",
+   "kind": "animation_sheet",
+   "members": [
+    "animations/spring_bounce_sheet.png"
+   ],
+   "variants": [],
+   "frames": 2,
+   "count": 1
+  },
+  {
+   "key": "atomic_other:4. License.png",
+   "kind": "documentation_or_template",
+   "members": [
+    "4. License.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "atomic_robot:Idle",
+   "kind": "character_frames",
+   "members": [
+    "FREE/Character Animations 32p/Anim_Robot_Idle1_v1.1_frames/1.png",
+    "FREE/Character Animations 32p/Anim_Robot_Idle1_v1.1_frames/2.png",
+    "FREE/Character Animations 32p/Anim_Robot_Idle1_v1.1_frames/3.png",
+    "FREE/Character Animations 32p/Anim_Robot_Idle1_v1.1_spritesheet.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "sheet": "FREE/Character Animations 32p/Anim_Robot_Idle1_v1.1_spritesheet.png",
+   "count": 4
+  },
+  {
+   "key": "atomic_robot:Jump",
+   "kind": "character_frames",
+   "members": [
+    "FREE/Character Animations 32p/Anim_Robot_Jump1_v1.1_frames/1.png",
+    "FREE/Character Animations 32p/Anim_Robot_Jump1_v1.1_frames/2.png",
+    "FREE/Character Animations 32p/Anim_Robot_Jump1_v1.1_frames/3.png",
+    "FREE/Character Animations 32p/Anim_Robot_Jump1_v1.1_frames/4.png",
+    "FREE/Character Animations 32p/Anim_Robot_Jump1_v1.1_frames/5.png",
+    "FREE/Character Animations 32p/Anim_Robot_Jump1_v1.1_frames/6.png",
+    "FREE/Character Animations 32p/Anim_Robot_Jump1_v1.1_frames/7.png",
+    "FREE/Character Animations 32p/Anim_Robot_Jump1_v1.1_frames/8.png",
+    "FREE/Character Animations 32p/Anim_Robot_Jump1_v1.1_spritesheet.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "sheet": "FREE/Character Animations 32p/Anim_Robot_Jump1_v1.1_spritesheet.png",
+   "count": 9
+  },
+  {
+   "key": "atomic_robot:Walk",
+   "kind": "character_frames",
+   "members": [
+    "FREE/Character Animations 32p/Anim_Robot_Walk1_v1.1_frames/1.png",
+    "FREE/Character Animations 32p/Anim_Robot_Walk1_v1.1_frames/2.png",
+    "FREE/Character Animations 32p/Anim_Robot_Walk1_v1.1_frames/3.png",
+    "FREE/Character Animations 32p/Anim_Robot_Walk1_v1.1_frames/4.png",
+    "FREE/Character Animations 32p/Anim_Robot_Walk1_v1.1_frames/5.png",
+    "FREE/Character Animations 32p/Anim_Robot_Walk1_v1.1_frames/6.png",
+    "FREE/Character Animations 32p/Anim_Robot_Walk1_v1.1_spritesheet.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "sheet": "FREE/Character Animations 32p/Anim_Robot_Walk1_v1.1_spritesheet.png",
+   "count": 7
+  },
+  {
+   "key": "atomic_other:0_Template_Tileset.png",
+   "kind": "documentation_or_template",
+   "members": [
+    "FREE/Industrial Tileset - Free Pack 32p/0_Template_Tileset.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "atomic_tileset_32",
+   "kind": "tileset",
+   "members": [
+    "FREE/Industrial Tileset - Free Pack 32p/1_Industrial_Tileset_1.png",
+    "FREE/Industrial Tileset - Free Pack 32p/1_Industrial_Tileset_1B.png",
+    "FREE/Industrial Tileset - Free Pack 32p/1_Industrial_Tileset_1C.png"
+   ],
+   "variants": [
+    "1",
+    "1B",
+    "1C"
+   ],
+   "frames": 0,
+   "count": 3
+  },
+  {
+   "key": "atomic_background_tileset_32",
+   "kind": "background",
+   "members": [
+    "FREE/Industrial Tileset - Free Pack 32p/2_Industrial_Tileset_1B_Background.png",
+    "FREE/Industrial Tileset - Free Pack 32p/2_Industrial_Tileset_1C_Background_Violet.png",
+    "FREE/Industrial Tileset - Free Pack 32p/2_Industrial_Tileset_1_Background.png",
+    "FREE/Industrial Tileset - Free Pack 32p/3_Far_Background_Tile.png"
+   ],
+   "variants": [
+    "FREE/Industrial Tileset - Free Pack 32p/2_Industrial_Tileset_1B_Background.png",
+    "FREE/Industrial Tileset - Free Pack 32p/2_Industrial_Tileset_1C_Background_Violet.png",
+    "FREE/Industrial Tileset - Free Pack 32p/2_Industrial_Tileset_1_Background.png",
+    "FREE/Industrial Tileset - Free Pack 32p/3_Far_Background_Tile.png"
+   ],
+   "frames": 0,
+   "count": 4
+  },
+  {
+   "key": "atomic_other:2. How To ... Part 1.png",
+   "kind": "documentation_or_template",
+   "members": [
+    "2. How To ... Part 1.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  },
+  {
+   "key": "atomic_other:3. How To ... Part 2.png",
+   "kind": "documentation_or_template",
+   "members": [
+    "3. How To ... Part 2.png"
+   ],
+   "variants": [],
+   "frames": 0,
+   "count": 1
+  }
+ ],
+ "styleTable": {
+  "hoja_seasonal_terrain": {
+   "opaquePixels": 87040,
+   "uniqueColors": 18,
+   "meanLuminance": 0.906,
+   "luminanceRange": [
+    0.087,
+    1
+   ],
+   "meanSaturation": 0.105,
+   "darkOutlineRatio": 0,
+   "partialAlphaPixels": 0
+  },
+  "hoja_characters": {
+   "opaquePixels": 6144,
+   "uniqueColors": 12,
+   "meanLuminance": 0.892,
+   "luminanceRange": [
+    0.087,
+    1
+   ],
+   "meanSaturation": 0.078,
+   "darkOutlineRatio": 0.106,
+   "partialAlphaPixels": 0
+  },
+  "hoja_objects": {
+   "opaquePixels": 8192,
+   "uniqueColors": 26,
+   "meanLuminance": 0.901,
+   "luminanceRange": [
+    0.087,
+    1
+   ],
+   "meanSaturation": 0.057,
+   "darkOutlineRatio": 0,
+   "partialAlphaPixels": 0
+  },
+  "factory_terrain": {
+   "opaquePixels": 14040,
+   "uniqueColors": 102,
+   "meanLuminance": 0.397,
+   "luminanceRange": [
+    0.067,
+    0.909
+   ],
+   "meanSaturation": 0.391,
+   "darkOutlineRatio": 0.548,
+   "partialAlphaPixels": 0
+  },
+  "factory_props_machinery": {
+   "opaquePixels": 6389,
+   "uniqueColors": 227,
+   "meanLuminance": 0.385,
+   "luminanceRange": [
+    0,
+    1
+   ],
+   "meanSaturation": 0.369,
+   "darkOutlineRatio": 0.693,
+   "partialAlphaPixels": 0
+  },
+  "factory_enemies": {
+   "opaquePixels": 1665,
+   "uniqueColors": 84,
+   "meanLuminance": 0.358,
+   "luminanceRange": [
+    0,
+    0.95
+   ],
+   "meanSaturation": 0.348,
+   "darkOutlineRatio": 0.516,
+   "partialAlphaPixels": 0
+  },
+  "atomic_tileset_32": {
+   "opaquePixels": 24417,
+   "uniqueColors": 16,
+   "meanLuminance": 0.127,
+   "luminanceRange": [
+    0,
+    0.878
+   ],
+   "meanSaturation": 0.233,
+   "darkOutlineRatio": 0.552,
+   "partialAlphaPixels": 0
+  }
+ }
+}
