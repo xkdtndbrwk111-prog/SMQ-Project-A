@@ -1355,6 +1355,7 @@ main{max-width:none!important;width:100%!important;height:100dvh!important;
 <script src="js/enemies/robot.js"></script>
 <script src="js/enemies/circuit.js"></script>
 <script src="js/registry/hoja-registry.js"></script>
+<script src="js/hoja/eye-layer.js"></script>
 <script src="js/keyboard.js"></script>
 <script src="js/quiz-normalizer.js"></script>
 <script src="js/hud.js"></script>
@@ -2108,6 +2109,7 @@ function hojaMakerValidateProject(p){
     if(!Array.isArray(m.terrain)||!Array.isArray(m.objects)||m.terrain.length>4000||m.objects.length>1200)throw Error('지형/오브젝트 수 초과');
     if(m.hojaGroundStyle!==undefined&&!['legacy','seasonal'].includes(m.hojaGroundStyle))throw Error('지원하지 않는 지면 스타일');
     window.HOJA_REGISTRY.resolveMapTheme(m.theme);
+    window.HOJA_REGISTRY.resolveTimeOfDay(m.timeOfDay);
     for(const o of m.objects)if(o?.type==='enemy')window.HOJA_REGISTRY.resolveEnemyType(o.enemyType);
     objectCount+=m.objects.length;
     for(const o of m.objects)if(o?.type==='gimmick')hojaMakerGimmick(o);
@@ -2166,7 +2168,7 @@ function hojaMakerToStage(m,i){
     makerTerrainCustom:m.terrain.filter(hojaMakerCustomTerrain),makerId:m.id,makerName:m.name,makerHeight:tx(m.height),makerSpawnY:tx(m.spawn?.y??(m.height-5)),makerParallaxAnchorY:Number.isFinite(m.parallaxAnchorY)?tx(m.parallaxAnchorY):null,makerObjects:objects,makerCave:m.theme==='cave',
     gimmicks:objects.filter(o=>o.type==='gimmick').map(hojaMakerGimmick),
     makerEvents:objects.filter(o=>o.type==='trigger'),
-    makerThemeId:themeInfo.id,makerSkin:themeInfo.skin?{...themeInfo.skin,terrainSet:themeInfo.skin.terrainSets.includes(m.industrialTerrainSet)?m.industrialTerrainSet:themeInfo.skin.defaultTerrainSet}:null
+    makerThemeId:themeInfo.id,makerTimeOfDay:window.HOJA_REGISTRY.resolveTimeOfDay(m.timeOfDay),makerSkin:themeInfo.skin?{...themeInfo.skin,terrainSet:themeInfo.skin.terrainSets.includes(m.industrialTerrainSet)?m.industrialTerrainSet:themeInfo.skin.defaultTerrainSet}:null
   };
 }
 async function hojaMakerPreload(p){
@@ -2394,10 +2396,7 @@ function makeHojaCanvas(frame){
 
 // HOJA eyes: TeacherTools V1.28 source patterns and timing, native 64x64 pixels.
 // A transparent eye-only overlay preserves Phaser's original animation timelines.
-const HOJA_EYE_PATTERNS={"straight face2":[[2,1,"E"],[3,1,"E"],[1,3,"E"],[2,3,"E"],[3,3,"E"],[0,4,"E"],[1,4,"O"],[2,4,"E"],[3,4,"O"],[4,4,"E"],[1,5,"E"],[2,5,"E"],[3,5,"E"]],"straight face copy":[[2,1,"E"],[3,1,"E"],[0,4,"E"],[1,4,"E"],[2,4,"E"],[3,4,"E"],[4,4,"E"]],"smile":[[2,1,"E"],[3,1,"E"],[4,1,"E"],[2,3,"E"],[3,3,"E"],[1,4,"E"],[4,4,"E"],[1,5,"E"],[4,5,"E"]],"angry":[[3,0,"E"],[2,1,"E"],[1,2,"E"],[2,3,"E"],[3,3,"E"],[1,4,"E"],[2,4,"E"],[3,4,"E"],[4,4,"E"],[1,5,"E"],[2,5,"E"],[3,5,"E"],[4,5,"E"],[1,6,"E"],[2,6,"O"],[3,6,"E"],[4,6,"E"],[2,7,"E"],[3,7,"E"]],"twinkle1":[[2,1,"E"],[3,1,"E"],[4,1,"E"],[1,3,"E"],[2,3,"E"],[3,3,"E"],[0,4,"E"],[1,4,"O"],[2,4,"O"],[3,4,"E"],[4,4,"E"],[0,5,"E"],[1,5,"O"],[2,5,"E"],[3,5,"E"],[4,5,"E"],[0,6,"E"],[1,6,"E"],[2,6,"O"],[3,6,"E"],[4,6,"E"],[1,7,"E"],[2,7,"E"],[3,7,"E"]],"twinkle2":[[2,1,"E"],[3,1,"E"],[4,1,"E"],[1,3,"E"],[2,3,"E"],[3,3,"E"],[0,4,"E"],[1,4,"E"],[2,4,"O"],[3,4,"E"],[4,4,"E"],[0,5,"E"],[1,5,"O"],[2,5,"E"],[3,5,"E"],[4,5,"E"],[0,6,"E"],[1,6,"O"],[2,6,"O"],[3,6,"E"],[4,6,"E"],[1,7,"E"],[2,7,"E"],[3,7,"E"]],"twinkle3":[[2,1,"E"],[3,1,"E"],[4,1,"E"],[1,3,"E"],[2,3,"E"],[3,3,"E"],[0,4,"E"],[1,4,"E"],[2,4,"O"],[3,4,"O"],[4,4,"E"],[0,5,"E"],[1,5,"E"],[2,5,"E"],[3,5,"O"],[4,5,"E"],[0,6,"E"],[1,6,"E"],[2,6,"O"],[3,6,"E"],[4,6,"E"],[1,7,"E"],[2,7,"E"],[3,7,"E"]],"close eye":[[3,0,"E"],[4,0,"E"],[1,5,"E"],[2,5,"E"],[3,5,"E"]],"heart":[[3,0,"E"],[4,0,"E"],[0,2,"R"],[2,2,"R"],[-1,3,"R"],[0,3,"R"],[1,3,"R"],[2,3,"R"],[3,3,"R"],[-1,4,"R"],[0,4,"R"],[1,4,"R"],[2,4,"R"],[3,4,"R"],[0,5,"R"],[1,5,"R"],[2,5,"R"],[1,6,"R"]]};
 const HOJA_EYE_GROUPS=['IDLE','WALK','RUN','JUMP','SIT','break'];
-const HOJA_EYE_PIXEL_TYPES=new Set(['E','O','K']);
-const HOJA_EYE_NAMES=Object.keys(HOJA_EYE_PATTERNS);
 function hojaPickHappyEye(){return Math.random()<0.5?'twinkle':'heart';}
 function hojaEyeNameAt(now,mood){
  if(mood==='angry')return'angry';
@@ -2409,152 +2408,8 @@ function hojaEyeNameAt(now,mood){
  const doubleBlink=((n*9301+49297)%233280)/233280<.25;
  return phase<140||(doubleBlink&&phase>230&&phase<370)?'close eye':null;
 }
-function hojaEyeInfo(frame){
- const rows=frame.gridRows||String(frame.ascii||'').split('\n');
- const points=[];
- for(let y=0;y<45;y++)for(let x=8;x<32;x++)if(HOJA_EYE_PIXEL_TYPES.has(rows[y]?.[x]))points.push([x,y]);
- if(!points.length)return null;
- return{points,x:Math.min(...points.map(p=>p[0])),y:Math.min(...points.map(p=>p[1]))};
-}
-function makeHojaEyeOverlayCanvas(frame,eye){
- const c=document.createElement('canvas');c.width=64;c.height=64;
- const info=hojaEyeInfo(frame),pattern=HOJA_EYE_PATTERNS[eye];
- if(!info||!pattern)return c;
- const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
- const im=ctx.createImageData(64,64),pixels=im.data;
- function paint(x,y,key){
-  if(x<0||x>=64||y<0||y>=64)return;
-  const rgb=RGBA[key];if(!rgb)return;
-  const off=4*(y*64+x);
-  pixels[off]=rgb[0];pixels[off+1]=rgb[1];pixels[off+2]=rgb[2];pixels[off+3]=255;
- }
- // Exactly the dashboard algorithm: erase original E/O/K, redraw chosen eye.
- for(const [x,y] of info.points)paint(x,y,'.');
- for(const [dx,dy,key] of pattern)paint(info.x+dx,info.y+dy,key);
- ctx.putImageData(im,0,0);return c;
-}
-// FREEZE FIX 2026-11-05: no pre-registered Phaser eye textures (previously
-// 27 facial source frames × 9 moods = up to 243 WebGL textures).
-// Draw only changed native 64×64 pixels with one Scene Graphics object.
-// This also prevents stale postupdate callbacks from surviving Scene.restart().
-function registerHojaEyeTextures(scene){
-  // Compatibility hook: sprite textures and original animations remain unchanged.
-  // No eye texture is allocated or uploaded to the GPU.
-}
-// CAVE EYE PALETTE FIX 2026-11-05: share the exact original Hoja pixel palette
-// transform and lamp interpolation. Never allocate extra eye GPU textures.
-function attachHojaEyeOverlay(scene,moodProvider){
-  if(typeof scene.hojaEyeCleanup==='function')scene.hojaEyeCleanup();
-  // Lamp hero occupies depth 12.15; draw corrected eye pixels above BOTH
-  // the night-palette Hoja sprite and the translucent daylight lamp copy.
-  const overlay=scene.add.graphics().setDepth(12.16).setVisible(false);
-  scene.hojaEyeOverlay=overlay;
-  let drawnKey='', disposed=false;
-  const baseRGB=Object.fromEntries(Object.entries(RGBA).filter(([,rgb])=>!!rgb)
-    .map(([key,[r,g,b]])=>[key,Phaser.Display.Color.GetColor(r,g,b)]));
-  const nightRGB=new Map();
-  // The native Hoja canvas is recolored through this SAME helper; the lamp
-  // draws the original canvas on top with alpha lampIntensity. Interpolate
-  // the two exact source colors instead of overlaying untinted raw pixels.
-  function expressionColor(pal,band,theme,lightStep){
-    const original=baseRGB[pal];
-    if(original===undefined)return undefined;
-    const cacheKey=theme+'|'+band+'|'+pal;
-    let shaded=nightRGB.get(cacheKey);
-    if(shaded===undefined){
-      const source=RGBA[pal];
-      shaded=band?hojaCachedPaletteRGB(source[0],source[1],source[2],band,'foreground',theme):original;
-      nightRGB.set(cacheKey,shaded);
-    }
-    if(lightStep<=0)return shaded;
-    if(lightStep>=255)return original;
-    const t=lightStep/255;
-    const sr=shaded>>>16&255,sg=shaded>>>8&255,sb=shaded&255;
-    const dr=original>>>16&255,dg=original>>>8&255,db=original&255;
-    return Phaser.Display.Color.GetColor(
-      Math.round(sr+(dr-sr)*t),
-      Math.round(sg+(dg-sg)*t),
-      Math.round(sb+(db-sb)*t));
-  }
-  function drawEyes(frame,eye,flipX,flipY,originX,originY,band,theme,lightStep){
-    overlay.clear();
-    const info=hojaEyeInfo(frame),pattern=HOJA_EYE_PATTERNS[eye];
-    if(!info||!pattern)return false;
-    const ox=64*originX,oy=64*originY;
-    const paint=(x,y,pal)=>{
-      if(x<0||x>=64||y<0||y>=64)return;
-      const color=expressionColor(pal,band,theme,lightStep);
-      if(color===undefined)return;
-      overlay.fillStyle(color,1);
-      overlay.fillRect((flipX?63-x:x)-ox,(flipY?63-y:y)-oy,1,1);
-    };
-    for(const [x,y] of info.points)paint(x,y,'.');
-    for(const [dx,dy,pal] of pattern)paint(info.x+dx,info.y+dy,pal);
-    return true;
-  }
-  const cleanup=()=>{
-    if(disposed)return;
-    disposed=true;
-    scene.events.off('postupdate',onUpdate);
-    scene.events.off('shutdown',cleanup);
-    scene.events.off('destroy',cleanup);
-    if(scene.hojaEyeOverlay===overlay)scene.hojaEyeOverlay=null;
-    if(scene.hojaEyeCleanup===cleanup)scene.hojaEyeCleanup=null;
-    if(overlay.active)overlay.destroy();
-  };
-  const onUpdate=()=>{
-    if(disposed)return;
-    try{
-      const h=scene.hoja;
-      if(!h?.active||!h.visible||scene.transitioning){if(overlay.visible)overlay.setVisible(false);return;}
-      const match=/^hoja_(IDLE|WALK|RUN|JUMP|SIT|break)_(\d+)$/.exec(h.texture?.key||'');
-      if(!match){if(overlay.visible)overlay.setVisible(false);return;}
-      const eye=hojaEyeNameAt(performance.now(),moodProvider?.());
-      if(!eye){if(overlay.visible)overlay.setVisible(false);return;}
-      const frame=RAW_GROUPS[match[1]]?.[Number(match[2])];
-      if(!frame){if(overlay.visible)overlay.setVisible(false);return;}
-      const theme=STAGE.theme;
-      const band=hojaPaletteBand(scene.remainingMs,theme);
-      // Only use lamp strength when the daylight duplicate is actually drawn.
-      // Quantize to native 8-bit color: changed illumination updates the eyes
-      // approximately every 110ms, never forces GPU texture uploads.
-      const lightStep=scene.lampHero?.active&&scene.lampHero.visible
-        ?Math.round(255*Phaser.Math.Clamp(scene.lampIntensity||0,0,1)):0;
-      const key=[match[1],match[2],eye,Number(!!h.flipX),Number(!!h.flipY),
-        h.originX,h.originY,theme,band,lightStep].join('|');
-      if(key!==drawnKey){
-        if(!drawEyes(frame,eye,!!h.flipX,!!h.flipY,h.originX,h.originY,band,theme,lightStep)){
-          if(overlay.visible)overlay.setVisible(false);
-          return;
-        }
-        drawnKey=key;
-      }
-      overlay.setPosition(h.x,h.y)
-        .setScale(h.scaleX,h.scaleY)
-        .setRotation(h.rotation)
-        .setAlpha(h.alpha);
-      if(overlay.scrollFactorX!==h.scrollFactorX||overlay.scrollFactorY!==h.scrollFactorY)
-        overlay.setScrollFactor(h.scrollFactorX,h.scrollFactorY);
-      // Keep the eye artwork above the 12.15-depth lamp duplicate.
-      const neededDepth=Math.max(h.depth+.16,(scene.lampHero?.depth??h.depth)+.01);
-      if(overlay.depth!==neededDepth)overlay.setDepth(neededDepth);
-      if(!overlay.visible)overlay.setVisible(true);
-    }catch(error){
-      console.warn('[HOJA_EYES] overlay disabled after error',error);
-      window.HOJA_ARCADE_EYE_ERROR=String(error?.stack||error);
-      cleanup();
-    }
-  };
-  scene.hojaEyeCleanup=cleanup;
-  scene.events.on('postupdate',onUpdate);
-  scene.events.once('shutdown',cleanup);
-  scene.events.once('destroy',cleanup);
-}
-function makeHojaEyeFullCanvas(frame,eye){
- const c=makeHojaCanvas(frame);
- if(eye)c.getContext('2d').drawImage(makeHojaEyeOverlayCanvas(frame,eye),0,0);
- return c;
-}
+// Phase B (2026-12-01): the former eye overlay that painted the eyes over
+// with body colour and redrew them has been removed. See js/hoja/eye-layer.js.
 
 function bankTopAtEdge(edgeX,side){
   let best=null;
@@ -2823,6 +2678,8 @@ const HOJA_SEASON_SKIES={
 };
 function hojaPaletteBand(ms,theme){
   if(theme==='cave')return 16;
+  // Maker map time of day (registry timesOfDay): a fixed band, else the timer cycle.
+  if(HOJA_MAKER_MODE&&STAGE?.makerTimeOfDay&&STAGE.makerTimeOfDay.band!==null)return STAGE.makerTimeOfDay.band;
   const sunset=RUN_TIME_SETTINGS.sunsetSeconds*1000,night=RUN_TIME_SETTINGS.nightSeconds*1000;
   if(ms>sunset)return 0;
   if(ms>sunset-HOJA_FADE_MS){
@@ -3004,6 +2861,8 @@ class HojaScene extends Phaser.Scene{
   constructor(){super('HojaScene');}
   preload(){
     this.load.imageLoadType='HTMLImageElement';
+    // Phase B: approved eyeless Hoja bodies, default eyes and expression patterns.
+    if(!this.textures.exists('hojaSrcBody_idle'))window.HOJA_EYE_LAYER.preload(this);
     if(SPRINGS.length){
       if(!this.textures.exists('hojaMakerSpringIdle'))this.load.image('hojaMakerSpringIdle','assets/gimmicks/trampoline-idle.png');
       if(!this.textures.exists('hojaMakerSpringJump'))this.load.spritesheet('hojaMakerSpringJump','assets/gimmicks/trampoline-jump.png',{frameWidth:28,frameHeight:28});
@@ -3340,15 +3199,17 @@ class HojaScene extends Phaser.Scene{
 
   registerHojaTextures(){
     for(const [group,frames] of Object.entries(RAW_GROUPS)){
+      // Phase B: animated groups use the approved EYELESS body; eyes are a
+      // separate layer (HOJA_EYE_LAYER). SLEEP keeps its original sprite.
+      const layered=!!window.HOJA_EYE_LAYER.GROUPS[group];
+      if(layered)window.HOJA_EYE_LAYER.buildAtlas(this,group,frames.length);
       frames.forEach((fr,i)=>{
         const key=`hoja_${group}_${i}`;
-        if(!this.textures.exists(key))this.textures.addCanvas(key,makeHojaCanvas(fr));
+        if(!this.textures.exists(key))this.textures.addCanvas(key,layered?window.HOJA_EYE_LAYER.bodyCanvas(this,group,i):makeHojaCanvas(fr));
         if(this.textures.get(key)?.setFilter&&Phaser.Textures?.FilterMode)
           this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
       });
     }
-    // All nine native eye patterns are registered as separate pixel-exact overlays.
-    registerHojaEyeTextures(this);
   }
 
   createHojaAnimations(){
@@ -5087,11 +4948,7 @@ class HojaScene extends Phaser.Scene{
         const cw=width*sx,ch=height*sy;
         // Phaser mirrors both crop geometry and texture UVs on flip. Keep
         // the world-space clipped edge while retaining the matching pixels.
-        h.setCrop(Math.max(0,x),Math.max(0,y),Math.max(0,cw),Math.max(0,ch));
-        const uv={u0:h._crop.u0,u1:h._crop.u1,v0:h._crop.v0,v1:h._crop.v1};
-        if(h.flipX)x=64-x-cw;if(h.flipY)y=64-y-ch;
-        h.setCrop(Math.max(0,x),Math.max(0,y),Math.max(0,cw),Math.max(0,ch));
-        Object.assign(h._crop,uv);
+        window.HOJA_EYE_LAYER.applyCrop(h,x,y,cw,ch);
       };
       crop();
       this.tweens.add({targets:h,x:near.x,duration:800,ease:'Linear',onUpdate:crop});
@@ -5304,13 +5161,16 @@ class HojaScene extends Phaser.Scene{
     // choose ceiling blocks. Save the actual visited pipe landing as spawn.
     if(STAGE.theme==='cave')this.caveRespawnAnchor={x:sx,groundY:gy};
     this.hoja=this.add.sprite(sx,gy,'hoja_IDLE_0').setOrigin(0.5,61/64).setDepth(12);
-    attachHojaEyeOverlay(this,()=>{
+    // Phase B eye layer: same situational expression rules as before.
+    const hojaMood=()=>{
       if(this.dying||this.timeUp)return'blank';
       if(this.clear)return this.hojaClearEye||'twinkle';
       if(this.time.now<this.headBonkUntil)return'angry';
       if(this.time.now<this.happyUntil)return this.hojaHappyEye||'twinkle';
       return null;
-    });
+    };
+    this.hojaMood=hojaMood;
+    window.HOJA_EYE_LAYER.attach(this,{expression:now=>hojaEyeNameAt(now,hojaMood()),originalPixels:HOJA_ORIGINAL_CANVAS_PIXELS});
     this.hoja.play('hoja-idle');
     this.hojaSwimGhost=null;
     this.hojaSurfaceJumpZone=null;
@@ -5345,11 +5205,7 @@ class HojaScene extends Phaser.Scene{
         const cw=w*sx,ch=height*sy;
         // Phaser mirrors both crop geometry and texture UVs on flip. Keep
         // the world-space clipped edge while retaining the matching pixels.
-        h.setCrop(Math.max(0,x),Math.max(0,y),Math.max(0,cw),Math.max(0,ch));
-        const uv={u0:h._crop.u0,u1:h._crop.u1,v0:h._crop.v0,v1:h._crop.v1};
-        if(h.flipX)x=64-x-cw;if(h.flipY)y=64-y-ch;
-        h.setCrop(Math.max(0,x),Math.max(0,y),Math.max(0,cw),Math.max(0,ch));
-        Object.assign(h._crop,uv);
+        window.HOJA_EYE_LAYER.applyCrop(h,x,y,cw,ch);
       };
       cropArrival();
       this.hoja.play(side?'hoja-walk':'hoja-idle',true);
@@ -7746,9 +7602,12 @@ class HojaScene extends Phaser.Scene{
   updateHojaSwimGhost(){
     const h=this.hoja,g=this.hojaSwimGhost;
     if(!h||!g)return;
+    // The pool geometry mask does not clip in this renderer, so show the ghost
+    // only while Hoja overlaps a swim zone (otherwise it tinted him on land).
+    const hb=h.getBounds(),inWater=(this.hojaSwimZones||[]).some(z=>hb.right>z.x&&hb.x<z.x+z.width&&hb.bottom>z.y&&hb.y<z.y+z.height);
     g.setTexture(h.texture.key,h.frame.name).setPosition(h.x,h.y)
       .setFlipX(h.flipX).setFlipY(h.flipY).setScale(h.scaleX,h.scaleY)
-      .setAngle(h.angle).setAlpha(h.alpha*.38).setVisible(h.visible&&!this.transitioning);
+      .setAngle(h.angle).setAlpha(h.alpha*.38).setVisible(h.visible&&!this.transitioning&&inWater);
   }
 
   startDeath(reason='enemy'){
@@ -7987,6 +7846,8 @@ class HojaScene extends Phaser.Scene{
     for(const name of this.textures.list?Object.keys(this.textures.list):[]){
       if(!name.startsWith('hoja_'))continue;
       const tex=this.textures.get(name);
+      // Self-lit layers (future: factory blackout glows) keep their colours.
+      if(tex?.__hojaEmissive)continue;
       const canvas=tex?.getSourceImage?.();
       if(!canvas||typeof canvas.getContext!=='function')continue;
       const ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -8021,7 +7882,8 @@ class HojaScene extends Phaser.Scene{
     for(const obj of this.children.list){
       if(!obj||!obj.texture||obj.depth>=100)continue;
       if(obj.type==='Sprite'){
-        if(obj===this.hoja){obj.clearTint();continue;}
+        // Hoja's eye layer gets exactly the body's treatment (palette only, no extra tint).
+        if(obj===this.hoja||obj===this.hojaEye){obj.clearTint();continue;}
         // Enemy animation frames change dynamically, retain them and tint
         // through the same discrete daytime/sunset/night schedule.
         const dark=band>8?(band-8)/8:0;

@@ -4,7 +4,7 @@ const arcadeBeforeMain = [
  'js/audio.js','js/physics.js','js/springs.js','js/moving-platforms.js','js/rafts.js','js/crumbles.js','js/gimmicks/model.js','js/gimmicks/runtime.js',
  'js/enemies/system.js','js/enemies/jumpy.js','js/enemies/owl.js','js/enemies/hermie.js',
  'js/enemies/roach.js','js/enemies/blankey.js','js/enemies/ballooney.js','js/enemies/martian.js',
- 'js/enemies/robot.js','js/enemies/circuit.js','js/registry/hoja-registry.js','js/keyboard.js','js/quiz-normalizer.js',
+ 'js/enemies/robot.js','js/enemies/circuit.js','js/registry/hoja-registry.js','js/hoja/eye-layer.js','js/keyboard.js','js/quiz-normalizer.js',
  'js/hud.js','js/run-record.js','js/settlement.js'
 ];
 
