@@ -93,6 +93,22 @@ window.HOJA_REGISTRY = (() => {
     }
   };
 
+  // ----- Map time of day (Maker map field `timeOfDay`) ---------------------
+  // band = the game's existing palette band (0 day, 8 sunset, 16 night).
+  // 'auto' (or absent) keeps the timer-driven day -> sunset -> night cycle.
+  // Caves are always dark (band 16) regardless of this setting.
+  const timesOfDay = {
+    auto:   { label: '자동(시간 흐름)', band: null },
+    day:    { label: '낮', band: 0 },
+    sunset: { label: '석양', band: 8 },
+    night:  { label: '밤', band: 16 }
+  };
+  function resolveTimeOfDay(raw) {
+    const id = raw === undefined || raw === null || raw === '' ? 'auto' : raw;
+    if (!timesOfDay[id]) throw Error(`지원하지 않는 시간대입니다: ${id}`);
+    return { id, band: timesOfDay[id].band };
+  }
+
   // ----- Restricted third-party packs -------------------------------------
   // Mirrors HOJA-GAME-ASSETS licenses/local_only.json. Never shipped.
   const packs = {
@@ -345,7 +361,7 @@ window.HOJA_REGISTRY = (() => {
     SCHEMA, STATUSES, themes, packs, enemies, gimmicks, objects, pending, industrialDecor, DEFAULT_ENEMY,
     themeIds: () => Object.keys(themes),
     implementedEnemyIds: () => Object.keys(enemies).filter((k) => enemies[k].status === 'implemented'),
-    GROUND_ATLAS, packInstalled, packBase, themeState, resolveMapTheme, resolveEnemyType, skinFiles, skinIds, composeGroundAtlas, platformPiece, textureFor, textureUrl,
+    GROUND_ATLAS, timesOfDay, resolveTimeOfDay, packInstalled, packBase, themeState, resolveMapTheme, resolveEnemyType, skinFiles, skinIds, composeGroundAtlas, platformPiece, textureFor, textureUrl,
     projectRestrictedFiles, missingReport, validate
   };
   const deepFreeze = (o) => { if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); for (const v of Object.values(o)) deepFreeze(v); } return o; };
