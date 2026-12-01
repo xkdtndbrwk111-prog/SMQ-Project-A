@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { instrumentArcade } from './current-test-probe.mjs';
 import { checkModuleOrder } from './check_module_order.mjs';
 import { execFileSync } from 'node:child_process';
+import { buildHojaAtlas } from './assets/hoja_atlas.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const source=path.join(root,'web/current');
@@ -28,8 +29,15 @@ function paths(dir,prefix=''){
   return [rel];
  });
 }
-const all=paths(source);const production=all.filter(x=>x!=='BUILD.json');
+const all=paths(source);
+// B-9: the 21 hash-locked Hoja layer PNGs are shipped as ONE lossless atlas
+// (verified region by region); the individual source files stay in web/current.
+const hojaAtlas=buildHojaAtlas(source);
+const generatedAssets={'assets/hoja/hoja-layers.png':hojaAtlas.png,'assets/hoja/hoja-layers.json':hojaAtlas.json};
+for(const f of hojaAtlas.sources)if(!all.includes(f))throw Error('Hoja atlas source missing: '+f);
+const production=all.filter(x=>x!=='BUILD.json'&&!hojaAtlas.sources.includes(x));
 const files=Object.fromEntries(production.map(p=>[p,hash(fs.readFileSync(path.join(source,p)))]));
+for(const [n,b] of Object.entries(generatedAssets))files[n]=hash(b);
 const baseline=JSON.parse(fs.readFileSync(path.join(root,'tools/current-baseline-hashes.json'),'utf8'));
 const unchanged=JSON.stringify(Object.entries(files).sort())===JSON.stringify(Object.entries(baseline.files).sort());
 let arcade=fs.readFileSync(path.join(source,'arcade.html'),'utf8');
@@ -131,8 +139,8 @@ const template=JSON.parse(fs.readFileSync(path.join(source,'BUILD.json'),'utf8')
 // Hash the exact bytes served, including every external module and cartridge.
 const generated=test?['teacher-review.html','teacher-review.js','teacher-review-arcade.html','teacher-review-play.html','js/teacher-review-gameplay.js','maker-compat.html','maker-compat-arcade.html','maker-compat-boot.js','maker-fragment-system.js','fragment-practice.json','hoja-lab.html']:[];
 if(restricted)generated.push('restricted/industrial-local.js',...Object.keys(restrictedFiles));
-const outputFiles=[...production,...generated];
-const outputBytes=name=>Object.hasOwn(pages,name) ? Buffer.from(pages[name]) : Object.hasOwn(restrictedFiles,name)?restrictedFiles[name]:Object.hasOwn(reviewFiles,name)?Buffer.from(reviewFiles[name]):fs.readFileSync(path.join(source,name));
+const outputFiles=[...production,...Object.keys(generatedAssets),...generated];
+const outputBytes=name=>Object.hasOwn(generatedAssets,name)?generatedAssets[name]:Object.hasOwn(pages,name) ? Buffer.from(pages[name]) : Object.hasOwn(restrictedFiles,name)?restrictedFiles[name]:Object.hasOwn(reviewFiles,name)?Buffer.from(reviewFiles[name]):fs.readFileSync(path.join(source,name));
 const artifacts = outputFiles.map(name => {
  const bytes = outputBytes(name);
  return [name, {bytes:bytes.length, sha256:hash(bytes)}];
@@ -167,7 +175,7 @@ if(fs.existsSync(output)){
 fs.rmSync(output,{recursive:true,force:true});
 fs.mkdirSync(output,{recursive:true});
 for(const f of outputFiles){const target=path.join(output,f);fs.mkdirSync(path.dirname(target),{recursive:true});
- if(Object.hasOwn(pages,f))fs.writeFileSync(target,pages[f]);else if(Object.hasOwn(restrictedFiles,f))fs.writeFileSync(target,restrictedFiles[f]);else if(Object.hasOwn(reviewFiles,f))fs.writeFileSync(target,reviewFiles[f]);else fs.copyFileSync(path.join(source,f),target);
+ if(Object.hasOwn(generatedAssets,f))fs.writeFileSync(target,generatedAssets[f]);else if(Object.hasOwn(pages,f))fs.writeFileSync(target,pages[f]);else if(Object.hasOwn(restrictedFiles,f))fs.writeFileSync(target,restrictedFiles[f]);else if(Object.hasOwn(reviewFiles,f))fs.writeFileSync(target,reviewFiles[f]);else fs.copyFileSync(path.join(source,f),target);
 }
 fs.writeFileSync(path.join(output,'BUILD.json'),JSON.stringify(info,null,1)+'\n');
 console.log(`빌드 완료 → ${path.basename(output)}, 게임 버전 ${version}, 시험 훅 ${test?'포함':'없음'}${restricted?`, 제한 에셋 ${Object.keys(restrictedFiles).length}개 포함 (로컬 개발 전용 · 배포 금지)`:''}`);

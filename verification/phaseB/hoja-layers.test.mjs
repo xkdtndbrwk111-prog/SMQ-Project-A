@@ -208,7 +208,8 @@ test('B-4 natural play: eye frame, facing, position and visibility follow the bo
     await g.evaluate(() => { window.__rec = []; const f = () => { const s = HOJA_TEST_PROBE.hojaLayerState(); if (s) window.__rec.push(s); if (window.__rec.length < 2500) requestAnimationFrame(f); }; requestAnimationFrame(f); });
     const press = async (k, ms) => { await g.keyboard.down(k); await g.waitForTimeout(ms); await g.keyboard.up(k); };
     // Game keys: A/D move, ',' run, '.' jump, S sit, W up.
-    await g.waitForTimeout(6200);                                   // idle -> sleep (5 s rule)
+    // idle -> sleep (5 s of game time; delta is capped per frame, so wait for the state itself)
+    await g.waitForFunction(() => /^hoja_SLEEP_/.test(HOJA_TEST_PROBE.hojaLayerState()?.body?.key || ''), null, { timeout: 20000 }); await g.waitForTimeout(600);
     await press('s', 900);                                          // sit on the left bank
     await g.evaluate(() => HOJA_TEST_PROBE.moveVisual(520, 200)); await g.waitForTimeout(700); // wide right bank
     await press('d', 700); await g.keyboard.down(','); await press('d', 900); await g.keyboard.up(',');
