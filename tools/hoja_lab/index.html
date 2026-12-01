@@ -106,7 +106,7 @@ async function refresh(){
       if(ref.eye)draw('eye',ref.eye);else{const c=$('eye');c.getContext('2d').clearRect(0,0,c.width,c.height);}
     }
     const f=o=>o?`${o.key}${o.frame&&o.frame!=='__BASE'?' · '+o.frame:''}${o.visible?'':' (숨김)'}`:'-';
-    $('info').textContent=`테마 ${st.theme} · 시간대 ${st.timeOfDay} · 팔레트 밴드 ${st.band}/16\n수중 ${st.swim?'예':'아니오'} · 조명 세기 ${(st.lampIntensity||0).toFixed(2)}\n몸체  ${f(st.body)}  반전 ${st.body.flipX}\n눈    ${f(st.eye)}  반전 ${st.eye.flipX}  틴트 ${st.eye.tint===st.body.tint?'몸체와 동일':'다름!'}\n가로등 사본 ${f(st.lamp)}  알파 ${st.lamp?.alpha?.toFixed?.(2)}\n수중 사본  ${f(st.ghost)}`;
+    $('info').textContent=`테마 ${st.theme} · 시간대 ${st.timeOfDay} · 팔레트 밴드 ${st.band}/16\n수중 ${st.swim?'예':'아니오'} · 조명 세기 ${(st.lampIntensity||0).toFixed(2)}\n몸체  ${f(st.body)}  반전 ${st.body.flipX}\n눈    ${f(st.eye)}  반전 ${st.eye.flipX}  틴트 ${st.eye.tint===st.body.tint?'몸체와 동일':'다름!'}\n가로등 사본 ${f(st.lamp)}  알파 ${st.lamp?.alpha?.toFixed?.(2)}\n수중 사본  ${f(st.ghost)}${st.ghost?.visible?(st.ghost.cropped?' · 물속 부분만 표시(수면·가장자리에서 잘림)':' · 전체가 물속'):''}\n그래픽 원본: 승인 PNG 21개 → 빌드 단일 아틀라스 hoja-layers.png(무손실)`;
   }catch(e){$('info').textContent='오류: '+e.message;}finally{busy=false;}
 }
 async function boot(){
