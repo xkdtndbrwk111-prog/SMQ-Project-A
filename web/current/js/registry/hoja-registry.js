@@ -63,8 +63,14 @@ window.HOJA_REGISTRY = (() => {
         // the source without touching engine, Maker or saved project JSON.
         pack: 'industrial', sky: '#2d3440',
         background: 'industrial:background/brick_bg',
-        terrainSets: ['steel', 'rust', 'brick', 'concrete', 'tech'],
+        // HOJA factory materials (IDs are permanent; saved as map.industrialTerrainSet).
+        terrainSets: ['steel', 'hazard', 'rust', 'girder'],
+        terrainSetLabels: { steel: '기본 청회색 철제', hazard: '안전 경고선', rust: '녹슨 철제', girder: '철골 구조' },
         defaultTerrainSet: 'steel',
+        // Interim only (local tests with the restricted pack). A HOJA-made sheet
+        // per material replaces this through groundAtlasId; 'girder' has no
+        // faithful counterpart in the pack ('tech' is a stand-in).
+        interimPackSets: { steel: 'steel', hazard: 'concrete', rust: 'rust', girder: 'tech' },
         // Ground uses the SAME connection system as the seasonal themes
         // (js/world/ground-autotile.js, GROUND_ATLAS below). A theme supplies a
         // sheet in that atlas layout, either directly (`groundAtlasId`, the
@@ -246,10 +252,11 @@ window.HOJA_REGISTRY = (() => {
   /** Logical IDs of a skin for one terrain set. `ground` = atlas recipe. */
   function skinFiles(skin, set) {
     const out = { background: skin.background, ground: [], platform: {} };
-    const piece = (p) => skin.groundPieceId.replace('{set}', set).replace('{piece}', p);
+    const packSet = skin.interimPackSets?.[set] || set;
+    const piece = (p) => skin.groundPieceId.replace('{set}', packSet).replace('{piece}', p);
     if (skin.groundAtlasId) out.groundSheet = skin.groundAtlasId.replace('{set}', set);
     else for (const [cell, v] of Object.entries(skin.groundCompose)) out.ground.push({ cell: cell.split(',').map(Number), top: piece(Array.isArray(v) ? v[0] : v), bottom: piece(Array.isArray(v) ? v[1] : v) });
-    for (const p of skin.platformPieces) out.platform[p] = skin.platformId.replace('{set}', set).replace('{piece}', p);
+    for (const p of skin.platformPieces) out.platform[p] = skin.platformId.replace('{set}', packSet).replace('{piece}', p);
     return out;
   }
   function skinIds(files) {
