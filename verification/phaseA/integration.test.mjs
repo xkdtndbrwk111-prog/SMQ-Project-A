@@ -144,6 +144,36 @@ test('A-4 general path: registry -> palette -> place -> save -> load -> play -> 
   } finally { await close(); }
 });
 
+test('A-4 underwater map: submerged floor, rock and walls use the shared autotile; swim water unchanged', async () => {
+  const { p, errors, close } = await open('dist-current-test');
+  try {
+    await p.evaluate(() => {
+      const m = map(); m.height = 40; m.hojaGroundStyle = 'seasonal'; m.spawn = { x: 4, y: 20 };
+      m.terrain = [
+        { id: 'bankL', x: 0, y: 20, w: 10, h: 20, kind: 'ground' }, { id: 'floor', x: 10, y: 34, w: 30, h: 6, kind: 'ground' },
+        { id: 'rock', x: 20, y: 30, w: 4, h: 4, kind: 'ground' }, { id: 'step', x: 30, y: 32, w: 3, h: 2, kind: 'ground' },
+        { id: 'bankR', x: 40, y: 20, w: 8, h: 20, kind: 'ground' }, { id: 'land', x: 48, y: 24, w: 30, h: 16, kind: 'ground' }];
+      m.objects = [{ id: 'pool', type: 'water', waterType: 'swim', x: 10, y: 22, w: 30, h: 12 }];
+      refresh();
+    });
+    const CELLS = [[20, 30], [23, 30], [21, 32], [19, 34], [24, 34], [30, 32], [32, 33], [10, 34], [39, 34], [40, 21], [9, 21], [40, 30], [47, 24]];
+    const makerPieces = await p.evaluate((c) => c.map(([x, y]) => editorGroundGrid.pieces(x, y)), CELLS);
+    assert.ok(makerPieces.every(Boolean));
+    // Submerged rock corners connect to the floor: its bottom quadrants are interior, not an underside.
+    assert.ok(!makerPieces[3].some((q) => q[1] === 6), 'floor under the rock is not drawn as an exposed underside');
+    const { game, gameErrors } = await play(p, () => { try { return window.HOJA_TEST_PROBE.registryInfo().themeId === 'grassland' && HOJA_TEST_PROBE.waterInfo().swim.length > 0; } catch { return false; } });
+    const info = await game.evaluate(() => HOJA_TEST_PROBE.registryInfo());
+    assert.deepEqual(info.groundSheets, ['hojaGround_grassland']);
+    assert.deepEqual(await game.evaluate((c) => HOJA_TEST_PROBE.groundPieces(c), CELLS), makerPieces, 'Maker and game choose identical pieces under water');
+    const water = await game.evaluate(() => HOJA_TEST_PROBE.waterInfo());
+    assert.equal(water.swim.length, 1, 'swim zone still created by the unchanged water system');
+    await game.screenshot({ path: path.join(shots, 'underwater-terrain.png') });
+    assert.deepEqual(gameErrors, []);
+    await game.close();
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
 test('A-4 restricted pack absent: industrial project is reported, preserved, and refused by the game', async () => {
   const { p, errors, close } = await open('dist-current-test');
   try {
