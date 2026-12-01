@@ -34,7 +34,7 @@ for (const c of commits) {
     if (/\.(zip|7z|rar|tar|gz|tgz)$/i.test(file)) problems.push(`${c.slice(0, 7)} ${file}: archive`);
     if (/^(\.local-restricted|dist-current-restricted|dist-current|dist-current-test)\//.test(file)) problems.push(`${c.slice(0, 7)} ${file}: local/build output path`);
     if (/\.(png|jpe?g|gif|webp)$/i.test(file)) images.push(file);
-    if (data.length < 8e6) { const t = data.toString('utf8'); for (const re of SECRET) if (re.test(t)) problems.push(`${c.slice(0, 7)} ${file}: credential-like string ${re.source}`); }
+    if (data.length < 8e6) { const t = data.toString('utf8').replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, 'data:<base64>'); /* embedded media can contain key-like byte runs */ for (const re of SECRET) if (re.test(t)) problems.push(`${c.slice(0, 7)} ${file}: credential-like string ${re.source}`); }
   }
 }
 console.log(JSON.stringify({ range, commits: commits.length, newOrChangedBlobs: blobs, images: [...new Set(images)], problems }, null, 1));

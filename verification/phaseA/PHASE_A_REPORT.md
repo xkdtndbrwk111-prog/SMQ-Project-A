@@ -118,7 +118,7 @@
 판정: 차이는 측정 편차 범위(반복 Play 평균은 실행 순서를 바꾸면 우열이 뒤바뀜). 바이트 +27KB는 레지스트리 스크립트. 10회 반복 Play 뒤 힙 증가 약 1.1MB는 **변경 전과 동일**한 기존 수준이며 창은 계속 2개(게임 창 재사용, 누수 창 없음). 원자료 `perf-results.jsonl`. 60FPS 보장은 선언하지 않음.
 
 
-## 8. 기존 실패(이번 변경과 무관)
+## 8. 기존 실패(이번 변경과 무관) — **후속 작업에서 해결, `FOLLOWUP_REPORT.md` §4 참조**
 
 `reference-editor.test.mjs` FAIL — 변경 전 8ec69bc에서도 같은 단계에서 실패. 원본 worktree 이분 탐색 결과 **6dc7858 "Add direct pipe rotation and length handles"**부터 실패(accd223에서는 PASS). V0.61 샘플의 토관을 linked로 바꾼 뒤 대상 토관을 찾는 단계에서 시간 초과. 시험은 삭제·완화하지 않았고 수정은 하지 않음(후속 과제).
 
@@ -148,9 +148,7 @@ http://127.0.0.1:18211/maker-compat.html — 맵 속성 테마 "공장", 팔레�
 ## 11. 미구현·보류·감독 결정 필요
 
 - 공장 그래픽 재제작 여부·재질 수·디자인, 정식 배포 승인(현재 차단).
-- `maker-water-exit` 간헐 실패(기존) 안정화 여부.
-- `reference-editor` 기존 실패 수정 여부.
-- 에셋 저장소 `animation_registry.additional_settings` 경로 갱신(정본 저장소 수정 승인 필요).
+- 에셋 저장소 경로·매니페스트 정리: 브랜치 `fix/registry-paths-20261201`에 반영, main 병합 대기.
 - 레지스트리 정의상 미등록 문자열 테마·적이 오류로 바뀜(정상 V0.61 데이터에는 영향 없음).
 
 ## 12. Phase B 작업 목록 (착수 안 함)
