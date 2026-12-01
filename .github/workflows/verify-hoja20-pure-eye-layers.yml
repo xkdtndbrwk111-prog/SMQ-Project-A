@@ -1,0 +1,13 @@
+name: Verify HOJA 2.0 pure eye layers
+on:
+  push:
+    branches: [work/hoja20-pure-eye-layers-20261201]
+permissions:
+  contents: read
+jobs:
+  eye-layer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test source composition and lighting
+        run: node verification/phase4f-eye-layers/eye-layers.test.mjs
