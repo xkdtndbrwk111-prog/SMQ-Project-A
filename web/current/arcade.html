@@ -6245,7 +6245,10 @@ class HojaScene extends Phaser.Scene{
         if(x<=s.x&&x+visualHalfWidth>=s.x-.25){x=Math.min(x,s.x-visualHalfWidth);if(dir>0)this.hojaSwimWallBlocked=true;}
         else if(x>=s.x+s.w&&x-visualHalfWidth<=s.x+s.w+.25){x=Math.max(x,s.x+s.w+visualHalfWidth);if(dir<0)this.hojaSwimWallBlocked=true;}
       }
-      if(x!==this.playerBody.x){this.playerBody.setX(x);b.position.x=x-b.halfWidth;}
+      // Move the physics body only. Arcade's postUpdate carries the game
+      // object by the body's displacement; also calling setX applied the
+      // correction twice and made Hoja bounce off the wall for ~0.5 s.
+      if(x!==this.playerBody.x){b.position.x+=x-this.playerBody.x;b.updateCenter();}
       if(this.hojaSwimWallBlocked)b.setVelocityX(0);
     }
 
