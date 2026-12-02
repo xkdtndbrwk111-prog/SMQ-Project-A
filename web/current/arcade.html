@@ -3088,6 +3088,9 @@ class HojaScene extends Phaser.Scene{
     document.getElementById('gameViewport')?.classList.toggle('inCave',STAGE.theme==='cave');
       this.applyUrgencyState();
     this.updateSurfaceChunkPalette();
+    // A restarted scene keeps its fields: drop the previous run's (destroyed) lamp copy
+    // when this map has no lamp light, so nothing touches a destroyed sprite.
+    this.lampHero=null;
     if(STAGE.theme==='cave'||this.surfaceStreetLamps?.length)this.createCaveActorLight();
     this.foundStage=this.mem.found;
     this.stageQuestions=stageQuestionCount(STAGE);

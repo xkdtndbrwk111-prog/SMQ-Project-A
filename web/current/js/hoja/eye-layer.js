@@ -151,7 +151,8 @@ window.HOJA_EYE_LAYER = (() => {
       // 2. Translucent duplicates: single composite frame of the same pose.
       const dup = (sprite, prefix) => {
         const d = parse(sprite?.texture?.key) || (sprite && /^(hoja_comp_|hojaLamp_)/.test(sprite.texture.key) && parsed);
-        if (!sprite || !d) return;
+        // Skip a destroyed duplicate (no scene): a restarted scene may still hold a stale reference.
+        if (!sprite || !sprite.scene || !d) return;
         const key = prefix + d.group, frame = frameName(d.i, expr);
         if (sprite.texture.key !== key || sprite.frame.name !== frame) sprite.setTexture(key, frame);
         // A texture switch recomputes crop UVs: re-apply the owner's clip (e.g. swim ghost).
