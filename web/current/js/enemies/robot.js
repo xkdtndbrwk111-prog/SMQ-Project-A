@@ -4,6 +4,7 @@ window.HOJA_ENEMIES.types.ROBOT = {
   body: { w: 30, h: 32 },
   texture: 'robotIdle',
   assets: [['robotIdle', 'enRobotIdle', 32, 32], ['robotMove', 'enRobotMove', 32, 32], ['robotHurt', 'enRobotHurt', 32, 32]],
+  hurtTexture: 'robotHurt', monitorTexture: 'monRobotMonitorDeath',
   update(scene, e, frame, dx, dy) {
     const b = e.bodyObj.body;
     const { delta, SFX } = frame;

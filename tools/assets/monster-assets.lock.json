@@ -1,0 +1,224 @@
+{
+ "schema": "hoja-monster-assets-lock-v1",
+ "assetRepoHead": "0edc43a7233b2f1a77b227b7b2d5b4f8d52d0979",
+ "source": "HOJA-GAME-ASSETS",
+ "note": "Approved project-owned monster graphics. test_only files never reach the release build.",
+ "files": [
+  {
+   "src": "graphics/characters/jumpy/squished.png",
+   "dest": "web/current/assets/monsters/jumpy/squished.png",
+   "basis": "death_assets_r3 Squished (12/1 승인)",
+   "scope": "game",
+   "sha256": "0a51e34dfd5c9615b59674c3b6481da86f04fe5c910d2af150b3b354da03d086",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/roach/squished.png",
+   "dest": "web/current/assets/monsters/roach/squished.png",
+   "basis": "death_assets_r3 Squished (12/1 승인)",
+   "scope": "game",
+   "sha256": "9b62ce8d14709dfca3518bd8c776bb4308da2e119c934b5d678762196efb5959",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/robot/monitor_death.png",
+   "dest": "web/current/assets/monsters/robot/monitor_death.png",
+   "basis": "death_assets_r3 모니터 낙하·소등 6프레임",
+   "scope": "game",
+   "sha256": "0d944172f793479368b6d22017ad978e72051e65327111590e4f315b4423f695",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/circuit/monitor_death.png",
+   "dest": "web/current/assets/monsters/circuit/monitor_death.png",
+   "basis": "death_assets_r3 모니터 낙하·소등 6프레임",
+   "scope": "game",
+   "sha256": "bef2d01ec313f581a188141f97839fedf017dc0134f46d45d559eb424dc10c39",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/circuit/9 - Mr._Circuit_Hurt (32 x 32).png",
+   "dest": "web/current/assets/monsters/circuit/hurt.png",
+   "basis": "원본 Hurt",
+   "scope": "game",
+   "sha256": "0a1f065512169c7ffd66960fd45ee321d25885d553568505fac2f3e8958dbfd3",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/martian/2 - Martian_Red_Hurt (32 x 32).png",
+   "dest": "web/current/assets/monsters/martian/hurt.png",
+   "basis": "원본 Hurt",
+   "scope": "game",
+   "sha256": "9fefe9ccd48a8dccf054a6394008bc5e941201f80db47d8e237e39cbb3e6eef6",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/rolling_nero/Rolling (16 x 16).png",
+   "dest": "tools/monster_lab/assets/rolling_nero/rolling.png",
+   "basis": "원본",
+   "scope": "test_only",
+   "sha256": "96964553c49843610cdde3d7ace2e98ee84ce908c55273c390d3998a22069428",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/rolling_nero/death_burst.png",
+   "dest": "tools/monster_lab/assets/rolling_nero/death_burst.png",
+   "basis": "rolling_nero_r1 8방향 폭발",
+   "scope": "test_only",
+   "sha256": "96678a5c998d1977b3d35ade9825bc07fa8c0fea04a81288c0a586ac3ed5cf90",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/grizzly/Walking_(48 x 32).png",
+   "dest": "tools/monster_lab/assets/grizzly/walking.png",
+   "basis": "원본",
+   "scope": "test_only",
+   "sha256": "c51cd6545f520b4d709bd595e8ee86fbea1bc83ba0365849e447e8aad9b0d771",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/grizzly/hurt.png",
+   "dest": "tools/monster_lab/assets/grizzly/hurt.png",
+   "basis": "grizzly_r2 Hurt",
+   "scope": "test_only",
+   "sha256": "3a4456b292975f2fe9e1d0c1a6f7b2d43ceab708f72e979cd8b6db45f11822d8",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/grizzly/death.png",
+   "dest": "tools/monster_lab/assets/grizzly/death.png",
+   "basis": "grizzly_r2 사망",
+   "scope": "test_only",
+   "sha256": "c84bd0eeee0631675ad58df595f8293a86cebd81b1250e47e6954023c3932844",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/diver/Swimming (16 x 16).png",
+   "dest": "tools/monster_lab/assets/diver/swimming.png",
+   "basis": "원본",
+   "scope": "test_only",
+   "sha256": "a72b4278d778c94ac9c615f117c9dda2248385da9a03eef4ef82d97b54770f61",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/diver/Hurt (16 x 16).png",
+   "dest": "tools/monster_lab/assets/diver/hurt.png",
+   "basis": "원본",
+   "scope": "test_only",
+   "sha256": "fd5907dd759313eb707b5c399d099019c4fb1a048956d0066d0119a452410c9c",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/daikon/Hopping (16 x 32).png",
+   "dest": "tools/monster_lab/assets/daikon/hopping.png",
+   "basis": "원본",
+   "scope": "test_only",
+   "sha256": "ce62893b7b06a478bcc2c09033ae7363cb3ed96ea85e7b44c92a043832c568c6",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/daikon/Hurt (16 x 32).png",
+   "dest": "tools/monster_lab/assets/daikon/hurt.png",
+   "basis": "원본",
+   "scope": "test_only",
+   "sha256": "2bc1d75db8b753a4797d7cbc75ddcc3c0ff502d10588ea54b472a145c59473f9",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/wispy_fire/Idle_Flicker_(32 x 32).png",
+   "dest": "tools/monster_lab/assets/wispy_fire/idle.png",
+   "basis": "원본",
+   "scope": "test_only",
+   "sha256": "a70f68a2ea95f74736349f988a25a9b062b3d6d571e266d313a19c671f5b0199",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/wispy_fire/Weak_Flicker_(32 x 32).png",
+   "dest": "tools/monster_lab/assets/wispy_fire/weak.png",
+   "basis": "원본",
+   "scope": "test_only",
+   "sha256": "789e84a1cce60d28f625e9ec7eda36db7c62f1660f3c43d51aa969ad9e0b99f8",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/wispy_fire/Death_(32 x 32).png",
+   "dest": "tools/monster_lab/assets/wispy_fire/death.png",
+   "basis": "원본 Death",
+   "scope": "test_only",
+   "sha256": "1bd1e9dcb39b81b0eff83b13e3184982041e26a909aa86c15ffec1acc468c724",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/spikey_bub/Running (16 x 16).png",
+   "dest": "tools/monster_lab/assets/spikey_bub/running.png",
+   "basis": "원본",
+   "scope": "test_only",
+   "sha256": "89d426966af8a6078d19787bcdebaeb453d997269ba48f41720c753500d6da29",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/spikey_bub/Hurt (16 x 16).png",
+   "dest": "tools/monster_lab/assets/spikey_bub/hurt.png",
+   "basis": "원본",
+   "scope": "test_only",
+   "sha256": "18723798ac0a90f88d09f2b256dc0c7bad9e443a83d18c53f5303d1a76992091",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/blocky_bub/Running (16 x 16).png",
+   "dest": "tools/monster_lab/assets/blocky_bub/running.png",
+   "basis": "원본",
+   "scope": "test_only",
+   "sha256": "e56a05ae79b9c6aedf8e86e1c16b111289aae139871b7673228d4c012d8831ff",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/blocky_bub/Bumped (16 x 16).png",
+   "dest": "tools/monster_lab/assets/blocky_bub/bumped.png",
+   "basis": "원본(방어)",
+   "scope": "test_only",
+   "sha256": "fc4a2d623b38883ad406cc5d1837a05b09925db6c739ec5c9e9829204fd17dbf",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/blocky_bub/blocky_hurt.png",
+   "dest": "tools/monster_lab/assets/blocky_bub/hurt.png",
+   "basis": "hurt_and_pilot_r1 (후속 승인)",
+   "scope": "test_only",
+   "sha256": "f7830e89aa6a42db5bdf0025f9f982ab1e5b64454870b04927650f00a796ea40",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/big_red/Running_(32 x 32).png",
+   "dest": "tools/monster_lab/assets/big_red/running.png",
+   "basis": "원본",
+   "scope": "test_only",
+   "sha256": "386012efd7fc78c434b710327b8fd06962adc009f379c670f3f2c7d61bd24e26",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/big_red/Idle_(32 x 32).png",
+   "dest": "tools/monster_lab/assets/big_red/idle.png",
+   "basis": "원본",
+   "scope": "test_only",
+   "sha256": "5e9907c0514f70e1d1359562ae1e219507fc4976034f6379c3c702717836f11d",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/big_red/Jumping_&_Falling_(32 x 32).png",
+   "dest": "tools/monster_lab/assets/big_red/jumping.png",
+   "basis": "원본",
+   "scope": "test_only",
+   "sha256": "8dced54cd275a528894645f87c6cbe57862dc2e12fade289fdf8a98ddf73a936",
+   "inManifest": true
+  },
+  {
+   "src": "graphics/characters/big_red/Hurt_(32 x 32).png",
+   "dest": "tools/monster_lab/assets/big_red/hurt.png",
+   "basis": "원본",
+   "scope": "test_only",
+   "sha256": "4e25c1d01fd7426f8827ef47d3ffdde42dc52686daca67bd694a966aded7e4e8",
+   "inManifest": true
+  }
+ ]
+}

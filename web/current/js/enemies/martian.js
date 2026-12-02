@@ -4,6 +4,7 @@ window.HOJA_ENEMIES.types.MARTIAN = {
   body: { w: 28, h: 34 },
   texture: 'martianIdle',
   assets: [['martianIdle', 'enMartianIdle', 32, 32], ['martianRun', 'enMartianRun', 32, 32]],
+  hurtTexture: 'monMartianHurt',
   update(scene, e, frame, dx, dy) {
     const b = e.bodyObj.body;
     const { time, delta, SFX } = frame;

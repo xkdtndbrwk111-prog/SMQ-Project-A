@@ -1344,6 +1344,9 @@ main{max-width:none!important;width:100%!important;height:100dvh!important;
 <script src="js/crumbles.js"></script>
 <script src="js/gimmicks/model.js"></script>
 <script src="js/gimmicks/runtime.js"></script>
+<script src="js/enemies/catalog.js"></script>
+<script src="js/enemies/combat.js"></script>
+<script src="js/enemies/ai.js"></script>
 <script src="js/enemies/system.js"></script>
 <script src="js/enemies/jumpy.js"></script>
 <script src="js/enemies/owl.js"></script>
@@ -2863,6 +2866,8 @@ class HojaScene extends Phaser.Scene{
     this.load.imageLoadType='HTMLImageElement';
     // Phase B: approved eyeless Hoja bodies, default eyes and expression patterns.
     if(!this.textures.exists('hojaLayers'))window.HOJA_EYE_LAYER.preload(this);
+    // Phase C: approved monster death / hurt sheets.
+    window.HOJA_ENEMIES.preload(this);
     if(SPRINGS.length){
       if(!this.textures.exists('hojaMakerSpringIdle'))this.load.image('hojaMakerSpringIdle','assets/gimmicks/trampoline-idle.png');
       if(!this.textures.exists('hojaMakerSpringJump'))this.load.spritesheet('hojaMakerSpringJump','assets/gimmicks/trampoline-jump.png',{frameWidth:28,frameHeight:28});
@@ -5269,6 +5274,15 @@ class HojaScene extends Phaser.Scene{
   createEnemies(){
     this.enemies=[];
     this.enemyBodies=this.physics.add.group({allowGravity:false});
+    // Phase C activation: wake slightly ahead of the screen, sleep only when clearly far (hysteresis).
+    this.enemyActivation={wakeX:160,wakeY:120,sleepX:320,sleepY:260};
+    this.enemyActivationStats={sleeps:0,wakes:0};
+    // Phase C: terrain queries for the common monster AI (js/enemies/ai.js).
+    this.enemyTerrain={
+      supports:(x,y)=>surfaceSupports(x,y),
+      water:(x,y)=>(this.hojaSwimZones||[]).some(z=>x>=z.x&&x<z.x+z.width&&y>=z.y&&y<z.y+z.height)||(()=>{const w=waterAtX(x);return w!==null&&w!==undefined&&y>=w;})(),
+      get swimZones(){return ACTIVE_SCENE?.hojaSwimZones||[];}
+    };
     ENEMY_SPAWNS.forEach((s,i)=>this.spawnEnemy(s,i));
   }
 
@@ -5844,8 +5858,30 @@ class HojaScene extends Phaser.Scene{
   playEnemyDefeat(e,cause){
     const spr=e.sprite;
     spr.setAlpha(1);
+    // Phase C (approved 12/1): squished only for listed types on a final valid normal stomp;
+    // robots use the monitor drop; everything else uses its approved Hurt / own death.
+    const T=ENEMY_TYPES[e.type]||{};
+    const kind=window.HOJA_COMBAT.deathKind(e.spec,e.deathMethod==='stomp'?'stomp':cause,{grounded:!!(e.bodyObj.body.blocked.down||e.bodyObj.body.touching.down),hidden:e.state==='HIDDEN',state:e.state});
+    e.deathKind=kind;
+    if(T.playDeath&&T.playDeath(this,e,kind,cause))return;
+    if(kind==='monitor'&&T.monitorTexture&&this.textures.exists(T.monitorTexture)){
+      spr.setTexture(T.monitorTexture,0);let f=0;
+      this.time.addEvent({delay:70,repeat:5,callback:()=>{f++;if(f<6)spr.setFrame(f);else this.tweens.add({targets:spr,alpha:0,duration:180,onComplete:()=>spr.setVisible(false).setAlpha(1)});}});
+      return;
+    }
+    if(kind==='squished'&&T.squishedTexture&&this.textures.exists(T.squishedTexture)){
+      spr.setTexture(T.squishedTexture).setScale(2);
+      this.time.delayedCall(300,()=>{this.emitPoof(spr.x,spr.y-8);spr.setVisible(false);});
+      return;
+    }
+    if(T.hurtTexture&&this.textures.exists(T.hurtTexture))spr.setTexture(T.hurtTexture,0);
     if(cause==='stomp'){
-      // Squashed flat under Hoja's feet, then pops into a puff.
+      // Not a Squished type: the approved Hurt pose is held briefly, then pops into a puff.
+      if(T.hurtTexture&&this.textures.exists(T.hurtTexture)){
+        this.time.delayedCall(220,()=>{this.emitPoof(spr.x,spr.y-8);spr.setVisible(false);});
+        return;
+      }
+      // No approved Hurt sheet (legacy fallback): squashed flat, then a puff.
       spr.setScale(2.7,1.0);
       this.tweens.add({targets:spr,scaleX:3.0,scaleY:.45,duration:90,ease:'Quad.Out',
         onComplete:()=>{this.emitPoof(spr.x,spr.y-8);spr.setVisible(false).setScale(2);}});
@@ -6728,7 +6764,7 @@ class HojaScene extends Phaser.Scene{
     const pb=this.playerBody.body;
 
     for(const e of this.enemies){
-      if(!e.alive)continue;
+      if(!e.alive||e.dormant||e.dying)continue;
       const eb=e.bodyObj.body;
 
       const bodyOverlap=overlapBodies(pb,eb);
@@ -6747,7 +6783,7 @@ class HojaScene extends Phaser.Scene{
         if(e.type==='HERMIE'){
           if(e.state==='SHELL'||e.state==='SHELL_MOVE')this.killEnemy(e,'strong');
           else this.hermieIntoShell(e);
-        }else this.killEnemy(e,'strong');
+        }else this.monsterHit(e,window.HOJA_COMBAT.attack('strong_stomp',{fromX:this.playerBody.x}),'strong');
         pb.setVelocityY(STRONG.dropSpeed);
         continue;
       }
@@ -6795,15 +6831,22 @@ class HojaScene extends Phaser.Scene{
         continue;
       }
 
-      if(e.type==='BLANKEY'){
-        if(stomp){this.bounce(432,'stomp');this.cameraFxUntil=time+100;this.cameraFxZoom=1.05;
-          this.emitBurst(e.bodyObj.x,eb.top,4,0xe7edff,.2);SFX.bonk();}
-        else{this.startDeath();return;}
-        continue;
-      }
-
       if(stomp){
-        this.killEnemy(e,'stomp');this.bounce(520,'stomp');
+        // Phase C: every stomp goes through the common resolver (HP, immunity, guard, invulnerability).
+        const r=this.monsterHit(e,window.HOJA_COMBAT.attack('stomp',{fromX:this.playerBody.x}),'stomp');
+        if(r.outcome==='immune'||r.outcome==='blocked'||r.outcome==='invulnerable'){
+          // Blocked stomp: Hoja's recoil is the existing bounce (much larger than the monster's ~1px).
+          this.bounce(432,'stomp');this.cameraFxUntil=time+100;this.cameraFxZoom=1.05;
+          this.emitBurst(e.bodyObj.x,eb.top,4,0xe7edff,.2);SFX.bonk();
+          continue;
+        }
+        if(r.outcome==='damaged'){
+          this.bounce(444,'stomp');this.cameraFxUntil=time+100;this.cameraFxZoom=1.06;
+          this.squash(1.15,.86,140);this.hitStop(40);
+          this.emitBurst(e.bodyObj.x,eb.top,6,0xfff0c2,.4);SFX.stomp(1);
+          continue;
+        }
+        this.bounce(520,'stomp');
         this.cameraFxUntil=time+120;this.cameraFxZoom=1.10;
         this.emitBurst(e.bodyObj.x,eb.top,7,0xe7ffd8,.6);
         this.cameras.main.shake(55,.004);
@@ -7032,8 +7075,9 @@ class HojaScene extends Phaser.Scene{
     this.spawnScoreFly(points,x,y-6,label);
   }
 
-  killEnemy(e,cause='strong'){
-    if(!e.alive)return;
+  killEnemy(e,cause='strong',method=null){
+    if(!e.alive||e.rewarded)return;
+    e.rewarded=true;e.killed=true;e.dying=true;e.hp=0;e.deathMethod=method||cause;
     let points=0;
     if(cause==='stomp'){
       this.stompCombo++;
@@ -7049,7 +7093,8 @@ class HojaScene extends Phaser.Scene{
     }
 
     e.scored=points>0;
-    if(e.scored&&e.memKey)this.mem.kills.add(e.memKey);
+    // Phase C: a defeated monster never comes back on its own, scored or not.
+    if(e.memKey)this.mem.kills.add(e.memKey);
     e.despawned=false;
     e.alive=false;
     e.bodyObj.body.enable=false;
@@ -7071,17 +7116,76 @@ class HojaScene extends Phaser.Scene{
     });
   }
 
+  // ===== Phase C: common combat application (decision lives in js/enemies/combat.js) =====
+  monsterHit(e,atk,cause){
+    const C=window.HOJA_COMBAT;
+    if(!e||e.type==='BALLOONEY')return {outcome:'ignored',rule:'문제 풍선'};
+    if(e.dormant)return {outcome:'ignored',rule:'비활성(정지) 상태'};
+    if(e.spec?.legacy)return {outcome:'ignored',rule:'기존 소스 계승 대상'};
+    const t={alive:e.alive,dying:e.dying,nonCombat:e.nonCombat,hp:e.hp,state:e.state,faceDir:e.faceDir,x:e.bodyObj.x,invulnUntil:e.invulnUntil,spec:e.spec||{}};
+    const r=C.resolve(t,atk,this.time.now);
+    e.lastHit=r;(this.monsterHitLog||(this.monsterHitLog=[])).push({t:Math.round(this.time.now),type:e.type,memKey:e.memKey,...r});
+    if(this.monsterHitLog.length>200)this.monsterHitLog.shift();
+    if(r.outcome==='killed'){this.killEnemy(e,cause||(atk.method==='stomp'?'stomp':'strong'),atk.method);}
+    else if(r.outcome==='damaged'){
+      e.hp=r.hpAfter;e.invulnUntil=r.invulnUntil;e.hurtUntil=this.time.now+Math.min(C.CONFIG.invulnMs,300);
+      if(r.state){e.state=r.state;ENEMY_TYPES[e.type].onHpState?.(this,e,r.state);}
+      this.enemyKnockback(e,r.knockback);
+    }else if(r.outcome==='immune'||r.outcome==='blocked')this.enemyMicroKnockback(e,r.knockback);
+    ENEMY_TYPES[e.type].onHit?.(this,e,r);
+    return r;
+  }
+  // Valid hit: weight-scaled push; falling off a ledge is allowed.
+  enemyKnockback(e,kb){
+    if(!kb||!kb.px||!kb.dir)return;
+    const ms=window.HOJA_COMBAT.CONFIG.knockbackMs,b=e.bodyObj.body;
+    b.setVelocityX(kb.dir*kb.px/(ms/1000));
+    e.kbUntil=this.time.now+ms;e.kbDistance=kb.px;e.kbStartX=e.bodyObj.x;e.kbTravel=null;
+  }
+  // Blocked / immune: ~1px, never over a ledge or into a wall, never while rooted (px 0).
+  enemyMicroKnockback(e,kb){
+    if(!kb||!kb.px||!kb.dir)return;
+    const b=e.bodyObj.body;
+    if(this.ledgeAhead(e,kb.dir)||(kb.dir<0&&b.blocked.left)||(kb.dir>0&&b.blocked.right)){e.microClamped=(e.microClamped||0)+1;return;}
+    b.reset(e.bodyObj.x+kb.dir*kb.px,e.bodyObj.y);
+    e.microMoved=(e.microMoved||0)+kb.px;
+  }
+  // Hurt pose (approved Hurt sheet when the type has one) and invulnerability blink.
+  enemyHurtPose(e,time){
+    const spr=e.sprite;if(!spr||e.dying)return;
+    const hurting=time<(e.hurtUntil||0),inv=time<(e.invulnUntil||0);
+    const hk=ENEMY_TYPES[e.type].hurtTexture;
+    if(hurting&&hk&&this.textures.exists(hk))spr.setTexture(hk,0);
+    spr.setAlpha(inv&&!hurting?(Math.floor(time/60)%2?.45:1):1);
+  }
+  enemySleep(e){
+    const b=e.bodyObj.body;
+    e.dormant=true;e.sleepVel={x:b.velocity.x,y:b.velocity.y};e.sleptAt=this.time.now;
+    e.kbUntil=0;b.enable=false;e.sprite.setVisible(false);e.sleepPos={x:e.bodyObj.x,y:e.bodyObj.y};
+    this.enemyActivationStats.sleeps++;
+  }
+  enemyWake(e){
+    const b=e.bodyObj.body;
+    e.dormant=false;b.enable=true;b.reset(e.bodyObj.x,e.bodyObj.y);
+    if(e.sleepVel)b.setVelocity(e.sleepVel.x,e.sleepVel.y);
+    e.wakePos={x:e.bodyObj.x,y:e.bodyObj.y};
+    e.sprite.setVisible(true).setPosition(e.bodyObj.x,b.bottom);
+    this.enemyActivationStats.wakes++;
+  }
+
   despawnEnemy(e){
-    if(!e||!e.alive||e.scored||e.type==='BALLOONEY')return;
-    e.alive=false;e.despawned=true;
+    if(!e||!e.alive||e.scored||e.killed||e.type==='BALLOONEY')return;
+    e.alive=false;e.despawned=true;e.dormant=false;
     e.bodyObj.body.enable=false;e.bodyObj.setActive(false);
     e.sprite.setVisible(false).setAlpha(1);
   }
 
   respawnEnemy(e){
-    if(!e||e.scored||e.consumed||!e.despawned)return;
+    if(!e||e.scored||e.killed||e.consumed||!e.despawned)return;
     const spec=ENEMY_TYPES[e.type].body;
     e.alive=true;e.despawned=false;
+    // Re-placement (Owl exit, fall out of world, checkpoint safety) restores full combat state.
+    window.HOJA_ENEMIES.initCombat(e);ENEMY_TYPES[e.type].init?.(this,e,e);
     e.dir=e.spawnDir;e.faceDir=e.spawnDir;
     e.state=e.type==='OWL'?'PERCH':'IDLE';
     e.timer=700;e.shellTimer=0;e.step=0;e.dashStart=0;e.riseTarget=0;
@@ -7090,7 +7194,7 @@ class HojaScene extends Phaser.Scene{
     e.bodyObj.body.enable=true;
     e.bodyObj.body.reset(e.spawnX,e.spawnY-spec.h/2);
     e.bodyObj.body.setVelocity(0,0);
-    if(['OWL','BLANKEY','BALLOONEY'].includes(e.type)){
+    if(!window.HOJA_ENEMIES.usesGravity(e.type)){
       e.bodyObj.body.setAllowGravity(false);e.bodyObj.body.setAcceleration(0,0);
     }else{
       e.bodyObj.body.setAllowGravity(true);e.bodyObj.body.setAccelerationY(900);
@@ -7106,7 +7210,7 @@ class HojaScene extends Phaser.Scene{
     const radius=7*TILE;
 
     for(const e of this.enemies){
-      if(e.type==='BALLOONEY'||e.scored||e.consumed)continue;
+      if(e.type==='BALLOONEY'||e.scored||e.killed||e.consumed)continue;
 
       const currentNear=e.alive&&Math.abs(e.bodyObj.x-respawnX)<radius;
       const spawnNear=Math.abs(e.spawnX-respawnX)<radius;
@@ -7115,7 +7219,7 @@ class HojaScene extends Phaser.Scene{
       e.safeRespawnBlocked=true;
 
       if(e.alive){
-        e.alive=false;
+        e.alive=false;e.dormant=false;
         e.despawned=true;
         e.bodyObj.body.enable=false;
         e.bodyObj.setActive(false);
@@ -7147,9 +7251,10 @@ class HojaScene extends Phaser.Scene{
     const view=this.cameraWorldView();
     const safeRadius=8*TILE;
     const respawnMargin=96;
+    const A=this.enemyActivation;
 
     for(const e of this.enemies){
-      if(e.type==='BALLOONEY'||e.scored||e.consumed)continue;
+      if(e.type==='BALLOONEY'||e.scored||e.killed||e.consumed)continue;
 
       if(e.safeRespawnBlocked){
         // Keep the checkpoint zone empty until Hoja has clearly moved away.
@@ -7157,10 +7262,19 @@ class HojaScene extends Phaser.Scene{
         e.safeRespawnBlocked=false;
       }
 
-      if(e.alive){
-        const far=e.bodyObj.x<view.left-220||e.bodyObj.x>view.right+220||
-          e.bodyObj.y>WORLD_H+100;
-        if(far)this.despawnEnemy(e);
+      if(e.alive&&!e.dying){
+        // Phase C: fell out of the world -> existing re-placement path.
+        if(e.bodyObj.y>WORLD_H+100){e.labFalls=(e.labFalls||0)+1;this.despawnEnemy(e);continue;}
+        const x=e.bodyObj.x,y=e.bodyObj.y;
+        if(!e.dormant){
+          // Far enough away: stop AI / physics / animation, keep position, velocity and state.
+          // A falling body is never frozen on the vertical test (it would hang in mid-air below the screen).
+          const eb=e.bodyObj.body,falling=eb.allowGravity!==false&&!(eb.blocked.down||eb.touching.down)&&eb.velocity.y>0||(eb.acceleration.y>0&&!(eb.blocked.down||eb.touching.down));
+          if(x<view.left-A.sleepX||x>view.right+A.sleepX||(!falling&&(y<view.top-A.sleepY||y>view.bottom+A.sleepY)))this.enemySleep(e);
+        }else if(x>=view.left-A.wakeX&&x<=view.right+A.wakeX&&y>=view.top-A.wakeY&&y<=view.bottom+A.wakeY){
+          // Lead activation just outside the screen, resuming the preserved state.
+          this.enemyWake(e);
+        }
       }else if(e.despawned){
         // Restore only while the original spawn point is outside the camera view.
         // A 96px margin prevents pop-in at the edge of the screen.
@@ -7218,13 +7332,13 @@ class HojaScene extends Phaser.Scene{
       }
     }
     for(const e of this.enemies){
-      if(!e.alive||e.type==='BALLOONEY')continue;
+      if(!e.alive||e.dormant||e.dying||e.type==='BALLOONEY')continue;
       const ey=e.bodyObj.body.bottom;
       if(Math.abs(e.bodyObj.x-x)<=STRONG.shockRadius&&Math.abs(ey-y)<=STRONG.verticalRange){
         if(e.type==='HERMIE'){
           if(e.state==='SHELL')this.kickHermieShell(e);
           else if(e.state!=='SHELL_MOVE')this.hermieIntoShell(e);
-        }else this.killEnemy(e,'strong');
+        }else this.monsterHit(e,window.HOJA_COMBAT.attack('shockwave',{fromX:x}),'strong');
       }
     }
   }

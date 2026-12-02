@@ -2,7 +2,8 @@
 window.HOJA_ENEMIES.types.BLANKEY = {
   body: { w: 30, h: 28 },
   texture: 'blankeyFloat',
-  assets: [['blankeyFloat', 'enBlankeyFloat', 32, 32]],
+  assets: [['blankeyFloat', 'enBlankeyFloat', 32, 32], ['blankeyHurt', 'enBlankeyHurt']],
+  hurtTexture: 'blankeyHurt',
   update(scene, e, frame, dx, dy) {
     const b = e.bodyObj.body;
     const { time, SFX } = frame;

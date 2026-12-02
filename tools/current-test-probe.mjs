@@ -8,6 +8,7 @@ import {profilerSource,profilerHandler} from './current-test-profiler.mjs';
 import {caveRenderTestSource,caveRenderProductionSource} from './current-test-cave-render.mjs';
 import {benchmarkSource,benchmarkHandlers} from './current-test-benchmarks.mjs';
 import {hojaLabMethods} from './current-test-hoja-lab.mjs';
+import {monsterLabMethods,monsterLabProbe} from './current-test-monster-lab.mjs';
 // Test-only instrumentation for the materialized Phase 2B source. Never emitted to a production build.
 export function instrumentArcade(input, {keepProductionCave=false}={}) {
   let arcade = input;
@@ -41,7 +42,7 @@ export function instrumentArcade(input, {keepProductionCave=false}={}) {
   A.edit('  respawnNow(){',emergencyReturnMethod+'  respawnNow(){');
   A.edit('  prepareStaticCulling(){',controlMethods+'\n  prepareStaticCulling(){');
   A.edit('  applyUrgencyState(){',visionMetricsMethods+'\n  applyUrgencyState(){');
-  A.edit('  applyLightBackground(){',hojaLabMethods+'\n  applyLightBackground(){');
+  A.edit('  applyLightBackground(){',hojaLabMethods+monsterLabMethods+'\n  applyLightBackground(){');
   A.edit('  initCaveFov(){','  initCaveFov(){\n'+visionMetricsInit);
   A.edit('    this.updateFps(time,delta);','    this.updateFps(time,delta);\n    this.updateVisionBenchmark(time,delta);');
 
@@ -126,6 +127,7 @@ export function instrumentArcade(input, {keepProductionCave=false}={}) {
     'caveCheckpointRespawn(){const s=ACTIVE_SCENE;s.respawnNow();return {x:s.playerBody.x,y:s.playerBody.y,enabled:s.playerBody.body.enable,dying:!!s.dying,transitioning:!!s.transitioning};},' +
     'phase4bPipes(){const s=ACTIVE_SCENE;return {stage:STAGE_INDEX,spawn:s?.spawnKind,pipes:(s?.pipes||[]).map(p=>({x:p.x,top:p.top,target:p.target,orientation:p.orientation,portalId:p.portalId,targetPortalId:p.targetPortalId}))};},' +
     'enemyAiInfo(){return (ACTIVE_SCENE?.enemies||[]).map(e=>({type:e.type,mode:e.makerMoveMode,min:e.min,max:e.max}));},' +
+    monsterLabProbe +
     'hojaLab(cfg){return ACTIVE_SCENE.hojaLabApply(cfg);},' +
     'hojaLayerState(){return ACTIVE_SCENE?.hojaLayerState?.()||null;},' +
     'hojaLayerComposite(g,i,e){return ACTIVE_SCENE.hojaLayerComposite(g,i,e);},' +

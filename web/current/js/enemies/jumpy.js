@@ -2,7 +2,8 @@
 window.HOJA_ENEMIES.types.JUMPY = {
   body: { w: 30, h: 28 },
   texture: 'jumpyIdle',
-  assets: [['jumpyIdle', 'enJumpyIdle', 32, 32], ['jumpyLeap', 'enJumpyLeap', 32, 32]],
+  assets: [['jumpyIdle', 'enJumpyIdle', 32, 32], ['jumpyLeap', 'enJumpyLeap', 32, 32], ['jumpyHurt', 'enJumpyHurt']],
+  hurtTexture: 'jumpyHurt', squishedTexture: 'monJumpySquished',
   update(scene, e, frame, dx, dy) {
     const b = e.bodyObj.body;
     const { delta, SFX } = frame;

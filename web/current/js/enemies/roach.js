@@ -2,7 +2,8 @@
 window.HOJA_ENEMIES.types.ROACH = {
   body: { w: 28, h: 36 },
   texture: 'roachRun',
-  assets: [['roachRun', 'enRoachRun', 32, 32]],
+  assets: [['roachRun', 'enRoachRun', 32, 32], ['roachHurt', 'enRoachHurt']],
+  hurtTexture: 'roachHurt', squishedTexture: 'monRoachSquished',
   update(scene, e, frame, dx, dy) {
     const b = e.bodyObj.body;
     const { time, SFX } = frame;

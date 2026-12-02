@@ -4,6 +4,7 @@ window.HOJA_ENEMIES.types.CIRCUIT = {
   body: { w: 28, h: 40 },
   texture: 'circuitIdle',
   assets: [['circuitIdle', 'enCircuitIdle', 32, 32], ['circuitRun', 'enCircuitRun', 32, 32]],
+  hurtTexture: 'monCircuitHurt', monitorTexture: 'monCircuitMonitorDeath',
   update(scene, e, frame, dx, dy) {
     const b = e.bodyObj.body;
     const { time, SFX } = frame;

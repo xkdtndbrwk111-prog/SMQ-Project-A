@@ -2,7 +2,8 @@
 window.HOJA_ENEMIES.types.OWL = {
   body: { w: 36, h: 30 },
   texture: 'owlIdle',
-  assets: [['owlIdle', 'enOwlIdle', 32, 32], ['owlFly', 'enOwlFly', 32, 32]],
+  assets: [['owlIdle', 'enOwlIdle', 32, 32], ['owlFly', 'enOwlFly', 32, 32], ['owlHurt', 'enOwlHurt']],
+  hurtTexture: 'owlHurt',
   update(scene, e, frame, dx, dy) {
     const b = e.bodyObj.body;
     const { py, SFX } = frame;

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOJA 2.0 · 몬스터 시험판 (Phase C)</title>
+<style>
+:root{color-scheme:dark;--bg:#151b24;--panel:#1f2833;--line:#344252;--text:#e8eef5;--muted:#9fb0c3;--accent:#f3c969;--ok:#8fbf5a;--bad:#e5806b;--warn:#e9b75a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,sans-serif;display:grid;grid-template-columns:360px 1fr;height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:12px;overflow:auto}
+h1{font-size:16px;margin:0 0 4px}p.sub{margin:0 0 10px;color:var(--muted);font-size:12px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:8px 10px}legend{color:var(--accent);font-size:12px;padding:0 4px}
+label{display:flex;align-items:center;gap:6px;margin:4px 0}select,input{background:#2b3644;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font:inherit;min-width:0}
+select{flex:1}button{background:#2b3644;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--accent)}.row{display:flex;gap:6px;flex-wrap:wrap}.row>*{flex:1}
+main{display:grid;grid-template-rows:minmax(0,1fr) 300px;min-width:0}
+#game{width:100%;height:100%;border:0;background:#000}
+#bottom{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel);overflow:hidden}
+table{border-collapse:collapse;width:100%;font:12px/1.35 ui-monospace,monospace}th,td{border-bottom:1px solid var(--line);padding:2px 5px;text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:normal;position:sticky;top:0;background:var(--panel)}tr.sel{background:#2d3a2a}tr{cursor:pointer}
+.scroll{overflow:auto;min-height:0}
+.hp{display:inline-block;width:10px;height:10px;margin-right:1px;border-radius:2px;background:var(--bad)}.hp.off{background:#3b4552}
+pre{margin:0;font:12px/1.4 ui-monospace,monospace;color:var(--muted);white-space:pre-wrap}
+.k{color:var(--accent)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+#busy{color:var(--accent);font-size:12px;min-height:1.4em}
+</style></head><body>
+<aside>
+  <h1>몬스터 시험판</h1>
+  <p class="sub">실제 게임(시험 빌드)의 몬스터 시스템을 그대로 구동합니다. 생성·AI·전투 판정·넉백·무적·활성화·사망 모두 게임 코드 경로입니다. 시험 빌드에만 포함됩니다.</p>
+  <fieldset><legend>몬스터 배치</legend>
+    <label>몬스터 <select id="type"></select></label>
+    <div id="specinfo" class="sub"></div>
+    <label>위치 <select id="spot">
+      <option value="flat">평지</option><option value="pit">낭떠러지(구덩이) 앞</option><option value="step">내리막 턱 앞</option>
+      <option value="wall">오르막 벽 앞</option><option value="pool">수영 웅덩이</option><option value="far">먼 곳(화면 밖)</option></select></label>
+    <label>방향 <select id="facing"><option value="">기본</option><option value="left">왼쪽</option><option value="right">오른쪽</option></select></label>
+    <div class="row"><button id="spawn">배치</button><button id="clear">모두 제거</button></div>
+  </fieldset>
+  <fieldset><legend>공격 시험 (선택한 몬스터)</legend>
+    <label>공격 <select id="atk"></select></label>
+    <div class="row"><label>피해 <input id="dmg" type="number" min="0" max="3" style="width:52px"></label><label>강도 <select id="str"><option value="">기본</option><option value="normal">일반</option><option value="strong">강력</option></select></label></div>
+    <label>방향 <select id="side"><option value="left">왼쪽에서</option><option value="right">오른쪽에서</option></select></label>
+    <label>상태 지정 <select id="forceState"><option value="">(변경 없음)</option><option>GUARD</option><option>MOVE</option><option>HIDDEN</option><option>ASCEND</option><option>MOUTH_OPEN</option><option>REVIVE</option></select></label>
+    <div class="row"><button id="hit">공격 실행</button><button id="hit2">0.2초 간격 2회</button></div>
+    <p class="sub">실제 밟기·스톰프는 게임 안에서 호자로 직접 해도 같은 판정 경로를 탑니다.</p>
+  </fieldset>
+  <fieldset><legend>호자·카메라</legend>
+    <div class="row"><button data-go="300">평지</button><button data-go="1050">턱</button><button data-go="1950">웅덩이</button><button data-go="2450">먼 곳</button></div>
+    <label><input id="pause" type="checkbox"> 물리 일시정지</label>
+    <label><input id="safe" type="checkbox" checked> 호자 보호(접촉 피격을 기록만 함, 시험용)</label>
+  </fieldset>
+  <fieldset><legend>대량 배치 성능</legend>
+    <div class="row"><label>수 <input id="massN" type="number" value="100" min="10" max="400" style="width:64px"></label><button id="mass">맵 전체에 배치</button></div>
+    <pre id="perf"></pre>
+  </fieldset>
+  <div id="busy">게임을 불러오는 중…</div>
+</aside>
+<main>
+  <iframe id="game" src="maker-compat-arcade.html" title="HOJA 게임(시험 빌드)"></iframe>
+  <div id="bottom">
+    <div class="scroll"><table><thead><tr><th>#</th><th>몬스터</th><th>HP</th><th>무게</th><th>이동</th><th>AI 상태</th><th>무적</th><th>넉백</th><th>활성</th><th>위치</th></tr></thead><tbody id="mons"></tbody></table></div>
+    <div class="scroll"><pre id="result"></pre></div>
+  </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+// Lab map (Maker tiles, 1 tile = 16px): flat, pit, step down, wall up, swim pool, flat.
+const MAP={id:'mlab',name:'mlab',theme:'grassland',hojaGroundStyle:'seasonal',width:160,height:32,spawn:{x:12,y:15},
+  terrain:[{id:'g1',kind:'ground',x:0,y:15,w:36,h:17},{id:'g2',kind:'ground',x:40,y:15,w:30,h:17},{id:'g3',kind:'ground',x:70,y:18,w:20,h:14},
+    {id:'g4',kind:'ground',x:90,y:15,w:24,h:17},{id:'pb',kind:'ground',x:114,y:27,w:16,h:5},{id:'g5',kind:'ground',x:130,y:15,w:30,h:17}],
+  objects:[{id:'pool',type:'water',waterType:'swim',x:114,y:15,w:16,h:12,collision:'pass'}],events:[]};
+const PROJECT={format:'HOJA_MAKER_PROJECT',schemaVersion:6101,title:'몬스터 시험판',maps:[MAP]};
+const SPOTS={flat:[300,240],pit:[540,240],step:[1080,240],wall:[1380,288],pool:[1950,330],far:[2450,240]};
+const KO={indifferent:'무관심',aggressive:'공격',evasive:'회피',chase:'추적',light:'경량',standard:'표준',heavy:'중량',A:'지상 A',B:'지상 B',C:'지상 C',fly:'비행',hover:'호버',swim:'수중',fixed:'고정',float:'부유'};
+const OUT={ignored:'무시',invulnerable:'무적',immune:'고유 면역',blocked:'방어',no_damage:'피해 0',damaged:'유효타',killed:'처치'};
+let G=null,P=null,sel=-1,CAT=[],ATK={};
+const say=t=>$('busy').textContent=t;
+const until=(f,ms=30000)=>new Promise((res,rej)=>{const t0=Date.now();const k=()=>{try{if(f())return res();}catch{}if(Date.now()-t0>ms)return rej(Error('timeout'));setTimeout(k,100)};k();});
+function specLine(m){return `HP${m.hp} · ${KO[m.weight]} · ${KO[m.move]||m.move} · ${KO[m.disposition]||m.disposition}${m.runtimeReady?'':' · <span class="bad">게임 구현 없음</span>'}`+
+  (m.immune.length?`<br>면역: ${m.immune.map(r=>r.note).join(' / ')}`:'')+(m.guard?`<br>방어: ${m.guard.states.join(',')} (일반 차단·강력 관통)`:'')+
+  (m.hpStates?`<br>HP 상태: ${Object.entries(m.hpStates).map(([h,s])=>h+'→'+s).join(' ')}`:'')+(m.pending.length?`<br><span class="warn">미결: ${m.pending.join(' / ')}</span>`:'')+(m.note?`<br>${m.note}`:'');}
+function fillTypes(){
+  const t=$('type');t.innerHTML='';
+  for(const hp of [1,2,3]){const g=document.createElement('optgroup');g.label='HP'+hp;
+    for(const m of CAT.filter(m=>m.hp===hp)){const o=new Option(`${m.name}${m.runtimeReady?'':' (미구현)'}`,m.id);o.disabled=!m.runtimeReady;g.appendChild(o);}t.appendChild(g);}
+  t.value='GRIZZLY';showSpec();
+}
+function showSpec(){const m=CAT.find(m=>m.id===$('type').value);$('specinfo').innerHTML=m?specLine(m):'';}
+function render(){
+  if(!P)return;let st;try{st=P.monsterLabState();}catch{return}if(!st)return;
+  const rows=st.monsters.filter(m=>m.type!=='BALLOONEY');
+  $('mons').innerHTML=rows.map(m=>{const hp=Array.from({length:m.maxHp},(_,k)=>`<span class="hp${k<m.hp?'':' off'}"></span>`).join('');
+    const act=m.killed?'<span class="bad">처치</span>':m.dormant?'<span class="warn">정지(보존)</span>':m.alive?'<span class="ok">활성</span>':m.despawned?'재배치 대기':'-';
+    return `<tr data-i="${m.i}" class="${m.i===sel?'sel':''}"><td>${m.i}</td><td>${m.name}</td><td>${hp} ${m.hp}/${m.maxHp}</td><td>${KO[m.weight]||m.weight}</td><td>${KO[m.move]||m.move}</td><td>${m.state}</td><td>${m.invulnMs?m.invulnMs+'ms':''}</td><td>${m.knockbackMs?m.knockbackMs+'ms':''}</td><td>${act}</td><td>${Math.round(m.x)},${m.bottom}</td></tr>`;}).join('');
+  for(const tr of $('mons').children)tr.onclick=()=>{sel=+tr.dataset.i;render();};
+  const m=rows.find(r=>r.i===sel);
+  const h=st.log.slice().reverse().slice(0,8).map(l=>`${l.type} ← ${l.attack}: <b class="${l.outcome==='killed'||l.outcome==='damaged'?'ok':'warn'}">${OUT[l.outcome]||l.outcome}</b> 피해 ${l.damage} HP ${l.hpBefore}→${l.hpAfter}${l.state?' 상태→'+l.state:''}${l.knockback?` 넉백 ${l.knockback.px}px${l.knockback.micro?'(미세)':''}`:''}${l.recoilPx?` 공격자 반동 ${l.recoilPx}px`:''}  ${l.rule}`).join('\n');
+  $('result').innerHTML=(m?`<span class="k">선택 #${m.i} ${m.name}</span>  HP ${m.hp}/${m.maxHp} · ${KO[m.weight]||m.weight} · 상태 ${m.state} · 사망 연출 ${m.deathKind||'-'}\n속도 ${m.vx},${m.vy} · 지면 ${m.grounded?'예':'아니오'} · 방향 ${m.dir} · 텍스처 ${m.texture}:${m.frame}${m.hoverGap!==null?' · 호버 간격 '+m.hoverGap+'px':''}${m.leaps?' · 도약 '+m.leaps+'회':''}\n미세 넉백 이동 ${m.microMoved}px · 추락 방지로 생략 ${m.microClamped}회 · 보상 ${m.rewarded?'지급됨(1회)':'-'}\n\n`:'몬스터를 선택하세요.\n\n')+
+    `<span class="k">판정 기록</span> (최근 순)\n`+h+`\n\n<span class="k">공통값</span> 무적 ${st.config.invulnMs}ms · 넉백 기준 ${st.config.knockbackPx}px · 경량/표준/중량 ${st.config.weightFactor.light}/${st.config.weightFactor.standard}/${st.config.weightFactor.heavy} · 미세 넉백 ${st.config.microKnockbackPx}px`;
+  $('perf').textContent=`호자 접촉 피격(보호 중 기록) ${st.hoja.blockedDeaths}회\nFPS ${st.fps} · 힙 ${st.heapMB??'-'}MB\n몬스터 ${st.stats.total} (활성 ${st.stats.active} / 정지 ${st.stats.dormant})\n정지 ${st.stats.sleeps}회 · 재개 ${st.stats.wakes}회 · 점수 ${st.score}\n활성화: 화면 밖 ${st.activation.wakeX}px에서 재개, ${st.activation.sleepX}px 넘으면 정지`;
+}
+async function boot(){
+  G=$('game').contentWindow;
+  const catalog=await (await fetch('cartridges/catalog.json')).json();
+  const entry=catalog.cartridges.find(c=>c.id==='test-joseon-a'&&c.test);
+  const data=await (await fetch(entry.path)).json();
+  G.postMessage({type:'HOJA_V058_ARCADE_START',names:[entry.name],sources:[{sheetName:entry.name,data}]},location.origin);
+  await until(()=>typeof G.HOJA_V061_IMPORT==='function'&&G.HOJA_TEST_PROBE&&!!G.HOJA_TEST_PROBE.state(),90000);
+  await G.HOJA_V061_IMPORT(structuredClone(PROJECT),null,'mlab');
+  P=G.HOJA_TEST_PROBE;
+  await until(()=>{try{return !!P.monsterLabState()&&P.state().x>0}catch{return false}},60000);
+  await P.monsterLabLoadPreview();P.monsterLabSafe(true);
+  CAT=P.monsterLabCatalog();ATK=P.monsterLabAttacks();
+  for(const [k,a] of Object.entries(ATK))$('atk').add(new Option(`${a.label} · ${a.strength==='strong'?'강력':'일반'} · 피해 ${a.damage}`,k));
+  fillTypes();setInterval(render,200);say('');window.MONSTER_LAB_READY=true;
+}
+function spawn(type,spot,facing){const [x,y]=SPOTS[spot];const i=P.monsterLabSpawn(type,x,y,facing?{facing}:{});sel=i;return i;}
+function attack(){if(sel<0)return;const f=$('forceState').value;if(f)P.monsterLabSet(sel,{state:f,labLockState:true});
+  const o={side:$('side').value};if($('dmg').value!=='')o.damage=+$('dmg').value;if($('str').value)o.strength=$('str').value;return P.monsterLabHit(sel,$('atk').value,o);}
+$('type').onchange=showSpec;
+$('spawn').onclick=()=>{const spot=$('spot').value;spawn($('type').value,spot,$('facing').value);if(spot!=='far')P.monsterLabMoveHoja(Math.max(100,SPOTS[spot][0]-260));};
+$('clear').onclick=()=>{P.monsterLabClear();sel=-1;};
+$('hit').onclick=attack;$('hit2').onclick=()=>{attack();setTimeout(attack,200);};
+$('pause').onchange=e=>P.monsterLabPause(e.target.checked);
+$('safe').onchange=e=>P.monsterLabSafe(e.target.checked);
+for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>P.monsterLabMoveHoja(+b.dataset.go);
+$('mass').onclick=()=>{const n=+$('massN').value,ids=CAT.filter(m=>m.runtimeReady&&!['DIVER','OWL','HERMIE'].includes(m.runtime||m.id)).map(m=>m.runtime||m.id);
+  const xs=[[40,560],[660,1100],[1460,1810],[2100,2540]],ys=[240,240,240,240];
+  for(let k=0;k<n;k++){const seg=k%4,[a,b]=xs[seg];P.monsterLabSpawn(ids[k%ids.length],a+((k*37)%(b-a)),ys[seg]);}};
+$('game').addEventListener('load',()=>boot().catch(e=>say('불러오기 실패: '+e.message)));
+</script>
+</body></html>

@@ -105,7 +105,7 @@ window.HOJA_CREATE_GIMMICKS=(images,sfx)=>{
       state.reactive=true;state.warningMs=r.ms;const visible=inView(scene,c);e.art.all.forEach(o=>o.setVisible(visible));if(visible)paint(scene,e,state,elapsed);
       if(r.phase==='active'){
        const area={x:state.x+state.w*.2,y:state.y-(state.length-1)*state.h*6/32*state.rise,w:state.w*.6,h:state.h*.55+(state.length-1)*state.h*6/32*state.rise};
-       for(const enemy of scene.enemies||[]){if(enemy.alive&&enemy.type!=='BALLOONEY'&&enemy.bodyObj?.body?.enable&&model.rectHit(enemy.bodyObj.body,area))scene.killEnemy(enemy,'strong');}
+       for(const enemy of scene.enemies||[]){if(enemy.alive&&!enemy.dormant&&enemy.type!=='BALLOONEY'&&enemy.bodyObj?.body?.enable&&model.rectHit(enemy.bodyObj.body,area))(scene.monsterHit?scene.monsterHit(enemy,window.HOJA_COMBAT.attack('hazard',{fromX:area.x+area.w/2}),'strong'):scene.killEnemy(enemy,'strong'));}
        if(visible&&intersectsViewport(scene,state)&&model.rectHit(body,area)){scene.hojaGimmickHit='flame';try{scene.startDeath('enemy');}finally{scene.hojaGimmickHit=null;}if(scene.dying)return;}
       }
       continue;
