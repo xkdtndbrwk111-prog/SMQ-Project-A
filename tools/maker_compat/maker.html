@@ -246,7 +246,7 @@ function renderMiniMap(c,m,showViewport=false,hideGraphNodes=false){if(!c||!m)re
 function drawMiniMap(){renderMiniMap($('miniMap'),map(),true)}
 function moveFromMiniMap(e){const c=$('miniMap'),r=c.getBoundingClientRect(),m=map(),a=c._mapMetrics;if(!a)return;const px=(e.clientX-r.left)*c.width/r.width,py=(e.clientY-r.top)*c.height/r.height;view.x=Math.max(0,Math.min(Math.max(0,m.width*T-size.w/zoom),(px-a.ox)/a.scale-size.w/zoom/2));view.y=Math.max(0,Math.min(Math.max(0,m.height*T-size.h/zoom),(py-a.oy)/a.scale-size.h/zoom/2));render()}
 $('miniMap').addEventListener('pointerdown',e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);moveFromMiniMap(e)});$('miniMap').addEventListener('pointermove',e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))moveFromMiniMap(e)});
-function position(e){const r=cv.getBoundingClientRect();return {px:(e.clientX-r.left)*(size.w/r.width),py:(e.clientY-r.top)*(size.h/r.height)}}
+function position(e){const b=$('board');if(b.clientWidth!==size.w||b.clientHeight!==size.h)resize();/* the ResizeObserver is async: never map a pointer with a stale canvas size */const r=cv.getBoundingClientRect();return {px:(e.clientX-r.left)*(size.w/r.width),py:(e.clientY-r.top)*(size.h/r.height)}}
 function hit(x,y){return objects().reverse().find(o=>o.type==='enemy'?x>=o.x&&x<o.x+4&&y>=o.y-26/T&&y<o.y+38/T:x>=o.x&&y>=o.y&&x<o.x+o.w&&y<o.y+o.h)}
 // A selected gimmick exposes the same path used by the game runtime.
 function gimmickPathHandles(o){
