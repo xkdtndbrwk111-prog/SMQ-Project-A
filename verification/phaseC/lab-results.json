@@ -1,1 +1,239 @@
-{}
+{
+ "movement": {
+  "A": {
+   "maxX": 559.3,
+   "alive": true,
+   "grounded": true,
+   "dir": -1
+  },
+  "Bfalls": 1,
+  "C": {
+   "leaps": 1,
+   "minGroundedBottom": 240,
+   "maxX": 1562.8
+  },
+  "H": {
+   "x": 1252.3,
+   "maxBottom": 280,
+   "gaps": [
+    6,
+    52
+   ]
+  },
+  "H2": {
+   "maxX": 1808.8
+  },
+  "D": {
+   "minX": 1932,
+   "maxX": 2066,
+   "minY": 310.1,
+   "maxY": 327.9
+  }
+ },
+ "combat": {
+  "heavy": {
+   "res": {
+    "outcome": "damaged",
+    "rule": "유효타",
+    "damage": 1,
+    "hpBefore": 2,
+    "hpAfter": 1,
+    "state": null,
+    "knockback": {
+     "px": 12,
+     "dir": 1,
+     "micro": false,
+     "weight": "heavy"
+    },
+    "recoilPx": 0,
+    "invulnUntil": 23996.8,
+    "attack": "melee"
+   },
+   "dx": 12.5,
+   "i": 0
+  },
+  "light": {
+   "res": {
+    "outcome": "damaged",
+    "rule": "유효타",
+    "damage": 1,
+    "hpBefore": 2,
+    "hpAfter": 1,
+    "state": "WEAK",
+    "knockback": {
+     "px": 36,
+     "dir": 1,
+     "micro": false,
+     "weight": "light"
+    },
+    "recoilPx": 0,
+    "invulnUntil": 25196.8,
+    "attack": "melee"
+   },
+   "dx": 30,
+   "i": 1
+  },
+  "inv": "invulnerable",
+  "wispState": "WEAK",
+  "fire": "immune",
+  "blocked": "blocked",
+  "blockedDx": 1,
+  "pierced": "killed",
+  "edge": [
+   "immune",
+   "immune",
+   "immune",
+   "immune",
+   "immune",
+   "immune"
+  ],
+  "spikey": {
+   "alive": true,
+   "x": 561,
+   "grounded": true,
+   "clamped": 6
+  },
+  "two": {
+   "o": "damaged",
+   "hp": 1
+  }
+ },
+ "stomp": {
+  "spikey": {
+   "hit": "immune",
+   "attack": "stomp",
+   "hp": 1,
+   "alive": true,
+   "deathKind": null,
+   "hojaDying": false,
+   "scoreGain": 0,
+   "visible": true
+  },
+  "grizzly": {
+   "hit": "damaged",
+   "attack": "stomp",
+   "hp": 1,
+   "alive": true,
+   "deathKind": null,
+   "hojaDying": false,
+   "scoreGain": 0,
+   "visible": true
+  },
+  "jumpy": {
+   "hit": "killed",
+   "attack": "stomp",
+   "hp": 0,
+   "alive": false,
+   "deathKind": "squished",
+   "hojaDying": false,
+   "scoreGain": 1,
+   "visible": false
+  },
+  "robot": {
+   "hit": "killed",
+   "attack": "stomp",
+   "hp": 0,
+   "alive": false,
+   "deathKind": "monitor",
+   "hojaDying": false,
+   "scoreGain": 1,
+   "visible": false
+  },
+  "martian": {
+   "hit": "killed",
+   "attack": "stomp",
+   "hp": 0,
+   "alive": false,
+   "deathKind": "hurt",
+   "hojaDying": false,
+   "scoreGain": 1,
+   "visible": false
+  }
+ },
+ "deathFinal": {
+  "a": "killed",
+  "b": "ignored",
+  "c": "ignored",
+  "gain": 1,
+  "alive": false,
+  "killed": true,
+  "despawned": false,
+  "body": false,
+  "visible": false,
+  "kills": 5
+ },
+ "activation": {
+  "before": {
+   "hp": 1,
+   "x": 285.5,
+   "state": "IDLE"
+  },
+  "slept": {
+   "hp": 1,
+   "x": 285,
+   "visible": false
+  },
+  "frozen": true,
+  "sleepPos": {
+   "x": 285,
+   "y": 217
+  },
+  "wakePos": {
+   "x": 285,
+   "y": 217
+  },
+  "woke": {
+   "hp": 1,
+   "x": 279.8,
+   "alive": true,
+   "despawned": false
+  },
+  "stats": {
+   "sleeps": 1,
+   "wakes": 1,
+   "total": 1,
+   "active": 1,
+   "dormant": 0
+  }
+ },
+ "mass": {
+  "r1": {
+   "fps": 42.65000000000001,
+   "st": {
+    "sleeps": 149,
+    "wakes": 2,
+    "total": 198,
+    "active": 51,
+    "dormant": 147
+   }
+  },
+  "r2": {
+   "fps": 40.150000000000006,
+   "st": {
+    "sleeps": 129,
+    "wakes": 0,
+    "total": 198,
+    "active": 69,
+    "dormant": 129
+   }
+  },
+  "r3": {
+   "fps": 39.21999999999999,
+   "st": {
+    "sleeps": 129,
+    "wakes": 0,
+    "total": 198,
+    "active": 69,
+    "dormant": 129
+   }
+  },
+  "heapMB": [
+   53.770938873291016,
+   51.37263774871826
+  ],
+  "leftover": 0
+ },
+ "sideContact": {
+  "dying": true
+ }
+}

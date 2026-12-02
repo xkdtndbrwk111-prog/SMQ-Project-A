@@ -33,7 +33,7 @@
 
 ## 2. 실제 브라우저 시험 결과
 
-명령: `node --test --test-concurrency=1 verification/phaseC/*.test.mjs` → **14/14 PASS** (원자료 `verification/phaseC/lab-results.json`, 화면 `screenshots/lab-hit.png`·`lab-mass.png`).
+명령: `node --test --test-concurrency=1 verification/phaseC/*.test.mjs` → **15/15 PASS** (원자료 `verification/phaseC/lab-results.json`, 화면 `screenshots/lab-hit.png`·`lab-mass.png`).
 
 | 시험 | 결과 | 실측 |
 |---|---|---|
@@ -62,7 +62,7 @@
 | hoja2/phase-c | 69 | **67** | 2 | 0 |
 
 - 두 FAIL은 **양쪽 동일**: `enemy-facing`(병렬 실행 시 타이밍, 단독 실행 시 양쪽 PASS), `fragments-browser`(develop 원본도 단독 실행에서 `null.config` 시작 경쟁 또는 10초 대기 시간 초과로 실패). Phase C 회귀 아님. 이 시험 진행 중 `js/hoja/eye-layer.js`(Phase B, 미변경)에서 `setTexture` 오류가 관찰됨 — 별도 확인 필요(§6).
-- Phase C 시험 14/14, Phase 1 기준 해시 11개 PASS, `legacy_split check` PASS, `check_web dist-current` ALL PASS, 승인 에셋 잠금 Phase B 21/21·Phase C 27/27 PASS.
+- Phase C 시험 15/15, Phase 1 기준 해시 11개 PASS, `legacy_split check` PASS, `check_web dist-current` ALL PASS, 승인 에셋 잠금 Phase B 21/21·Phase C 27/27 PASS.
 - 정식 빌드(`dist-current`)에 `monster-lab`·대표 몬스터·프로브 문자열 0건, 시험 빌드에만 존재.
 - 회귀 중 덮어쓴 Phase A/B 증적 스크린샷은 원본으로 복구(커밋 제외).
 
