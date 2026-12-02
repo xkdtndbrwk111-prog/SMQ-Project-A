@@ -36,7 +36,7 @@ window.HOJA_MONSTER_CATALOG = (() => {
     { id: 'OCTI', name: 'Octi', hp: 1, weight: 'light', move: 'swim', disposition: 'indifferent' },
     { id: 'MR_MOCHI', name: 'Mr. Mochi', hp: 1, weight: 'light', move: 'C', disposition: 'chase', death: { squished: { condition: 'grounded' } }, pending: ['하향 발판 이동 방식'] },
     { id: 'BLANKEY', name: 'Blankey', hp: 1, weight: 'light', move: 'float', disposition: 'chase', runtime: 'BLANKEY',
-      immune: [{ when: { method: PHYSICAL }, except: { method: ['shell'] }, note: '일반 물리 면역. 껍질 처치는 기존 게임 소스 계승(감독 검토 항목)' },
+      immune: [{ when: { method: PHYSICAL }, note: '일반 물리 면역(Hermie 껍질 포함, C-7 감독 결정)' },
         { when: { element: ['fire'], strength: 'normal' }, note: '일반 화염 — 미결(Fairy 규칙 준용 후보)', pendingRule: true }],
       pending: ['시선 추적 세부', '일반 화염 판정'] },
     { id: 'BUMPY', name: 'Bumpy', hp: 1, weight: 'light', move: 'C', disposition: 'indifferent', death: { squished: { condition: 'grounded' } }, pending: ['얼음 블록 충돌·수명'] },
@@ -57,7 +57,7 @@ window.HOJA_MONSTER_CATALOG = (() => {
     { id: 'SNIP_SNAP_CRAB', name: 'Snip Snap Crab', hp: 1, weight: 'standard', move: 'A', disposition: 'aggressive', note: '팔은 공격 전용 히트박스, 피격은 몸체 고정' },
     { id: 'ROLLING_NERO', name: 'Rolling Nero', hp: 1, weight: 'standard', move: 'B', disposition: 'indifferent', death: { burst: true } },
     { id: 'MARTIAN', name: 'Martian', hp: 1, weight: 'standard', move: 'A', disposition: 'evasive', runtime: 'MARTIAN' },
-    { id: 'ROBOT', name: 'Robot', hp: 1, weight: 'standard', move: 'A', disposition: 'indifferent', runtime: 'ROBOT', death: { monitor: true }, note: '기존 밟기→기절→밟기 처치 계승(감독 검토 항목)' },
+    { id: 'ROBOT', name: 'Robot', hp: 1, weight: 'standard', move: 'A', disposition: 'indifferent', runtime: 'ROBOT', death: { monitor: true }, note: 'HP1: 유효한 밟기 1회 처치(C-7, 기존 기절 단계 폐지)' },
     { id: 'CIRCUIT', name: 'Circuit', hp: 1, weight: 'standard', move: 'A', disposition: 'indifferent', runtime: 'CIRCUIT', death: { monitor: true } },
     { id: 'GUM_BOT', name: 'Gum Bot', hp: 1, weight: 'standard', move: 'A', disposition: 'indifferent', death: { monitor: true }, pending: ['꺼진 오브젝트 상태 피해·충돌'] },
     // ---- HP2 (8)

@@ -32,7 +32,9 @@ test('swim ghost: hidden on land (natural play, day and night), shown in water, 
       await g.bringToFront();
       // Natural play on land (no lab pose): record ghost visibility every frame.
       await g.evaluate(() => { window.__g = []; const f = () => { const s = HOJA_TEST_PROBE.hojaLayerState(); if (s) window.__g.push({ swim: s.swim, ghost: s.ghost?.visible, x: s.body.x }); if (window.__g.length < 400) requestAnimationFrame(f); }; requestAnimationFrame(f); });
-      await g.keyboard.down('a'); await g.waitForTimeout(500); await g.keyboard.up('a'); await g.waitForTimeout(600);
+      // Walk until Hoja is really on land and enough land frames were sampled (host-speed independent).
+      await g.keyboard.down('a'); await g.waitForFunction(() => HOJA_TEST_PROBE.state().x < 120, null, { timeout: 20000 }); await g.keyboard.up('a');
+      await g.waitForFunction(() => window.__g.filter((r) => r.x < 120).length > 10 || window.__g.length >= 400, null, { timeout: 20000 });
       const land = await g.evaluate(() => window.__g.filter((r) => r.x < 120));
       assert.ok(land.length > 10, 'sampled frames on land');
       assert.equal(land.filter((r) => r.ghost).length, 0, `${tod}: ghost never visible on land`);

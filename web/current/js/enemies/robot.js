@@ -1,5 +1,5 @@
 'use strict';
-// Patrol and stun cycles. A moving shell can defeat a stunned robot.
+// Patrol and pause cycles. HP1: one valid stomp defeats it (Phase C-7; the old stun step is retired).
 window.HOJA_ENEMIES.types.ROBOT = {
   body: { w: 30, h: 32 },
   texture: 'robotIdle',
@@ -9,12 +9,7 @@ window.HOJA_ENEMIES.types.ROBOT = {
     const b = e.bodyObj.body;
     const { delta, SFX } = frame;
     b.setAccelerationY(900);
-    if(e.state==='STUN'){
-      b.setVelocityX(0);e.timer-=delta;
-      e.sprite.setTexture('robotHurt',0);
-      e.sprite.setAlpha(e.timer<700&&Math.floor(e.step/4)%2?0.5:1);
-      if(e.timer<=0){e.state='PATROL';e.timer=1400;e.sprite.setAlpha(1);SFX.robotReboot();}
-    }else{
+    {
       if(e.state!=='PATROL'&&e.state!=='PAUSE'){e.state='PATROL';e.timer=1400;}
       e.timer-=delta;
       if(e.state==='PATROL'){

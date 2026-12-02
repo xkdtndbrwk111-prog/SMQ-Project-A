@@ -29,7 +29,7 @@ pre{margin:0;font:12px/1.4 ui-monospace,monospace;color:var(--muted);white-space
     <div id="specinfo" class="sub"></div>
     <label>위치 <select id="spot">
       <option value="flat">평지</option><option value="pit">낭떠러지(구덩이) 앞</option><option value="step">내리막 턱 앞</option>
-      <option value="wall">오르막 벽 앞</option><option value="pool">수영 웅덩이</option><option value="far">먼 곳(화면 밖)</option></select></label>
+      <option value="wall">오르막 벽 앞</option><option value="pool">수영 웅덩이</option><option value="far">먼 곳(화면 밖)</option><option value="flame">불꽃 발판(밟기형) 위</option></select></label>
     <label>방향 <select id="facing"><option value="">기본</option><option value="left">왼쪽</option><option value="right">오른쪽</option></select></label>
     <div class="row"><button id="spawn">배치</button><button id="clear">모두 제거</button></div>
   </fieldset>
@@ -45,6 +45,11 @@ pre{margin:0;font:12px/1.4 ui-monospace,monospace;color:var(--muted);white-space
     <div class="row"><button data-go="300">평지</button><button data-go="1050">턱</button><button data-go="1950">웅덩이</button><button data-go="2450">먼 곳</button></div>
     <label><input id="pause" type="checkbox"> 물리 일시정지</label>
     <label><input id="safe" type="checkbox" checked> 호자 보호(접촉 피격을 기록만 함, 시험용)</label>
+  </fieldset>
+  <fieldset><legend>그래픽 배율·발 기준선 (C-8)</legend>
+    <label><input id="baselines" type="checkbox"> 충돌 상자(녹색)·발 기준선 표시(호자 빨강, 몬스터 노랑)</label>
+    <p class="sub">공장 확정 비율: 호자 원본 1배, 몬스터·배경·타일·기계 2배, 눈·발광 레이어는 객체와 같은 배율. 카메라 확대는 별도(아래 표시). 공장 외 테마 최종 배율은 별도 승인.</p>
+    <pre id="scale"></pre>
   </fieldset>
   <fieldset><legend>대량 배치 성능</legend>
     <div class="row"><label>수 <input id="massN" type="number" value="100" min="10" max="400" style="width:64px"></label><button id="mass">맵 전체에 배치</button></div>
@@ -66,9 +71,10 @@ const $=id=>document.getElementById(id);
 const MAP={id:'mlab',name:'mlab',theme:'grassland',hojaGroundStyle:'seasonal',width:160,height:32,spawn:{x:12,y:15},
   terrain:[{id:'g1',kind:'ground',x:0,y:15,w:36,h:17},{id:'g2',kind:'ground',x:40,y:15,w:30,h:17},{id:'g3',kind:'ground',x:70,y:18,w:20,h:14},
     {id:'g4',kind:'ground',x:90,y:15,w:24,h:17},{id:'pb',kind:'ground',x:114,y:27,w:16,h:5},{id:'g5',kind:'ground',x:130,y:15,w:30,h:17}],
-  objects:[{id:'pool',type:'water',waterType:'swim',x:114,y:15,w:16,h:12,collision:'pass'}],events:[]};
+  objects:[{id:'pool',type:'water',waterType:'swim',x:114,y:15,w:16,h:12,collision:'pass'},
+    {id:'flame',type:'gimmick',x:136,y:11,w:2,h:4,gimmick:{kind:'flame',activation:'on_step',wait:0,warn:2400,active:3000,cool:900,length:5}}],events:[]};
 const PROJECT={format:'HOJA_MAKER_PROJECT',schemaVersion:6101,title:'몬스터 시험판',maps:[MAP]};
-const SPOTS={flat:[300,240],pit:[540,240],step:[1080,240],wall:[1380,288],pool:[1950,330],far:[2450,240]};
+const SPOTS={flat:[300,240],pit:[540,240],step:[1080,240],wall:[1380,288],pool:[1950,330],far:[2450,240],flame:[2192,176]};
 const KO={indifferent:'무관심',aggressive:'공격',evasive:'회피',chase:'추적',light:'경량',standard:'표준',heavy:'중량',A:'지상 A',B:'지상 B',C:'지상 C',fly:'비행',hover:'호버',swim:'수중',fixed:'고정',float:'부유'};
 const OUT={ignored:'무시',invulnerable:'무적',immune:'고유 면역',blocked:'방어',no_damage:'피해 0',damaged:'유효타',killed:'처치'};
 let G=null,P=null,sel=-1,CAT=[],ATK={};
@@ -95,6 +101,10 @@ function render(){
   const h=st.log.slice().reverse().slice(0,8).map(l=>`${l.type} ← ${l.attack}: <b class="${l.outcome==='killed'||l.outcome==='damaged'?'ok':'warn'}">${OUT[l.outcome]||l.outcome}</b> 피해 ${l.damage} HP ${l.hpBefore}→${l.hpAfter}${l.state?' 상태→'+l.state:''}${l.knockback?` 넉백 ${l.knockback.px}px${l.knockback.micro?'(미세)':''}`:''}${l.recoilPx?` 공격자 반동 ${l.recoilPx}px`:''}  ${l.rule}`).join('\n');
   $('result').innerHTML=(m?`<span class="k">선택 #${m.i} ${m.name}</span>  HP ${m.hp}/${m.maxHp} · ${KO[m.weight]||m.weight} · 상태 ${m.state} · 사망 연출 ${m.deathKind||'-'}\n속도 ${m.vx},${m.vy} · 지면 ${m.grounded?'예':'아니오'} · 방향 ${m.dir} · 텍스처 ${m.texture}:${m.frame}${m.hoverGap!==null?' · 호버 간격 '+m.hoverGap+'px':''}${m.leaps?' · 도약 '+m.leaps+'회':''}\n미세 넉백 이동 ${m.microMoved}px · 추락 방지로 생략 ${m.microClamped}회 · 보상 ${m.rewarded?'지급됨(1회)':'-'}\n\n`:'몬스터를 선택하세요.\n\n')+
     `<span class="k">판정 기록</span> (최근 순)\n`+h+`\n\n<span class="k">공통값</span> 무적 ${st.config.invulnMs}ms · 넉백 기준 ${st.config.knockbackPx}px · 경량/표준/중량 ${st.config.weightFactor.light}/${st.config.weightFactor.standard}/${st.config.weightFactor.heavy} · 미세 넉백 ${st.config.microKnockbackPx}px`;
+  try{const a=P.monsterLabScaleAudit(),f=x=>x?`${x.source.join('×')} ×${x.scale} → 월드 ${x.world.map(v=>Math.round(v)).join('×')} → 화면 ${x.screen?x.screen.map(v=>Math.round(v)).join('×'):'-'}`:'-';
+    const sm=a.monsters.find(m=>m.i===sel)||a.monsters[0];
+    $('scale').textContent=`카메라 확대 ${a.cameraZoom} (스프라이트 배율과 별개)\n호자  ${f(a.hoja)}\n  눈 레이어 배율 ${a.hoja.eyeScale} ${a.hoja.eyeSameScale?'(몸체와 동일)':'(다름!)'} · 발-충돌 기준선 차 ${a.hoja.footGap}px\n지형 ${a.tile.source.join('×')} → 월드 ${a.tile.world.join('×')}${a.tile.note?' ('+a.tile.note+')':''}\n`+
+      (sm?`${sm.type}  ${f(sm)}\n  발-충돌 기준선 차 ${sm.footGap}px${sm.grounded?'':' (공중)'}`:'몬스터 없음');}catch(e){}
   $('perf').textContent=`호자 접촉 피격(보호 중 기록) ${st.hoja.blockedDeaths}회\nFPS ${st.fps} · 힙 ${st.heapMB??'-'}MB\n몬스터 ${st.stats.total} (활성 ${st.stats.active} / 정지 ${st.stats.dormant})\n정지 ${st.stats.sleeps}회 · 재개 ${st.stats.wakes}회 · 점수 ${st.score}\n활성화: 화면 밖 ${st.activation.wakeX}px에서 재개, ${st.activation.sleepX}px 넘으면 정지`;
 }
 async function boot(){
@@ -121,6 +131,7 @@ $('clear').onclick=()=>{P.monsterLabClear();sel=-1;};
 $('hit').onclick=attack;$('hit2').onclick=()=>{attack();setTimeout(attack,200);};
 $('pause').onchange=e=>P.monsterLabPause(e.target.checked);
 $('safe').onchange=e=>P.monsterLabSafe(e.target.checked);
+$('baselines').onchange=e=>P.monsterLabBaselines(e.target.checked);
 for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>P.monsterLabMoveHoja(+b.dataset.go);
 $('mass').onclick=()=>{const n=+$('massN').value,ids=CAT.filter(m=>m.runtimeReady&&!['DIVER','OWL','HERMIE'].includes(m.runtime||m.id)).map(m=>m.runtime||m.id);
   const xs=[[40,560],[660,1100],[1460,1810],[2100,2540]],ys=[240,240,240,240];

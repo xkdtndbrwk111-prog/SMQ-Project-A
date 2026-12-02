@@ -1,7 +1,7 @@
 {
  "movement": {
   "A": {
-   "maxX": 559.3,
+   "maxX": 558,
    "alive": true,
    "grounded": true,
    "dir": -1
@@ -13,7 +13,7 @@
    "maxX": 1562.8
   },
   "H": {
-   "x": 1252.3,
+   "x": 1250.8,
    "maxBottom": 280,
    "gaps": [
     6,
@@ -21,12 +21,12 @@
    ]
   },
   "H2": {
-   "maxX": 1808.8
+   "maxX": 1807.3
   },
   "D": {
    "minX": 1932,
-   "maxX": 2066,
-   "minY": 310.1,
+   "maxX": 2064.7,
+   "minY": 310,
    "maxY": 327.9
   }
  },
@@ -46,10 +46,10 @@
      "weight": "heavy"
     },
     "recoilPx": 0,
-    "invulnUntil": 23996.8,
+    "invulnUntil": 24716.8,
     "attack": "melee"
    },
-   "dx": 12.5,
+   "dx": 11.25,
    "i": 0
   },
   "light": {
@@ -67,10 +67,10 @@
      "weight": "light"
     },
     "recoilPx": 0,
-    "invulnUntil": 25196.8,
+    "invulnUntil": 25950.1,
     "attack": "melee"
    },
-   "dx": 30,
+   "dx": 33.75,
    "i": 1
   },
   "inv": "invulnerable",
@@ -136,6 +136,16 @@
    "alive": false,
    "deathKind": "monitor",
    "hojaDying": false,
+   "scoreGain": 2,
+   "visible": false
+  },
+  "walky": {
+   "hit": "killed",
+   "attack": "stomp",
+   "hp": 0,
+   "alive": false,
+   "deathKind": "monitor",
+   "hojaDying": false,
    "scoreGain": 1,
    "visible": false
   },
@@ -160,31 +170,31 @@
   "despawned": false,
   "body": false,
   "visible": false,
-  "kills": 5
+  "kills": 6
  },
  "activation": {
   "before": {
    "hp": 1,
-   "x": 285.5,
+   "x": 340.8,
    "state": "IDLE"
   },
   "slept": {
    "hp": 1,
-   "x": 285,
+   "x": 341.8,
    "visible": false
   },
   "frozen": true,
   "sleepPos": {
-   "x": 285,
+   "x": 341.75,
    "y": 217
   },
   "wakePos": {
-   "x": 285,
+   "x": 341.75,
    "y": 217
   },
   "woke": {
    "hp": 1,
-   "x": 279.8,
+   "x": 343.8,
    "alive": true,
    "despawned": false
   },
@@ -198,40 +208,404 @@
  },
  "mass": {
   "r1": {
-   "fps": 42.65000000000001,
+   "fps": 25.400000000000002,
    "st": {
-    "sleeps": 149,
+    "sleeps": 152,
     "wakes": 2,
-    "total": 198,
-    "active": 51,
-    "dormant": 147
+    "total": 197,
+    "active": 47,
+    "dormant": 150
    }
   },
   "r2": {
-   "fps": 40.150000000000006,
+   "fps": 20.409999999999997,
    "st": {
-    "sleeps": 129,
+    "sleeps": 144,
     "wakes": 0,
     "total": 198,
-    "active": 69,
-    "dormant": 129
+    "active": 54,
+    "dormant": 144
    }
   },
   "r3": {
-   "fps": 39.21999999999999,
+   "fps": 19.21,
    "st": {
-    "sleeps": 129,
+    "sleeps": 144,
     "wakes": 0,
     "total": 198,
-    "active": 69,
-    "dormant": 129
+    "active": 54,
+    "dormant": 144
    }
   },
   "heapMB": [
-   53.770938873291016,
-   51.37263774871826
+   11.830520629882812,
+   12.30514907836914
   ],
   "leftover": 0
+ },
+ "flame": {
+  "g": {
+   "alive": false,
+   "hits": [
+    [
+     65165,
+     "damaged",
+     1
+    ],
+    [
+     65665,
+     "killed",
+     0
+    ]
+   ],
+   "invulnSeen": 20
+  },
+  "w": {
+   "alive": true,
+   "hp": 2,
+   "outcomes": [
+    "immune"
+   ]
+  },
+  "gain": 1,
+  "phases": [
+   "warn",
+   "active",
+   "cool"
+  ]
+ },
+ "scale": {
+  "cameraZoom": 3,
+  "hoja": {
+   "key": "hoja_SLEEP_0",
+   "frame": "__BASE",
+   "source": [
+    64,
+    64
+   ],
+   "scale": 1,
+   "world": [
+    64,
+    64
+   ],
+   "screen": [
+    192,
+    192
+   ],
+   "feetY": 240,
+   "bodyBottom": 240,
+   "footGap": 0,
+   "eyeScale": 1,
+   "eyeSameScale": true
+  },
+  "tile": {
+   "key": "(지형 청크 렌더)",
+   "source": [
+    16,
+    16
+   ],
+   "scale": 1,
+   "world": [
+    16,
+    16
+   ],
+   "note": "게임 타일 격자 TILE px"
+  },
+  "monsters": [
+   {
+    "type": "JUMPY",
+    "i": 0,
+    "grounded": true,
+    "key": "jumpyIdle",
+    "frame": 0,
+    "source": [
+     32,
+     32
+    ],
+    "scale": 2,
+    "world": [
+     64,
+     64
+    ],
+    "screen": [
+     192,
+     192
+    ],
+    "feetY": 240,
+    "bodyBottom": 240,
+    "footGap": 0
+   },
+   {
+    "type": "ROACH",
+    "i": 1,
+    "grounded": true,
+    "key": "roachRun",
+    "frame": 0,
+    "source": [
+     32,
+     32
+    ],
+    "scale": 2,
+    "world": [
+     64,
+     64
+    ],
+    "screen": [
+     192,
+     192
+    ],
+    "feetY": 240,
+    "bodyBottom": 240,
+    "footGap": 0
+   },
+   {
+    "type": "MARTIAN",
+    "i": 2,
+    "grounded": true,
+    "key": "martianIdle",
+    "frame": 0,
+    "source": [
+     32,
+     32
+    ],
+    "scale": 2,
+    "world": [
+     64,
+     64
+    ],
+    "screen": [
+     192,
+     192
+    ],
+    "feetY": 240,
+    "bodyBottom": 240,
+    "footGap": 0
+   },
+   {
+    "type": "ROBOT",
+    "i": 3,
+    "grounded": true,
+    "key": "robotIdle",
+    "frame": 0,
+    "source": [
+     32,
+     32
+    ],
+    "scale": 2,
+    "world": [
+     64,
+     64
+    ],
+    "screen": [
+     192,
+     192
+    ],
+    "feetY": 240,
+    "bodyBottom": 240,
+    "footGap": 0
+   },
+   {
+    "type": "CIRCUIT",
+    "i": 4,
+    "grounded": true,
+    "key": "circuitIdle",
+    "frame": 0,
+    "source": [
+     32,
+     32
+    ],
+    "scale": 2,
+    "world": [
+     64,
+     64
+    ],
+    "screen": [
+     192,
+     192
+    ],
+    "feetY": 240,
+    "bodyBottom": 240,
+    "footGap": 0
+   },
+   {
+    "type": "HERMIE",
+    "i": 5,
+    "grounded": true,
+    "key": "hermieCrawl",
+    "frame": 0,
+    "source": [
+     32,
+     32
+    ],
+    "scale": 2,
+    "world": [
+     64,
+     64
+    ],
+    "screen": [
+     192,
+     192
+    ],
+    "feetY": 240,
+    "bodyBottom": 240,
+    "footGap": 0
+   },
+   {
+    "type": "GRIZZLY",
+    "i": 6,
+    "grounded": true,
+    "key": "pvGrizWalk",
+    "frame": 0,
+    "source": [
+     48,
+     32
+    ],
+    "scale": 2,
+    "world": [
+     96,
+     64
+    ],
+    "screen": [
+     288,
+     192
+    ],
+    "feetY": 240,
+    "bodyBottom": 240,
+    "footGap": 0
+   },
+   {
+    "type": "BIG_RED",
+    "i": 7,
+    "grounded": true,
+    "key": "pvRedIdle",
+    "frame": 0,
+    "source": [
+     32,
+     32
+    ],
+    "scale": 2,
+    "world": [
+     64,
+     64
+    ],
+    "screen": [
+     192,
+     192
+    ],
+    "feetY": 240,
+    "bodyBottom": 240,
+    "footGap": 0
+   },
+   {
+    "type": "SPIKEY_BUB",
+    "i": 8,
+    "grounded": true,
+    "key": "pvSpikeyRun",
+    "frame": 0,
+    "source": [
+     16,
+     16
+    ],
+    "scale": 2,
+    "world": [
+     32,
+     32
+    ],
+    "screen": [
+     96,
+     96
+    ],
+    "feetY": 240,
+    "bodyBottom": 240,
+    "footGap": 0
+   },
+   {
+    "type": "BLOCKY_BUB",
+    "i": 9,
+    "grounded": true,
+    "key": "pvBlockyRun",
+    "frame": 0,
+    "source": [
+     16,
+     16
+    ],
+    "scale": 2,
+    "world": [
+     32,
+     32
+    ],
+    "screen": [
+     96,
+     96
+    ],
+    "feetY": 240,
+    "bodyBottom": 240,
+    "footGap": 0
+   },
+   {
+    "type": "ROLLING_NERO",
+    "i": 10,
+    "grounded": true,
+    "key": "pvNeroRoll",
+    "frame": 0,
+    "source": [
+     16,
+     16
+    ],
+    "scale": 2,
+    "world": [
+     32,
+     32
+    ],
+    "screen": [
+     96,
+     96
+    ],
+    "feetY": 240,
+    "bodyBottom": 240,
+    "footGap": 0
+   },
+   {
+    "type": "WISPY_FIRE",
+    "i": 11,
+    "grounded": true,
+    "key": "pvWispIdle",
+    "frame": 0,
+    "source": [
+     32,
+     32
+    ],
+    "scale": 2,
+    "world": [
+     64,
+     64
+    ],
+    "screen": [
+     192,
+     192
+    ],
+    "feetY": 238,
+    "bodyBottom": 240,
+    "footGap": -2
+   }
+  ]
+ },
+ "shell": {
+  "shellState": "SHELL_MOVE",
+  "blankey": {
+   "alive": true,
+   "outcomes": [
+    "immune"
+   ]
+  },
+  "grizzly": {
+   "hp": 1,
+   "damaged": 1,
+   "outcomes": [
+    "damaged",
+    "invulnerable"
+   ]
+  }
  },
  "sideContact": {
   "dying": true

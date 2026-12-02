@@ -6810,30 +6810,7 @@ class HojaScene extends Phaser.Scene{
         continue;
       }
 
-      if(e.type==='ROBOT'){
-        if(e.state==='STUN'){
-          if(stomp){
-            this.killEnemy(e,'stomp');this.bounce(520,'stomp');
-            this.cameraFxUntil=time+120;this.cameraFxZoom=1.10;
-            this.emitBurst(e.bodyObj.x,eb.top,7,0xd8ffd0,.6);
-            this.cameras.main.shake(55,.004);
-            this.squash(1.18,.84,150);
-            this.hitStop(50+Math.min(this.stompCombo,4)*8);
-            SFX.stomp(this.stompCombo);
-          }
-          // A stunned robot is harmless to touch.
-          continue;
-        }
-        if(stomp){
-          e.state='STUN';e.timer=2400;eb.setVelocityX(0);
-          this.bounce(444,'stomp');this.cameraFxUntil=time+100;this.cameraFxZoom=1.06;
-          this.squash(1.15,.86,140);this.hitStop(40);
-          this.emitBurst(e.bodyObj.x,eb.top,6,0xbfe8ff,.2);
-          SFX.robotStun();
-        }else{this.startDeath();return;}
-        continue;
-      }
-
+      // Phase C-7: Robot is HP1 — one valid stomp defeats it through the common path (old stun step removed).
       if(stomp){
         // Phase C: every stomp goes through the common resolver (HP, immunity, guard, invulnerability).
         const r=this.monsterHit(e,window.HOJA_COMBAT.attack('stomp',{fromX:this.playerBody.x}),'stomp');
@@ -7127,8 +7104,9 @@ class HojaScene extends Phaser.Scene{
     if(e.spec?.legacy)return {outcome:'ignored',rule:'기존 소스 계승 대상'};
     const t={alive:e.alive,dying:e.dying,nonCombat:e.nonCombat,hp:e.hp,state:e.state,faceDir:e.faceDir,x:e.bodyObj.x,invulnUntil:e.invulnUntil,spec:e.spec||{}};
     const r=C.resolve(t,atk,this.time.now);
-    e.lastHit=r;(this.monsterHitLog||(this.monsterHitLog=[])).push({t:Math.round(this.time.now),type:e.type,memKey:e.memKey,...r});
-    if(this.monsterHitLog.length>200)this.monsterHitLog.shift();
+    e.lastHit=r;
+    // Hit log only when a review tool asks for it (monster lab sets monsterHitLogMax).
+    if(this.monsterHitLogMax){(this.monsterHitLog||(this.monsterHitLog=[])).push({t:Math.round(this.time.now),type:e.type,memKey:e.memKey,...r});if(this.monsterHitLog.length>this.monsterHitLogMax)this.monsterHitLog.shift();}
     if(r.outcome==='killed'){this.killEnemy(e,cause||(atk.method==='stomp'?'stomp':'strong'),atk.method);}
     else if(r.outcome==='damaged'){
       e.hp=r.hpAfter;e.invulnUntil=r.invulnUntil;e.hurtUntil=this.time.now+Math.min(C.CONFIG.invulnMs,300);
