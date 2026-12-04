@@ -5429,9 +5429,12 @@ class HojaScene extends Phaser.Scene{
           }
           continue;
         }
-        const key='v061MakerAsset_'+Array.from(HOJA_MAKER_IMAGES.keys()).indexOf(o.assetPath);
+        // D-1 Q17: key by asset path. The old list-index key survived in the
+        // texture manager across projects, so project B could draw A's picture.
+        const key='v061MakerAsset:'+o.assetPath;
         if(!this.textures.exists(key))this.textures.addImage(key,HOJA_MAKER_IMAGES.get(o.assetPath));
         const im=this.add.image(x,y,key).setOrigin(0,0).setDepth(3).setAlpha(Number(o.opacity??1));
+        im.__hojaAssetPath=o.assetPath;
         // The original Maker spike asset is hazardous only when explicitly
         // configured as such; all other legacy asset behavior is unchanged.
         if(o.assetPath==='Free/Traps/Spikes/Idle.png'&&o.collision==='hazard'){
@@ -8158,7 +8161,10 @@ class HojaScene extends Phaser.Scene{
 
   initCaveFov(){
     if(STAGE.theme!=='cave'){this.caveFov=null;return;}
-    const w=128,h=128,grid=new Uint8Array(w*h);
+    // D-1 Q16: the grid covers the whole cave. The fixed cave is 128x128;
+    // Maker caves may be up to 512x256 tiles (previously cut at 128: no
+    // occlusion or darkness past tile 128).
+    const w=HOJA_MAKER_MODE?Math.ceil(WORLD_W/TILE):128,h=HOJA_MAKER_MODE?Math.ceil(STAGE.makerHeight/TILE):128,grid=new Uint8Array(w*h);
     // Cave ground is fully blocking; one-way platform faces are traversable
     // and therefore do not completely obstruct the player's line of sight.
     for(const solid of SOLIDS){
@@ -8212,8 +8218,9 @@ class HojaScene extends Phaser.Scene{
     if(!force&&f.lastTileX===x&&f.lastTileY===y&&f.lastRadius===radius)return;
     const before=performance.now();
     const result=HojaCaveVision45.compute(f.map,x,y,radius);
-    const data=f.maskContext.createImageData(128,128),px=data.data;
-    const visible=result.visible, width=128, height=128;
+    const width=f.map.width,height=f.map.height;
+    const data=f.maskContext.createImageData(width,height),px=data.data;
+    const visible=result.visible;
     // V0.47: pre-feather only the VISIBLE side of FOV edges.
     // Completely unseen tiles remain 100% black (alpha 255): no light leaks
     // through solid walls. A 3x3 weighted neighborhood creates a soft falloff
@@ -8285,10 +8292,11 @@ class HojaScene extends Phaser.Scene{
     c.clearRect(0,0,sw,sh);
     // Crop to the current view BEFORE scaling: drawing the entire 2048px
     // world mask every frame can regress performance, despite low resolution.
-    const sx=Phaser.Math.Clamp(view.left/TILE,0,128);
-    const sy=Phaser.Math.Clamp(view.top/TILE,0,128);
-    const ex=Phaser.Math.Clamp(view.right/TILE,0,128);
-    const ey=Phaser.Math.Clamp(view.bottom/TILE,0,128);
+    const mw=f.map.width,mh=f.map.height;
+    const sx=Phaser.Math.Clamp(view.left/TILE,0,mw);
+    const sy=Phaser.Math.Clamp(view.top/TILE,0,mh);
+    const ex=Phaser.Math.Clamp(view.right/TILE,0,mw);
+    const ey=Phaser.Math.Clamp(view.bottom/TILE,0,mh);
     if(ex>sx&&ey>sy){
       const dx=(sx*TILE-view.left)/view.width*sw;
       const dy=(sy*TILE-view.top)/view.height*sh;
@@ -8306,7 +8314,7 @@ class HojaScene extends Phaser.Scene{
     // The source tile alpha is cached on the exact same shadowcast pass.
     // Keep a bounded live-screen validation (on tile changes and periodically)
     // so camera/crop regressions still trigger the original safe fallback.
-    if(fx>=0&&fx<128&&fy>=0&&fy<128&&f.maskAlpha[fy*128+fx]<200){
+    if(fx>=0&&fx<mw&&fy>=0&&fy<mh&&f.maskAlpha[fy*mw+fx]<200){
       const now=performance.now();
       const probeDue=force||f.heroProbeRecomputes!==f.recomputes||
         now-f.heroProbeLastMs>=f.heroProbeIntervalMs;
@@ -8326,12 +8334,12 @@ class HojaScene extends Phaser.Scene{
             c.clearRect(0,0,sw,sh);c.fillStyle='#000';c.fillRect(0,0,sw,sh);
             c.save();c.globalCompositeOperation='destination-out';
             const x0=Math.max(0,Math.floor(view.left/TILE));
-            const x1=Math.min(128,Math.ceil(view.right/TILE));
+            const x1=Math.min(mw,Math.ceil(view.right/TILE));
             const y0=Math.max(0,Math.floor(view.top/TILE));
-            const y1=Math.min(128,Math.ceil(view.bottom/TILE));
+            const y1=Math.min(mh,Math.ceil(view.bottom/TILE));
             const cellW=TILE/view.width*sw,cellH=TILE/view.height*sh;
             for(let ty=y0;ty<y1;ty++)for(let tx=x0;tx<x1;tx++){
-              const opacity=maskPixels[ty*128+tx];
+              const opacity=maskPixels[ty*mw+tx];
               if(opacity>=255)continue;
               c.fillStyle='rgba(0,0,0,'+((255-opacity)/255)+')';
               c.fillRect((tx*TILE-view.left)/view.width*sw,
