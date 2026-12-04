@@ -1,0 +1,127 @@
+Fri Dec  4 19:21:57 KST 2026
+19:21  up 11:58, 1 user, load averages: 6.08 6.49 6.60
+maker saw status {"old":[{"id":"ob_c4zcrntav","x":1163.2584999999992,"y":371,"path":2}],"modern":{"elapsed":2516.5700000000006,"states":[{"kind":"saw","x":465.24565,"y":352,"radius":28,"angle":323.5590000000001}],"config":[{"kind":"saw","x":320,"y":320,"w":64,"h":64,"axis":"x","distance":128,"speed":45,"radius":28,"embedded":true}],"warnings":[false],"dying":false,"visual":{"state":"hoja-idle","texture":"hoja_IDLE_3","rate":1,"wind":0},"player":{"x":112,"y":411,"vx":0,"vy":0,"enable":true}}}
+PASS: actual editor→game, repeat, changed project, validation, schema round trip, error/retry, legacy, version mismatch, wrong source, reopen
+✔ 실제 V0.61 편집기와 현재 게임의 반복 Play Test 및 응답 계약 (47220.019041ms)
+✔ original five portrait sets retain all ten source files (13.257333ms)
+✔ Maker shorthand, legacy format and all seven portraits work in game (12963.996917ms)
+✔ drag placement sets pipe and paths; paste preserves paths but removes links (12441.243334ms)
+✔ all enemy sprites are selectable and authored initial facing reaches the game (11915.984875ms)
+✔ fragment regions are visible and individually playable without changing the editor (9808.461042ms)
+PASS: fragment preview, replay, induced pipe round trip, cave checkpoint and stepping bridge
+✔ Maker loads fragments, previews, plays and retransmits an edited fragment (17457.216041ms)
+키보드 자동 조작: 최대 x=567, 두 경계 통과
+✔ keyboard-only attempt crosses both fragment seams (12973.9735ms)
+✔ three original-based fragments compile deterministically without changing sources (8.014458ms)
+✔ reject invalid floors, incompatible levels and duplicate ids (1.543583ms)
+✔ IDs, local and cross-fragment pipe references, event refs and unknown fields survive (0.917416ms)
+✔ repeated fragment instances get independent ids and translated waypoints (0.35ms)
+✔ warns when a moving gimmick extends past the fragment boundary (0.582417ms)
+✔ a short fragment previews in a 32-tile map without changing its terrain (0.676375ms)
+✔ real Maker moving platforms and monster sections keep their paths (1.04425ms)
+✔ verified gap and stepping-platform course connects to flat fragment (1.328375ms)
+✔ custom terrain visual anchor follows fragment translation (0.722959ms)
+✔ fragment compilation preserves mixed seasonal and legacy ground styles (1.280375ms)
+✔ jumping against either side of a long vertical pipe is unobstructed (19047.069958ms)
+✔ bottom-row terrain and water extend visually without changing collisions or empty gaps (38401.306542ms)
+✔ sample links are valid and Play Test opens the selected empty map without changing other maps (12093.90325ms)
+PASS Maker placement, graph, horizontal long pipe, cave link, checkpoint, W door return and goal
+✔ Maker palette, map nodes, pipe, checkpoint, goal and spike head in actual game (47645.783583ms)
+✔ new and existing Maker maps select themes and preserve connected seasonal and legacy terrain (17424.532375ms)
+✔ opaque swim water shows Hoja and bubbles while keyboard swimming works (45725.143584ms)
+✔ swim water joins adjacent banks and a surface jump reaches the bank (17776.8215ms)
+✔ water backing stays within one-tile banks and nose remains within water (10188.317792ms)
+✔ Maker water can be drawn, saved and rendered at its actual position and size (11846.925042ms)
+PASS max map background camera: grassland 512 256
+PASS max map background camera: autumn 512 256
+PASS max map background camera: tropics 512 256
+PASS max map background camera: winter 512 256
+PASS max map background camera: cave 256 128
+✔ maximum Maker maps keep initialized backgrounds when camera visits their edges (11281.137292ms)
+✔ graph minimaps locate portals, show themes and support connecting dots (9436.617209ms)
+✔ map graph opens the chosen existing map without changing the project (8801.439375ms)
+✔ idle rider stays on a looping platform and can jump and walk (47001.382208ms)
+✔ marquee selection moves, duplicates and deletes a mixed group with undo (11512.174333ms)
+✔ selected saw, waypoint and stepping block paths can be dragged (16114.29425ms)
+PASS: real pointer ghost, destination selection, moving platform and square canvas
+✔ preview follows pointer without placing, and two pipes connect in the same map (8418.186417ms)
+✔ step flame and occupied lifts in Maker runtime (82816.58325ms)
+editor sample {"maps":2,"sawType":"saw","pipeMode":"solid","pipeTarget":"room2","clientMap":"meadow"}
+current production imported exact editor JSON {"makerMode":true,"stage":0,"mapId":"meadow","project":"HOJA V0.61 샘플 프로젝트","compatWarnings":[]}
+current runtime sample pipe: solid => no target; linked => target map 1
+PASS linked copy: S key round-trip
+✔ V0.61 experimental editor: sample save, extension round trip and old client play test (209218.075042ms)
+✔ saw death keeps the water rendering aligned and respawns normally (9186.267084ms)
+✔ spawn marker moves the actual start and preserves the parallax anchor (10900.3825ms)
+✔ start marker is a reactivatable checkpoint independent of doors (8664.386916ms)
+✔ spiked face detects below, falls only to ground, waits and returns (1.37825ms)
+✔ spiked face ignores side position and detects a swept collision on a long frame (0.116542ms)
+✔ spiked face reacts to a nearby player before overlap and can reach deep ground (0.109166ms)
+✔ Maker spring uses original animation and sinking platform descends then returns (12637.857083ms)
+✔ terrain outside all map edges is clipped in Play Test without changing the project (9104.762958ms)
+✔ narrow peaks, junctions and bottom edges display in Maker and game (8982.577333ms)
+✔ A-4 general path: registry -> palette -> place -> save -> load -> play -> render (10749.306292ms)
+✔ A-4 underwater map: submerged floor, rock and walls use the shared autotile; swim water unchanged (8882.921375ms)
+✔ A-4 restricted pack absent: industrial project is reported, preserved, and refused by the game (11419.555833ms)
+✔ A-4 industrial path (local restricted build): pack -> registry -> Maker -> save/load -> play -> render (12432.673958ms)
+✔ A-5 no external requests from Maker or game pages (0.163333ms)
+✔ registry is consistent with model.js, enemy modules, game and Maker (14.186375ms)
+✔ invalid registry definitions are rejected (57.316875ms)
+✔ duplicated hardcoded definitions in consumers are detected (6.664583ms)
+✔ leak guard blocks restricted bytes, ZIPs and the local hook (8.491792ms)
+✔ production build refuses restricted mode and build fails if restricted bytes enter the source (256.824083ms)
+✔ repository guard: public repo holds no restricted bytes and ignores local-only folders (186.396959ms)
+✔ release output has no test probe, no restricted hook, no restricted files (63.165875ms)
+✔ swimming into either wall settles without bouncing back (36016.453167ms)
+dist-current atlas 512x776 pixels compared 221760 alpha values 0,255
+dist-current-test atlas 512x776 pixels compared 221760 alpha values 0,255
+✔ B-9 atlas: every region is pixel-identical to its hash-locked source; deterministic; only the atlas ships (176.727166ms)
+✔ Hoja lab page: every control drives the real in-game Hoja (17662.251542ms)
+✔ B-1 daylight: every motion x frame x expression equals the approved original exactly (13600.987875ms)
+B-2 pixels checked {
+  sunset: { checked: 27930, eyePx: 217 },
+  night: { checked: 27930, eyePx: 217 },
+  cave: { checked: 27930, eyePx: 217 }
+}
+✔ B-2 sunset, night, cave: body and eyes receive the identical palette transform (canvas level) (14499.289666ms)
+B-3 {"day/right":1781,"sunset/right":1781,"night/right":1781,"day/left":1781,"sunset/left":1781,"night/left":1781,"lamp":{"k":1,"n":1781},"lampMid":{"k":0.5037037037037037},"underwater/day":{"model":[[0.379,23.383],[0.378,61.168],[0.378,106.127]],"eyeWorst":0.87,"bodyP99":0.72},"underwater/night":{"model":[[0.29,50.702],[0.258,59.549],[0.284,89.158]],"eyeWorst":8.04,"bodyP99":19.18},"cave":1781}
+✔ B-3 real WebGL render: day/sunset/night/lamp/cave/underwater, both facings (72295.326584ms)
+B-4 frames 562 groups IDLE,SLEEP,SIT,JUMP,WALK,RUN
+✔ B-4 natural play: eye frame, facing, position and visibility follow the body every frame (34249.30025ms)
+✔ B-5 pipe emergence crop clips the eyes exactly like the body (9913.379541ms)
+✔ B-6 Maker time of day: UI, JSON round trip, game band, cave, unknown value (13580.269292ms)
+✔ B-7 retired cover method is gone; release build carries no lab code (51.365083ms)
+night: objects over Hoja on land (no ghost): hojaLamp_IDLE, hojaBankOcclusion_0_0, hojaStreetLampWarmGlowV39
+✔ swim ghost: hidden on land (natural play, day and night), shown in water, land render untouched (16618.566209ms)
+B-8 {"day/surface":{"outside":831,"outsideLeak":0,"inside":849,"ghostTexels":849,"surfaceStrip":0,"eyeWorst":0,"bodyP99":0.61,"fit":[[0.626,0.378,-0.202],[0.623,0.377,0.303],[0.629,0.377,-1.421]]},"day/surface-shifted":{"outside":544,"outsideLeak":0,"inside":1137,"ghostTexels":1137,"surfaceStrip":0,"eyeWorst":0,"bodyP99":31.99,"fit":[[0.38,0.376,10.016],[0.477,0.372,15.727],[0.48,0.375,24.748]]},"day/left-edge":{"outside":584,"outsideLeak":0,"inside":1135,"ghostTexels":1135,"surfaceStrip":0,"eyeWorst":0.81,"bodyP99":0.63,"fit":[[0,0.378,23.552],[0,0.378,61.195],[0,0.378,106.185]]},"night/surface":{"outside":831,"outsideLeak":0,"inside":849,"ghostTexels":849,"surfaceStrip":0,"eyeWorst":0,"bodyP99":7.79,"fit":[[0.921,0.272,-14.175],[0.876,0.245,-16.138],[0.647,0.274,1.468]]},"night/surface-shifted":{"outside":544,"outsideLeak":0,"inside":1137,"ghostTexels":1137,"surfaceStrip":0,"eyeWorst":0,"bodyP99":3.74,"fit":[[0.983,0.278,-20.838],[0.958,0.25,-25.531],[0.811,0.28,-24.385]]},"night/left-edge":{"outside":584,"outsideLeak":0,"inside":1135,"ghostTexels":1135,"surfaceStrip":0,"eyeWorst":0.32,"bodyP99":0.71,"fit":[[1,0.277,-21.793],[1.002,0.251,-29.587],[1,0.281,-51.022]]}}
+✔ B-8 swim ghost: clipped exactly at the water surface and pool edge; colour consistent; no mask warnings (103473.2805ms)
+✔ catalog: 41 general monsters, HP 28/8/5, weight 18/18/5, squished 10 (0.793167ms)
+✔ order: dead → invulnerable → immune → guard → damage (0.184333ms)
+✔ intrinsic immunity is not pierced by strong; active guard is (0.24825ms)
+✔ blocked: 0 damage, ~1px micro knockback, melee attacker recoil > monster (0.075375ms)
+✔ damage and strength independent; HP thresholds; skipping intermediate states (0.097333ms)
+✔ knockback scales with weight and approved state overrides (0.086709ms)
+✔ death presentation: squished only for listed types on final normal stomp (0.068208ms)
+✔ Maker: a click right after a selection change hits the facing handle (no stale canvas size) (6856.801209ms)
+✔ C-2 movement: A turns at a pit, B falls off, C leaps up a wall, hover descends but avoids water, swim stays in pool (23760.553458ms)
+✔ C-3 combat in game: HP, weight knockback, invulnerability, immunity vs guard, micro knockback ledge clamp (5236.904375ms)
+✔ C-3/C-5 real Hoja stomps: immune bounce, HP2 survives with bounce, squished / monitor / hurt deaths, single reward (8773.376791ms)
+✔ C-5 death is final: no attacks / collision, single reward, no respawn on return (3989.538667ms)
+✔ C-4 activation: far monsters stop with state preserved and resume on approach (3103.036875ms)
+✔ C-4 mass placement: 200 monsters, dormancy keeps active count bounded, no errors, no leak across clears (15730.685708ms)
+✔ review screenshot: monsters on screen, hit result and log (1302.554125ms)
+✔ C-7 flame platform: fire damage 1 per hit, invulnerability respected, fire immunity, no per-frame repeats, single reward (6756.950708ms)
+✔ C-8 scale audit: Hoja 1x, monsters 2x, eye layer = body, camera zoom separate, feet on collision baseline (2315.849417ms)
+✔ C-7 Hermie shell: still moves and hits monsters, but Blankey physical immunity wins (1590.705875ms)
+✔ existing rule kept: side contact with a live monster still kills Hoja (protection off) (998.5835ms)
+ℹ tests 88
+ℹ suites 0
+ℹ pass 88
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 664562.777667
+EXIT 0
+Fri Dec  4 19:33:01 KST 2026
+19:33  up 12:09, 1 user, load averages: 9.52 8.65 7.96

@@ -9,7 +9,7 @@
    "maskAlpha": 16384,
    "maskCanvas": 65536
   },
-  "heap": 74867291
+  "heap": 70933281
  },
  "corners512": {
   "topLeft": {
@@ -56,14 +56,14 @@
  "map512": {
   "w": 512,
   "h": 256,
-  "medianMs": 0.5,
-  "maxMs": 1.2,
+  "medianMs": 0.4,
+  "maxMs": 0.5,
   "bytes": {
    "grid": 131072,
    "maskAlpha": 131072,
    "maskCanvas": 524288
   },
-  "heap": 75567399
+  "heap": 84126709
  },
  "tallEdges": {
   "top": [
@@ -87,12 +87,12 @@
    "maskAlpha": 8192,
    "maskCanvas": 32768
   },
-  "heap": 84274195
+  "heap": 49060639
  },
  "heapAfterReloads512": [
-  115660677,
-  88064055,
-  88125852,
-  68389912
+  68229859,
+  67615251,
+  68267131,
+  67896547
  ]
 }

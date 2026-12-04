@@ -9,8 +9,8 @@
    ],
    "pathPx": [
     329,
-    232,
-    89
+    230,
+    87
    ],
    "end": [
     [
@@ -18,15 +18,15 @@
      416.2
     ],
     [
-     2688.4,
+     2686,
      462
     ],
     [
-     3105.3,
+     3103.3,
      463
     ]
    ],
-   "game": 2050,
+   "game": 2000,
    "hero": [
     2560,
     459
@@ -135,7 +135,7 @@
    "dropPx": 225
   },
   "stall": {
-   "maxStepPx": 12,
+   "maxStepPx": 13,
    "maxPhysicsPerFrameMs": 50,
    "finalX": 942,
    "wallLeft": 960,
@@ -156,7 +156,7 @@
    "pauseTimerDelta": 0,
    "pausePhysicsDelta": 0,
    "quizTimerDelta": 0,
-   "maxStepPx": 12,
+   "maxStepPx": 13,
    "dx": 485
   },
   "errors": []
@@ -208,8 +208,8 @@
    "air": 700
   },
   "hop": {
-   "peak": 74,
-   "air": 467
+   "peak": 80,
+   "air": 483
   },
   "fall": {
    "landPhysicsMs": 433,
@@ -228,17 +228,17 @@
    "physicsAtFocus": 1000,
    "game": 1511,
    "physics": 1500,
-   "dx": 332
+   "dx": 331
   },
   "pqh": {
-   "timerUsed": 1711,
-   "physics": 2100,
+   "timerUsed": 1689,
+   "physics": 2083,
    "game": 7600,
    "pauseTimerDelta": 0,
    "pausePhysicsDelta": 0,
    "quizTimerDelta": 0,
    "maxStepPx": 9,
-   "dx": 489
+   "dx": 484
   },
   "errors": []
  },
@@ -269,16 +269,16 @@
      463
     ]
    ],
-   "game": 2000,
+   "game": 2016.7,
    "hero": [
     2560,
     459
    ]
   },
   "run": {
-   "game": 1517,
+   "game": 1500,
    "physics": 1500,
-   "timer": 1517,
+   "timer": 1500,
    "startMs": 50,
    "d500": 92,
    "d1000": 218,
@@ -289,8 +289,8 @@
    "air": 700
   },
   "hop": {
-   "peak": 80,
-   "air": 483
+   "peak": 74,
+   "air": 467
   },
   "fall": {
    "landPhysicsMs": 417,
@@ -306,10 +306,10 @@
   },
   "blur": {
    "gameAtFocus": 1000,
-   "physicsAtFocus": 983.3,
+   "physicsAtFocus": 1000,
    "game": 1517,
    "physics": 1500,
-   "dx": 332
+   "dx": 327
   },
   "pqh": {
    "timerUsed": 1700,
@@ -318,7 +318,7 @@
    "pauseTimerDelta": 0,
    "pausePhysicsDelta": 0,
    "quizTimerDelta": 0,
-   "maxStepPx": 9,
+   "maxStepPx": 8,
    "dx": 491
   },
   "errors": []
