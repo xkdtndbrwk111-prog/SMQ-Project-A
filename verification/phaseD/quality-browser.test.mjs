@@ -58,10 +58,13 @@ test('D-1 runtime: controller, monitor, pool and VFX contract are live; frames a
   assert.equal(info.quality.mode, 'auto');
   assert.ok(info.monitor.p95Ms > 0 && info.monitor.p99Ms >= info.monitor.p95Ms);
   assert.equal(info.weather.total, 26, 'autumn weather keeps its full set of objects');
-  // VFX contract without metadata/texture is a safe no-op (counted, no error).
-  const v = await game.evaluate(() => { const s = window.HOJA_VFX.play(null, 'vfx:P17', 0, 0); return { r: s, st: window.HOJA_VFX.stats() }; }).catch((e) => ({ error: e.message }));
+  // VFX contract: unknown id, or a restricted effect this build does not serve, is a safe no-op (counted, no error).
+  const v = await P(game, '(()=>{const a=window.HOJA_VFX.play(null,"vfx:NOPE",0,0),b=P.vfxPlay("vfx:P17");return {a,b,st:window.HOJA_VFX.stats(),url:window.HOJA_ASSETS.url("vfx:P17")};})()').catch((e) => ({ error: e.message }));
   assert.equal(v.error, undefined);
-  assert.equal(v.r, null);
+  assert.equal(v.a, null);
+  assert.equal(v.url, null, 'test build does not serve the restricted VFX pack');
+  assert.equal(v.b, false);
+  assert.ok(v.st.missingMeta >= 1 && v.st.missingTexture >= 1);
   assert.deepEqual(game.errors, []);
   await ctx.close();
 });
@@ -132,44 +135,41 @@ test('pooling: repeated effects reuse objects; no live-object or tween growth', 
   await ctx.close();
 });
 
-/** Hold 'd' (move right; ArrowRight is not bound in Maker Play Test) for `ms` of physics time; sample (physicsNow, x) every frame. */
-async function runTrace(game, ms) {
-  await game.evaluate(() => { const P = window.HOJA_TEST_PROBE; window.__trace = []; const f = () => { const s = P.state(); window.__trace.push([P.physicsNow(), s.x]); if (!window.__stopTrace) requestAnimationFrame(f); }; window.__stopTrace = false; requestAnimationFrame(f); });
-  const t0 = await P(game, 'P.physicsNow()');
-  await game.keyboard.down('d');
-  await game.waitForFunction(([t, m]) => window.HOJA_TEST_PROBE.physicsNow() - t >= m, [t0, ms], { timeout: ms * 40 + 10000 });
-  await game.keyboard.up('d');
-  return game.evaluate(() => { window.__stopTrace = true; return window.__trace; });
-}
-function analyse(trace) {
-  const x0 = trace[0][1]; const i0 = trace.findIndex(([, x]) => x !== x0); const [p0] = trace[Math.max(0, i0 - 1)];
-  const at = (p) => { for (let i = 1; i < trace.length; i++) if (trace[i][0] >= p) { const [pa, xa] = trace[i - 1], [pb, xb] = trace[i]; return xa + (xb - xa) * ((p - pa) / Math.max(1e-6, pb - pa)); } return trace[trace.length - 1][1]; };
-  const dist800 = at(p0 + 800) - x0, speed = (at(p0 + 1400) - at(p0 + 900)) / 0.5;
-  const dts = trace.slice(1).map((t, i) => t[0] - trace[i][0]).filter((d) => d > 0).sort((a, b) => a - b);
-  return { dist800: +dist800.toFixed(1), speed: +speed.toFixed(1), medianPhysicsPerFrameMs: +dts[dts.length >> 1].toFixed(1), samples: trace.length };
+/**
+ * Drive Phaser's REAL TimeStep.step() with synthetic timestamps at a fixed
+ * render rate while 'd' (move right) is held. Starts from resetDelta(), the
+ * state after boot / focus / resume, so frame smoothing and the panicMax
+ * cooldown are exercised. Deterministic: independent of machine load.
+ */
+async function drive(halfRate, legacy = false) {
+  const g = await openGame();
+  await g.game.evaluate(() => window.HOJA_QUALITY.setManual('high'));
+  if (legacy) await P(g.game, 'P.legacyLoop()');
+  await g.game.waitForFunction(() => window.HOJA_TEST_PROBE.state().onGround !== false, null, { timeout: 20000 }).catch(() => {});
+  await g.game.keyboard.down('d');
+  const r = await P(g.game, `P.driveLoop(${halfRate ? 1000 / 30 : 1000 / 60}, 1700)`);
+  await g.game.keyboard.up('d');
+  const errors = g.game.errors.slice();
+  await g.ctx.close();
+  const first = r.trace.find(([, , x]) => x !== r.trace[0][2]);
+  const at = (ms) => { const k = r.trace.findIndex(([gm]) => gm >= ms); return r.trace[k < 0 ? r.trace.length - 1 : k]; };
+  return { frames: r.frames, game: Math.round(r.game), physics: Math.round(r.physics), dx: r.dx, physicsAt1000: at(1000)[1], xAt1000: at(1000)[2] - r.trace[0][2], firstMoveGameMs: first ? first[0] : null, errors };
 }
 
-test('render rate does not change game results: full vs half requestAnimationFrame rate', async () => {
-  // Contexts run one after another: two open headless pages throttle each other.
-  const run = async (halfRate) => {
-    const g = await openGame({ halfRate });
-    // Startup: Phaser's panicMax cooldown used to clamp the first 120 rendered
-    // frames to 16.67 ms (half-speed physics for ~4 s at 30 FPS). Measured from
-    // the first physics step, while that cooldown would still be running.
-    await g.game.waitForFunction(() => window.HOJA_TEST_PROBE.physicsNow() > 0, null, { timeout: 60000 });
-    const startup = await g.game.evaluate(() => new Promise((r) => { const P = window.HOJA_TEST_PROBE, p0 = P.physicsNow(), g0 = P.gameNow(); setTimeout(() => r({ physicsPerGame: +((P.physicsNow() - p0) / Math.max(1, P.gameNow() - g0)).toFixed(3), atGameMs: Math.round(g0), atPhysicsMs: Math.round(p0) }), 1500); }));
-    await g.game.evaluate(() => window.HOJA_QUALITY.setManual('high'));
-    const trace = analyse(await runTrace(g.game, 1700));
-    const errors = g.game.errors.slice();
-    await g.ctx.close();
-    return { ...trace, startup, errors };
-  };
-  const ra = await run(false), rb = await run(true);
-  results.renderRate = { full: ra, half: rb };
-  assert.ok(rb.medianPhysicsPerFrameMs >= ra.medianPhysicsPerFrameMs * 1.6, 'half-rate page really renders fewer frames per physics time');
-  for (const r of [ra, rb]) assert.ok(r.startup.physicsPerGame > 0.85 && r.startup.physicsPerGame < 1.15, `startup physics keeps game time (${r.startup.physicsPerGame})`);
-  assert.ok(Math.abs(ra.speed - rb.speed) <= Math.max(3, ra.speed * 0.02), `steady run speed equal (${ra.speed} vs ${rb.speed})`);
-  // Distance after 800 ms of game time: within one 60 Hz physics step of travel at full speed.
-  assert.ok(Math.abs(ra.dist800 - rb.dist800) <= ra.speed / 60 + 1, `distance equal (${ra.dist800} vs ${rb.dist800})`);
-  assert.deepEqual([...ra.errors, ...rb.errors], []);
+test('render rate does not change game results: Phaser loop driven at 60 Hz vs 30 Hz', async () => {
+  // Pages run one after another: two open headless pages throttle each other.
+  const a = await drive(false), b = await drive(true), old = await drive(true, true);
+  results.renderRate = { hz60: a, hz30: b, hz30PhaserDefaults: old };
+  // Negative control: Phaser's default panicMax/resetDelta lose physics time at 30 Hz.
+  assert.ok(old.game - old.physics > 300, `control: Phaser defaults lag at 30 Hz (${old.physics} vs ${old.game})`);
+  assert.ok(a.frames >= b.frames * 1.9, `30 Hz really renders half the frames (${a.frames} vs ${b.frames})`);
+  // Physics time follows game time from the first frame (old panicMax: ~0.5x for 120 frames).
+  for (const r of [a, b]) assert.ok(Math.abs(r.physics - r.game) <= 34, `physics keeps game time (${r.physics} vs ${r.game})`);
+  assert.ok(Math.abs(a.physicsAt1000 - b.physicsAt1000) <= 34, `physics at 1 s equal (${a.physicsAt1000} vs ${b.physicsAt1000})`);
+  // Same movement for the same game time: within one 30 Hz frame of travel.
+  const speed = a.dx / 1.7;
+  assert.ok(a.dx > 100, 'Hoja really moved');
+  assert.ok(Math.abs(a.xAt1000 - b.xAt1000) <= speed / 30 + 1, `distance at 1 s equal (${a.xAt1000} vs ${b.xAt1000})`);
+  assert.ok(Math.abs(a.dx - b.dx) <= speed / 30 + 1, `distance at 1.7 s equal (${a.dx} vs ${b.dx})`);
+  assert.deepEqual([...a.errors, ...b.errors], []);
 });

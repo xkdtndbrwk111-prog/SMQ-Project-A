@@ -2989,6 +2989,8 @@ class HojaScene extends Phaser.Scene{
     // Phase D-1: quality decisions ignore the first frames of a new scene (loading).
     this.hojaQualityGraceUntil=this.game.loop.time+1500;
     {const off=window.HOJA_QUALITY.onChange(()=>this.applyDecorQuality());this.events.once('shutdown',off);this.events.once('destroy',off);}
+    // Positional sounds (only calls that pass {x,y}) attenuate by distance from this view.
+    if(window.HOJA_SOUND){const cam=this.cameras.main;window.HOJA_SOUND.setCamera(()=>cam.worldView);const off=()=>window.HOJA_SOUND.setCamera(null);this.events.once('shutdown',off);this.events.once('destroy',off);}
     this.applyDecorQuality();
     this.createHUD();
     this.createQuestionRadar();
@@ -8572,6 +8574,14 @@ async function boot(){
     scene:[HojaScene]
   };
   ACTIVE_GAME=new Phaser.Game(config);
+  // Phase D-1: Phaser's resetDelta() (boot, focus, resume) also clamps the
+  // 10-frame smoothing history to the 60 Hz target. On a 30 FPS device the
+  // next 10 frames then ramp 16.7->33.3 ms and ~80-95 ms of physics is lost
+  // against the scene clock on every focus/resume. Keep the measured history
+  // (capped at 50 ms so stall residue cannot cause a catch-up burst).
+  {const L=ACTIVE_GAME.loop,reset=L.resetDelta.bind(L);
+   L.resetDelta=function(){const h=Array.from(this.deltaHistory||[]);reset();
+     for(let i=0;i<h.length;i++)if(h[i]>0)this.deltaHistory[i]=Math.min(50,h[i]);};}
   bindResponsiveViewport();
   window.setTimeout(()=>scheduleResponsiveViewport(),120);
 }

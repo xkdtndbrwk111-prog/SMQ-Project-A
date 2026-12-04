@@ -86,6 +86,8 @@
     const A=assets(),entry=A&&A.get&&A.get(id);
     if(!entry){stats.missingMeta++;return null;}
     const vname=opts.variant&&entry.variants[opts.variant]?opts.variant:entry.defaultVariant;
+    // Not served by this build (restricted pack absent, not public) or no scene: a counted no-op.
+    if(!scene||!scene.textures||!entry.frame||!A.url(id,vname)){stats.missingTexture++;return null;}
     const handle={id,sprite:null,done:false,stop(){release(scene,handle);}};
     ensureTexture(scene,entry,vname,(key)=>{
       if(!key||handle.done||!scene.sys||!scene.sys.isActive()){handle.done=true;return;}
