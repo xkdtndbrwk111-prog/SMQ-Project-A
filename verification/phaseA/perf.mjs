@@ -21,6 +21,14 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 page.on('dialog', (d) => d.accept());
+// Phase D-1: capture the Phaser game (any build) to count live display objects/tweens.
+await page.context().addInitScript(() => { let P; Object.defineProperty(window, 'Phaser', { configurable: true, get: () => P, set: (v) => { P = v; try { const s = v.Game.prototype.step; v.Game.prototype.step = function (...a) { window.__hojaGame = this; return s.apply(this, a); }; } catch {} } }); });
+const tail = (fr) => ({ p99: +fr[Math.floor(fr.length * 0.99)].toFixed(1), stalls50: fr.filter((d) => d > 50).length, stalls100: fr.filter((d) => d > 100).length, stalls250: fr.filter((d) => d > 250).length, maxMs: +fr[fr.length - 1].toFixed(1), frames: fr.length });
+// Phase D-1: optional HOJA_PERF_QUALITY=high|medium|low|minimal pins the
+// Adaptive Quality level (same decoration as a build without it). Unset: unchanged.
+if (process.env.HOJA_PERF_QUALITY) await page.context().addInitScript((lvl) => { try { localStorage.setItem('hoja.quality.v1', JSON.stringify({ v: 1, mode: 'manual', manualLevel: lvl, stableLevel: lvl, profile: 60 })); } catch {} }, process.env.HOJA_PERF_QUALITY);
+// Phase D-1: extra fields from the common frame monitor when the build has it (absent before D-1).
+const d1 = async (g) => g.evaluate(() => window.HOJA_FRAME_MONITOR ? { monitor: window.HOJA_FRAME_MONITOR.summary(), stalls: (({ stalls50, stalls100, stalls250, longestLowStreakMs }) => ({ stalls50, stalls100, stalls250, longestLowStreakMs }))(window.HOJA_FRAME_MONITOR.totals()), quality: { level: window.HOJA_QUALITY.level, mode: window.HOJA_QUALITY.mode, transitions: window.HOJA_QUALITY.stats().transitions } } : null).catch(() => null);
 const heap = async (p) => { const c = await p.context().newCDPSession(p); await c.send('HeapProfiler.collectGarbage'); const h = await c.send('Runtime.getHeapUsage'); await c.detach(); return +(h.usedSize / 1048576).toFixed(2); };
 const t0 = Date.now();
 await page.goto(`http://127.0.0.1:${server.address().port}/maker-compat.html`);
@@ -39,6 +47,10 @@ const frames = await game.evaluate(() => new Promise((res) => { const t = []; le
 frames.sort((a, b) => a - b);
 const fps = +(1000 / (frames.reduce((a, b) => a + b, 0) / frames.length)).toFixed(1);
 const p95 = +frames[Math.floor(frames.length * 0.95)].toFixed(1);
+const d1Frames = await d1(game);
+const frameTail = tail(frames);
+const pool = await game.evaluate(() => window.HOJA_TEST_PROBE.perfInfo?.()?.pool || null).catch(() => null);
+const objects = await game.evaluate(() => (() => { const g = window.__hojaGame; if (!g) return null; let children = 0, visible = 0, tweens = 0; for (const s of g.scene.getScenes(true)) { for (const o of s.children.list) { children++; if (o.visible) visible++; } tweens += s.tweens ? s.tweens.getTweens().length : 0; } return { children, visible, tweens }; })());
 const resources = await game.evaluate(() => performance.getEntriesByType('resource').reduce((a, r) => ({ count: a.count + 1, bytes: a.bytes + (r.transferSize || r.encodedBodySize || 0), ms: Math.max(a.ms, r.responseEnd) }), { count: 0, bytes: 0, ms: 0 }));
 const gameHeap1 = await heap(game);
 // Repeated play tests: A, A, B (title change) x3 + 1 = 10 loads into the same window.
@@ -54,7 +66,7 @@ for (let i = 0; i < 9; i++) {
 }
 await game.waitForTimeout(1500);
 const gameHeap10 = await heap(game);
-const out = { label, build: root, makerLoadMs, makerHeapMb, firstPlayMs, fps, frameP95Ms: p95, resources, gameHeapAfter1Mb: gameHeap1, gameHeapAfter10Mb: gameHeap10, heapGrowthMb: +(gameHeap10 - gameHeap1).toFixed(2), replayMs: { min: Math.min(...replays), max: Math.max(...replays), mean: Math.round(replays.reduce((a, b) => a + b, 0) / replays.length) }, windows: browser.contexts()[0].pages().length };
+const out = { label, build: root, quality: process.env.HOJA_PERF_QUALITY || null, d1: d1Frames, frameTail, objects, pool, makerLoadMs, makerHeapMb, firstPlayMs, fps, frameP95Ms: p95, resources, gameHeapAfter1Mb: gameHeap1, gameHeapAfter10Mb: gameHeap10, heapGrowthMb: +(gameHeap10 - gameHeap1).toFixed(2), replayMs: { min: Math.min(...replays), max: Math.max(...replays), mean: Math.round(replays.reduce((a, b) => a + b, 0) / replays.length) }, windows: browser.contexts()[0].pages().length };
 console.log(JSON.stringify(out));
 await browser.close();
 server.close();

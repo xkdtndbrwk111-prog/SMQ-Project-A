@@ -15,6 +15,11 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-precise-memory-info'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+// Phase D-1: capture the Phaser game (any build) to count live display objects/tweens.
+await page.context().addInitScript(() => { let P; Object.defineProperty(window, 'Phaser', { configurable: true, get: () => P, set: (v) => { P = v; try { const s = v.Game.prototype.step; v.Game.prototype.step = function (...a) { window.__hojaGame = this; return s.apply(this, a); }; } catch {} } }); });
+// Phase D-1: optional HOJA_PERF_QUALITY=high|medium|low|minimal pins the
+// Adaptive Quality level (same decoration as a build without it). Unset: unchanged.
+if (process.env.HOJA_PERF_QUALITY) await page.context().addInitScript((lvl) => { try { localStorage.setItem('hoja.quality.v1', JSON.stringify({ v: 1, mode: 'manual', manualLevel: lvl, stableLevel: lvl, profile: 60 })); } catch {} }, process.env.HOJA_PERF_QUALITY);
 const base = `http://127.0.0.1:${server.address().port}`;
 await page.goto(base + '/hoja-lab.html'); // any page hosting maker-compat-arcade with the test cartridge boot
 await page.waitForFunction(() => { const G = document.getElementById('game')?.contentWindow; return G && typeof G.HOJA_V061_IMPORT === 'function' && G.HOJA_TEST_PROBE?.state?.(); }, null, { timeout: 120000 });
@@ -34,11 +39,15 @@ const r = await page.evaluate(async (proj) => {
   const end = performance.now() + 8000;
   await new Promise((res) => { const f = (t) => { frames.push(t - last); last = t; if (t < end) G.requestAnimationFrame(f); else res(); }; G.requestAnimationFrame(f); });
   frames.sort((a, b) => a - b);
+  const frameTail = { p99: +frames[Math.floor(frames.length * 0.99)].toFixed(1), stalls50: frames.filter((d) => d > 50).length, stalls100: frames.filter((d) => d > 100).length, stalls250: frames.filter((d) => d > 250).length, maxMs: +frames[frames.length - 1].toFixed(1), frames: frames.length };
+  const objects = ((window) => (() => { const g = window.__hojaGame; if (!g) return null; let children = 0, visible = 0, tweens = 0; for (const s of g.scene.getScenes(true)) { for (const o of s.children.list) { children++; if (o.visible) visible++; } tweens += s.tweens ? s.tweens.getTweens().length : 0; } return { children, visible, tweens }; })())(G);
+  const pool = G.HOJA_TEST_PROBE.perfInfo?.()?.pool || null;
   const st = P.monsterLabState?.();
   const heap = G.performance.memory ? G.performance.memory.usedJSHeapSize / 1048576 : null;
-  return { readyMs: Math.round(ready), fps: +(1000 / (frames.reduce((a, b) => a + b, 0) / frames.length)).toFixed(2), p95: +frames[Math.floor(frames.length * 0.95)].toFixed(1), heapMB: heap && +heap.toFixed(2), enemies: st ? st.stats : null, hojaAfter: P.state() };
+  const d1 = G.HOJA_FRAME_MONITOR ? { monitor: G.HOJA_FRAME_MONITOR.summary(), quality: { level: G.HOJA_QUALITY.level, mode: G.HOJA_QUALITY.mode, transitions: G.HOJA_QUALITY.stats().transitions } } : null;
+  return { d1, frameTail, objects, pool, readyMs: Math.round(ready), fps: +(1000 / (frames.reduce((a, b) => a + b, 0) / frames.length)).toFixed(2), p95: +frames[Math.floor(frames.length * 0.95)].toFixed(1), heapMB: heap && +heap.toFixed(2), enemies: st ? st.stats : null, hojaAfter: P.state() };
 }, project);
-const out = { label, n: N, ...r, wallMs: Date.now() - t0, errors };
+const out = { label, n: N, quality: process.env.HOJA_PERF_QUALITY || null, ...r, wallMs: Date.now() - t0, errors };
 fs.appendFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), 'perf-mass.jsonl'), JSON.stringify(out) + '\n');
 console.log(JSON.stringify(out));
 await browser.close(); server.closeAllConnections(); server.close();

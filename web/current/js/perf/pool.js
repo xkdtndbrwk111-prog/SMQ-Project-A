@@ -9,8 +9,11 @@
     if(scene.__hojaPools)return scene.__hojaPools;
     const pools=new Map(),stats={created:0,reused:0,released:0,overCap:0};
     scene.__hojaPools={pools,stats};
-    scene.events.once('shutdown',()=>{pools.clear();scene.__hojaPools=null;});
-    scene.events.once('destroy',()=>{pools.clear();scene.__hojaPools=null;});
+    // A restart reuses the scene object and fires only 'shutdown': remove the
+    // paired listener too, or 'destroy' listeners pile up per restart.
+    const done=()=>{scene.events.off('shutdown',done);scene.events.off('destroy',done);pools.clear();scene.__hojaPools=null;};
+    scene.events.once('shutdown',done);
+    scene.events.once('destroy',done);
     return scene.__hojaPools;
   }
   /** Get (or create) a named pool. make() builds a fresh object; cap bounds idle+live objects. */

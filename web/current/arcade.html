@@ -2988,9 +2988,12 @@ class HojaScene extends Phaser.Scene{
     this.createWeather();
     // Phase D-1: quality decisions ignore the first frames of a new scene (loading).
     this.hojaQualityGraceUntil=this.game.loop.time+1500;
-    {const off=window.HOJA_QUALITY.onChange(()=>this.applyDecorQuality());this.events.once('shutdown',off);this.events.once('destroy',off);}
+    // Scene-lifetime hooks: a restart reuses this scene and fires only 'shutdown',
+    // so each cleanup also removes its paired listener (no pile-up per restart).
+    const hojaUntilShutdown=(off)=>{const done=()=>{this.events.off('shutdown',done);this.events.off('destroy',done);off();};this.events.once('shutdown',done);this.events.once('destroy',done);};
+    hojaUntilShutdown(window.HOJA_QUALITY.onChange(()=>this.applyDecorQuality()));
     // Positional sounds (only calls that pass {x,y}) attenuate by distance from this view.
-    if(window.HOJA_SOUND){const cam=this.cameras.main;window.HOJA_SOUND.setCamera(()=>cam.worldView);const off=()=>window.HOJA_SOUND.setCamera(null);this.events.once('shutdown',off);this.events.once('destroy',off);}
+    if(window.HOJA_SOUND){const cam=this.cameras.main;window.HOJA_SOUND.setCamera(()=>cam.worldView);hojaUntilShutdown(()=>window.HOJA_SOUND.setCamera(null));}
     this.applyDecorQuality();
     this.createHUD();
     this.createQuestionRadar();
