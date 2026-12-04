@@ -1337,6 +1337,7 @@ main{max-width:none!important;width:100%!important;height:100dvh!important;
 <script src="js/world/cave-checkpoints.js"></script>
 <script src="js/arcade-host.js"></script>
 <script src="js/audio/sound-registry.js"></script>
+<script src="js/audio/sound-canon.js"></script>
 <script src="js/audio/sound-mixer.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/physics.js"></script>
@@ -2993,7 +2994,12 @@ class HojaScene extends Phaser.Scene{
     const hojaUntilShutdown=(off)=>{const done=()=>{this.events.off('shutdown',done);this.events.off('destroy',done);off();};this.events.once('shutdown',done);this.events.once('destroy',done);};
     hojaUntilShutdown(window.HOJA_QUALITY.onChange(()=>this.applyDecorQuality()));
     // Positional sounds (only calls that pass {x,y}) attenuate by distance from this view.
-    if(window.HOJA_SOUND){const cam=this.cameras.main;window.HOJA_SOUND.setCamera(()=>cam.worldView);hojaUntilShutdown(()=>window.HOJA_SOUND.setCamera(null));}
+    if(window.HOJA_SOUND){const cam=this.cameras.main;window.HOJA_SOUND.setCamera(()=>cam.worldView);hojaUntilShutdown(()=>window.HOJA_SOUND.setCamera(null));
+      // D-2A-1: voices of this scene run carry an owner tag; a restart/map switch clears
+      // this run's ambient and game SFX (UI SFX stay allowed) without stopAll().
+      const S=window.HOJA_SOUND,tag='scene#'+(window.__hojaSoundRun=(window.__hojaSoundRun||0)+1);
+      S.setOwner(tag);S.setState('play');
+      hojaUntilShutdown(()=>{S.cleanupOwner(tag);S.setState('transition');S.setOwner(null);});}
     this.applyDecorQuality();
     this.createHUD();
     this.createQuestionRadar();
@@ -6063,6 +6069,7 @@ class HojaScene extends Phaser.Scene{
     // system-option keys. Existing input objects are retained for other code.
     // Gameplay arrows, WASD, Shift/X, Space/Z and quiz keys remain functional.
     this.updateFps(time,delta);
+    this.hojaSyncSoundState();
     window.HOJA_ANIM_CLOCK.tick(time,window.HOJA_QUALITY.factor('bgAnimation'));
     // STEP13-2: do not snapshot the light-copy before the actor moves/animates.
     // The normal path syncs lampHero AFTER updatePlayerVisual (below).
@@ -6568,6 +6575,14 @@ class HojaScene extends Phaser.Scene{
 
     this.hoja.setTexture(`hoja_JUMP_${idx}`);
     this.visualState='CLEAR_JUMP';
+  }
+
+  // D-2A-1: one place maps game state to the sound situation table (sound-mixer.js STATES).
+  // Tab visibility is handled by the mixer itself (hidden overrides this state).
+  hojaSyncSoundState(){
+    const S=window.HOJA_SOUND;if(!S||!S.setState)return;
+    const ended=this.timeUp||!!RUN.endReason;
+    S.setState(ended?'ended':this.quizActive?'quiz':this.manualPaused?'pause':'play');
   }
 
   updateFps(time,delta){

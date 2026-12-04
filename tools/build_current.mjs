@@ -132,7 +132,12 @@ if(restricted){
    restrictedFiles['restricted/'+pack+'/'+rel]=bytes;
   }
  }
- const installedPacks=PACK_IDS.filter(p=>restrictedPacks[p].installed),missingPacks=PACK_IDS.filter(p=>!restrictedPacks[p].installed);
+ // Phase D-2 (D-2A-2): canonical audio (private registration) as pack 'audio'; optional like the others.
+ {const {status:audioStatus,AUDIO_DIR}=await import('./restricted/audio-local.mjs');const st=audioStatus();
+  restrictedPacks.audio=st.installed?{installed:true,files:Object.keys(st.files).length}:{installed:false,reason:st.reason};
+  if(st.installed)for(const [name,h] of Object.entries(st.files)){const bytes=fs.readFileSync(path.join(AUDIO_DIR,name));if(hash(bytes)!==h)throw Error('제한 오디오 해시 불일치: '+name);restrictedFiles['restricted/audio/'+name]=bytes;}}
+ const ALL_PACKS=[...PACK_IDS,'audio'];
+ const installedPacks=ALL_PACKS.filter(p=>restrictedPacks[p].installed),missingPacks=ALL_PACKS.filter(p=>!restrictedPacks[p].installed);
  if(missingPacks.length)console.warn('제한 에셋 팩 미설치(해당 요소는 이 빌드에서 사용할 수 없음): '+missingPacks.map(p=>p+' ('+restrictedPacks[p].reason+')').join(', ')+' — node tools/restricted/assets-local.mjs install <HOJA-GAME-ASSETS>');
  const packsJs=installedPacks.map(p=>p+":Object.freeze({installed:true,base:'restricted/"+p+"/'})").join(',');
  const hook='restricted/industrial-local.js';

@@ -717,6 +717,23 @@ window.HOJA_AUDIO_CONTROL=(()=>{
  const trackSources=trackElements.map(el=>el.getAttribute('src'));
  let trackIndex=-1,musicOn=true,sfxOn=true,unlocked=false;
  const frame=()=>document.getElementById('hqArcadeFrame');
+ // D-2A-1: the game reports what its sound situation wants from the music
+ // ('play' | 'duck' quiz | 'pause' pause/hidden | 'stop' end/map switch).
+ // Music on/off stays the student's choice; this only pauses or lowers it.
+ const BGM_VOLUME=.24,BGM_DUCK=.4;let gameBgm='play';
+ function applyGameBgm(){
+  if(!bgm||!musicOn||!unlocked)return;
+  if(gameBgm==='pause'||gameBgm==='stop'||document.hidden){bgm.pause();if(gameBgm==='stop')try{bgm.currentTime=0;}catch(_){}return;}
+  bgm.volume=BGM_VOLUME*(gameBgm==='duck'?BGM_DUCK:1);
+  if(bgm.paused)bgm.play().catch(()=>{});
+ }
+ window.addEventListener('message',e=>{
+  const f=frame();
+  if(!f||e.source!==f.contentWindow||e.data?.type!=='HOJA_GAME_AUDIO_STATE_V1')return;
+  if(!['play','duck','pause','stop'].includes(e.data.bgm))return;
+  gameBgm=e.data.bgm;applyGameBgm();
+ });
+ document.addEventListener('visibilitychange',applyGameBgm);
  function render(){
   document.querySelectorAll('.hojaMusicToggle').forEach(el=>{el.textContent='♫ 음악';el.setAttribute('aria-pressed',String(musicOn));el.title=(musicOn?'음악 켜짐 · 클릭하여 끄기':'음악 꺼짐 · 클릭하여 켜기')+' · '+(trackIndex<0?'인트로에서 선택':names[trackIndex]);});
   document.querySelectorAll('.hojaSfxToggle').forEach(el=>{el.textContent='♪ 효과음';el.setAttribute('aria-pressed',String(sfxOn));el.title=sfxOn?'효과음 켜짐 · 클릭하여 끄기':'효과음 꺼짐 · 클릭하여 켜기';});
@@ -737,7 +754,8 @@ window.HOJA_AUDIO_CONTROL=(()=>{
    if(bgm.getAttribute('src')!==source)bgm.src=source;
    bgm.loop=true;bgm.volume=.24;bgm.playbackRate=1;
    try{bgm.currentTime=0;}catch(_){}
-   if(musicOn&&unlocked)bgm.play().catch(()=>{});
+   gameBgm='play';
+   if(musicOn&&unlocked)applyGameBgm();
    else bgm.pause();
   }
   render();return trackIndex;
@@ -770,7 +788,7 @@ window.HOJA_AUDIO_CONTROL=(()=>{
   if(music)toggleMusic();else toggleSfx();
  },true);
  window.addEventListener('DOMContentLoaded',render);
- frame()?.addEventListener('load',syncArcade);
+ frame()?.addEventListener('load',()=>{gameBgm='play';applyGameBgm();syncArcade();});
  return {chooseNewRun,unlockFromGesture,setMusic,setSfx,toggleMusic,toggleSfx,syncArcade,render,get musicOn(){return musicOn},get sfxOn(){return sfxOn},get selectedTrack(){return trackIndex},get unlocked(){return unlocked},get bgm(){return bgm}};
 })();
 </script>

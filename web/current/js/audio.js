@@ -114,9 +114,24 @@ window.HOJA_CREATE_AUDIO=function({activeScene,remainingMs}){
     });
   }
 
+  // D-2A-2: canonical HOJA audio, only where a LOCAL restricted build announces the
+  // 'audio' pack (window.HOJA_RESTRICTED_LOCAL.packs.audio). Public builds: no URL,
+  // nothing is fetched and canonical sounds stay silent (counted as failed/unavailable).
+  const CANON=window.HOJA_SOUND_CANON||null;
+  const CANON_BUFFERS=Object.create(null),CANON_LOADING=Object.create(null);
+  function loadCanon(id){
+    if(!CANON||CANON_BUFFERS[id]||CANON_LOADING[id])return CANON_LOADING[id]||Promise.resolve(CANON_BUFFERS[id]);
+    const url=CANON.url(id),ac=audioCtx();
+    if(!url||!ac)return Promise.resolve(null);
+    return CANON_LOADING[id]=fetch(url).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();})
+      .then(ab=>decodeBuffer(ac,ab)).then(b=>{CANON_BUFFERS[id]=b;return b;})
+      .catch(err=>{console.warn('canonical audio unavailable',id,err);return null;})
+      .finally(()=>{delete CANON_LOADING[id];});
+  }
   async function preloadSampleSfx(){
     const ac=audioCtx();
     if(!ac)return;
+    if(CANON)for(const id of Object.keys(CANON.files))if(CANON.url(id))loadCanon(id);
     await Promise.all(Object.entries(SAMPLE_SFX_IDS).map(async([key,id])=>{
       const el=document.getElementById(id);
       if(!el)return;
@@ -140,8 +155,9 @@ window.HOJA_CREATE_AUDIO=function({activeScene,remainingMs}){
   SOUND_MIX.attach({
     context:create=>create?audioCtx():AUDIO_CTX,
     master:()=>AUDIO_MASTER,
-    buffer:src=>{const k=SOUND_REG.legacyKey(src);return k?SAMPLE_BUFFERS[k]:undefined;},
+    buffer:src=>{const k=SOUND_REG.legacyKey(src);if(k)return SAMPLE_BUFFERS[k];const c=SOUND_REG.canonId&&SOUND_REG.canonId(src);if(c){if(!CANON_BUFFERS[c])loadCanon(c);return CANON_BUFFERS[c];}return undefined;},
     element:src=>{const k=SOUND_REG.legacyKey(src),id=k&&SAMPLE_SFX_IDS[k];return id?document.getElementById(id):null;},
+    available:src=>{const c=SOUND_REG.canonId&&SOUND_REG.canonId(src);return !c||!!(CANON&&CANON.url(c));},
     muted:()=>AUDIO_MUTED,
     outputVolume:()=>HOJA_STUDENT_VOLUME,
     now:()=>performance.now(),
@@ -149,6 +165,11 @@ window.HOJA_CREATE_AUDIO=function({activeScene,remainingMs}){
   });
 
   function stopHojaSnore(){SOUND_MIX.stopId('player.sleep',{fadeMs:55});}
+  // D-2A-1: the parent page owns BGM; tell it what the situation table wants
+  // ('play' | 'duck' | 'pause' | 'stop'). Same-window pages (no parent) ignore it.
+  if(SOUND_MIX.onBgmState&&window.parent&&window.parent!==window)SOUND_MIX.onBgmState(bgm=>{
+    try{window.parent.postMessage({type:'HOJA_GAME_AUDIO_STATE_V1',bgm},'*');}catch(_){}
+  });
   // Original direct sample API (arcade.html still calls it): exact values.
   function playSampleSfx(key,volume=.55,rate=1,minGapMs=35){
     return SOUND_MIX.playLegacy(key,{volume,rate,gapMs:minGapMs});

@@ -154,6 +154,77 @@
   U('ui.pause',{bus:'ui',priority:2,maxVoices:1,volume:.4});
 
   // ---------------------------------------------------------------------------
+  // Phase D-2 (D-2A-2): canonical HOJA-GAME-ASSETS audio (registry/audio_manifest_20261204.json,
+  // asset repo 94965e2). src 'canon:<ID>' resolves to the file listed in js/audio/sound-canon.js.
+  // Distribution: private registration only (public licence review pending), so these
+  // play only where a LOCAL restricted build installs the 'audio' pack; public builds stay
+  // silent and count them. Volumes are not part of the canon: the D-1 placeholder values
+  // are kept (tuning pending). Legacy bindings are never replaced here — events whose
+  // canonical sound overlaps a legacy sound are listed in CANON_REVIEW for a decision.
+  // ---------------------------------------------------------------------------
+  const CANON_LICENSE='cc0-private-pending-public-review';
+  // Existing silent slots → canonical sound (keeps bus/priority/volume of the slot).
+  const CANON_SLOTS={
+    'combat.hit.normal':'SP023','combat.block':'KI080','death.enemy.mechanical':'RT030',
+    'element.fire.launch':'SP081','element.fire.impact':'RT090','element.fire.breath':'KS072',
+    'element.ice.launch':'SP083','element.ice.impact':'SP053','element.magic.launch':'SP089',
+    'element.magic.impact':['RP064','RP063'],'element.electric.impact':'EL003',
+    'element.laser.launch':'SP140','element.laser.impact':'SP139','boss.phase':'SP138',
+    'reward.coin':'SP125','reward.checkpoint':'SP094','env.object.fall':'SP057','env.drip':'SP111D',
+    'env.water.enter':'SP118B','gimmick.door':'KS009','gimmick.elevator':'KS055','gimmick.piston':'SP056',
+    'machine.steam':'SP092','machine.power.up':'SP137','machine.power.down':'SP142',
+    'move.throw':'SP017','combat.guard.break':'SP047'
+  };
+  for(const [id,c] of Object.entries(CANON_SLOTS)){
+    const ids=Array.isArray(c)?c:[c],cur=sounds[id];
+    if(!cur||cur.src!==null)throw Error('canon slot must be an unregistered sound: '+id);
+    sounds[id]=Object.assign({},cur,{src:'canon:'+ids[0],status:'approved',license:CANON_LICENSE},ids.length>1?{variants:ids.map(x=>'canon:'+x)}:{});
+  }
+  // New logical sounds for newly approved uses (no legacy equivalent).
+  const CS=(id,canon,o={})=>S(id,'canon:'+canon,Object.assign({status:'approved',license:CANON_LICENSE},o));
+  CS('combat.melee.swing','SP027',{priority:2,volume:.5,spatial:{maxDist:720}});
+  CS('combat.warn.hazard','SP093A',{priority:3,maxVoices:2,volume:.5,spatial:{maxDist:720}});
+  CS('combat.shockwave','SP019',{priority:3,maxVoices:2,volume:.55,spatial:{maxDist:720}});
+  CS('combat.explosion.small','KS016F',{priority:2,volume:.5,spatial:{maxDist:720}});
+  CS('combat.explosion.large','KS017',{priority:3,maxVoices:2,volume:.55,spatial:{maxDist:720}});
+  CS('combat.missile.launch','SP045',{priority:2,volume:.5,spatial:{maxDist:720}});
+  CS('combat.hit.ranged','RT314',{priority:2,volume:.5,spatial:{maxDist:720}});
+  CS('combat.damage.light','KI031',{priority:2,volume:.5,spatial:{maxDist:720}});
+  CS('combat.damage.heavy','RT240',{priority:2,volume:.55,spatial:{maxDist:720}});
+  CS('enemy.armand.jet','KS069',{priority:1,maxVoices:1,volume:.4,spatial:{maxDist:640}});
+  CS('enemy.armand.shield','SP138',{priority:3,maxVoices:1,volume:.5,spatial:{maxDist:720}});
+  CS('enemy.armand.shield.hit','KS021',{priority:2,volume:.5,spatial:{maxDist:720}});
+  CS('enemy.drill.spin','KS015',{priority:1,maxVoices:1,volume:.4,spatial:{maxDist:640}});
+  CS('enemy.ufo.hover','KS068',{priority:1,maxVoices:1,volume:.35,spatial:{maxDist:640}});
+  CS('enemy.summon','SP090',{priority:2,maxVoices:2,volume:.5,spatial:{maxDist:720}});
+  CS('enemy.slime','KS048S50',{priority:1,maxVoices:3,volume:.45,spatial:{maxDist:640}});
+  CS('enemy.orc.vocal','CR035',{priority:2,maxVoices:2,volume:.5,spatial:{maxDist:720}});
+  CS('enemy.grizzly.roar','SP031A_bear_roar_fade',{priority:3,maxVoices:1,volume:.55,spatial:{maxDist:720}});
+  CS('player.revive','RT430',{priority:3,maxVoices:1,volume:.55});
+  CS('player.special.charge','SP077',{priority:3,maxVoices:1,volume:.5});
+  CS('reward.bonus','SP120',{priority:2,volume:.5});
+  CS('reward.transform','SP132',{priority:3,maxVoices:1,volume:.55});
+  CS('gimmick.pipe','PT002',{priority:2,maxVoices:1,volume:.5});
+  CS('gimmick.raft','RF001',{priority:1,volume:.4,spatial:{maxDist:640}});
+  CS('gimmick.button','SP060',{priority:2,volume:.45,spatial:{maxDist:640}});
+  CS('env.water.effect','SP111',{priority:2,volume:.45,spatial:{maxDist:720}});
+  CS('env.lava.loop','SP088S25',{bus:'ambient',priority:0,maxVoices:1,quality:'decor',loop:true,volume:.3,spatial:{maxDist:520}});
+  CS('env.torch.loop','SP001',{bus:'ambient',priority:0,maxVoices:1,quality:'decor',loop:true,volume:.2,spatial:{maxDist:420}});
+  CS('env.night.loop','SP007',{bus:'ambient',priority:0,maxVoices:1,quality:'decor',loop:true,volume:.2});
+  CS('env.waterfall.loop','SP011',{bus:'ambient',priority:0,maxVoices:1,quality:'decor',loop:true,volume:.25,spatial:{maxDist:520}});
+  // Canonical sounds whose use overlaps an existing legacy binding: NOT applied (legacy kept),
+  // pending a supervisor decision. Listed so intake reports them as REVIEW, not missing.
+  const CANON_REVIEW=Object.freeze({
+    KS011S65:{event:'gimmick.saw',legacy:'owldash (pitch 1.35)',note:'Saw only; baked 0.65x'},
+    SP109:{event:'player.land',legacy:'land',note:'landing; preserve legacy raft warning'},
+    SP127:{event:'reward.collect',legacy:'collect',note:'fruit pickup'},
+    SP104:{event:'ui.stage.clear',legacy:'clear',note:'map clear; UI cue preservation rule'},
+    SP105:{event:'enemy.owl.dash',legacy:'owldash',note:'dash onset — which dash is not stated'},
+    SR001:{event:'gimmick.spring',legacy:'jumpy (rate 1.08)',note:'spring short'},
+    PF002:{event:'gimmick.crumble',legacy:'stone1 (rate 1.35)',note:'crumble trigger only'}
+  });
+
+  // ---------------------------------------------------------------------------
   // Events: event name → {sound, …per-event overrides}. Overrides: volume, rate,
   // pitch, cooldownMs (per source sample, like the original minGapMs),
   // eventCooldownMs (per event group), duck:[ms,factor] (parent-free BGM duck
@@ -254,6 +325,13 @@
   E('ui.stage.clear','ui.stage.clear',{legacy:'clear'});
   E('ui.stage.start','ui.stage.start',{legacy:'stageStart'});
   E('ui.button','ui.button');
+  // D-2A-2 events for the new canonical sounds (emitted by D-2 features; event = sound id).
+  for(const id of ['combat.melee.swing','combat.warn.hazard','combat.shockwave','combat.explosion.small','combat.explosion.large',
+    'combat.missile.launch','combat.hit.ranged','combat.damage.light','combat.damage.heavy','enemy.armand.jet','enemy.armand.shield',
+    'enemy.armand.shield.hit','enemy.drill.spin','enemy.ufo.hover','enemy.summon','enemy.slime','enemy.orc.vocal','enemy.grizzly.roar',
+    'player.revive','player.special.charge','reward.bonus','reward.transform','gimmick.pipe','gimmick.raft','gimmick.button',
+    'env.water.effect','env.lava','env.torch','env.night','env.waterfall'])
+    E(id,sounds[id]?id:id+'.loop');
   E('ui.pause','ui.pause');
 
   // Every original SFX.* method → the events it emits (audio.js keeps the methods).
@@ -275,6 +353,7 @@
       if(src.startsWith('legacy:')){const k=src.slice(11);if(!src.startsWith('legacy:sfx_')||!legacySamples[k])errors.push(where+': unknown legacy sample '+src);else usedSamples.add(k);}
       else if(src.startsWith('synth:')){if(!SYNTH.includes(src.slice(6)))errors.push(where+': unknown synth '+src);}
       else if(src.startsWith('temp:')||src.startsWith('audio/temp/')){}
+      else if(src.startsWith('canon:')){if(!/^canon:[A-Za-z0-9_]+$/.test(src))errors.push(where+': canon id '+src);}
       else if(!/^assets\/audio\/[a-z0-9_\-/]+\.(ogg|mp3|wav|m4a)$/.test(src))errors.push(where+': canon src must be assets/audio/*.ogg|mp3|wav|m4a');
     };
     for(const [key,s] of Object.entries(sounds)){
@@ -290,10 +369,12 @@
         if(temp!==(s.status==='temp'))errors.push(w+': temp sources only with status temp (and vice versa)');
         if(s.status==='temp'&&s.license!=='temp-test-only')errors.push(w+': temp license must be temp-test-only');
         if(s.src.startsWith('legacy:')&&s.status!=='legacy')errors.push(w+': legacy src needs status legacy');
+        if(s.src.startsWith('canon:')!==(s.status==='approved'))errors.push(w+': canon src only with status approved (and vice versa)');
+        if(s.status==='approved'&&s.license!==CANON_LICENSE)errors.push(w+': canon licence class');
       }
       if(s.variants!==undefined){
         if(!Array.isArray(s.variants)||!s.variants.length||!s.variants.includes(s.src))errors.push(w+': variants must include src');
-        else for(const v of s.variants)if(typeof v!=='string'||!v.startsWith('legacy:'))errors.push(w+': variants legacy only');else srcOk(w,v);
+        else for(const v of s.variants)if(typeof v!=='string'||!(v.startsWith('legacy:')||v.startsWith('canon:'))||v.split(':')[0]!==s.src.split(':')[0])errors.push(w+': variants same kind as src');else srcOk(w,v);
       }
       if(!BUSES.includes(s.bus))errors.push(w+': bus');
       if(!(Number.isInteger(s.priority)&&s.priority>=0&&s.priority<=3))errors.push(w+': priority 0..3');
@@ -326,7 +407,8 @@
   }
   root.HOJA_SOUND_REGISTRY=deepFreeze({
     version:1,buses:BUSES,quality:QUALITY,statuses:STATUS,synth:SYNTH,minGapMs:MIN_GAP_MS,
-    legacySamples,sounds,events,legacyMethods,validate,
+    legacySamples,sounds,events,legacyMethods,validate,canonReview:CANON_REVIEW,canonLicense:CANON_LICENSE,
+    canonId(src){return typeof src==='string'&&src.startsWith('canon:')?src.slice(6):null;},
     soundFor(event){const e=events[event];return e?sounds[e.sound]||null:null;},
     legacyKey(src){return typeof src==='string'&&src.startsWith('legacy:sfx_')?src.slice(11):null;}
   });

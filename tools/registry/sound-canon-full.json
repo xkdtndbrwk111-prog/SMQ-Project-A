@@ -1,0 +1,2020 @@
+{
+ "schema": "hoja-sound-canon-full-v1",
+ "generatedBy": "tools/registry/build_sound_canon.mjs",
+ "manifest": "registry/audio_manifest_20261204.json",
+ "assetRepoCommit": "94965e2239d795288b61b40604389899942c0e32",
+ "manifestDate": "2026-12-04",
+ "notion": "https://app.notion.com/p/42cdb6acf1ea81bd8850d2915e9f1daa",
+ "distribution": "restricted_local (manifest rule: private asset registration only; public distribution licensing review separate)",
+ "rules": [
+  "No unapproved candidate is a runtime asset; original and unselected files retained in source archives.",
+  "SP031 and SP039 history only.",
+  "Baked speed edits play at 1.0; no double slowdown.",
+  "Frequent shared events: two approved variants where available or subtle rate/gain variation; separate audio RNG; avoid immediate repeats; ±4% rate/±5% gain trial only.",
+  "No frame-by-frame triggering; dedupe actual hits and VFX; distance attenuation and shared ambience; decorative particles silent.",
+  "Preserve legacy bindings and correct/wrong/UI cues.",
+  "Transform end, full gauge and missing unique cues deferred to gameplay testing.",
+  "Private asset registration only; public distribution licensing review and runtime integration separate."
+ ],
+ "explicitRejected": [
+  "RP011",
+  "RP012",
+  "CR014",
+  "CR041",
+  "SP061",
+  "SP098",
+  "SP099"
+ ],
+ "notAdoptedLava": [
+  "LV001",
+  "LV002"
+ ],
+ "retainedLegacy": {
+  "game_repo": "xkdtndbrwk111-prog/SMQ-Project-A",
+  "commit": "c5a01fc5229f2129ca19c92408ae43c274feb22d",
+  "sfx": "Existing 36 samples + 1 water synthesis retained in game source; existing BGM 3 tracks unchanged"
+ },
+ "counts": {
+  "READY": 57,
+  "REVIEW": 7,
+  "REGISTER": 0,
+  "HISTORY": 2
+ },
+ "assets": [
+  {
+   "id": "CR035",
+   "path": "audio/sfx/CR035.ogg",
+   "sha256": "73ee84f2bb3e1b371a72dd66a09f150c98c9000bcb735c3bdd7f607e59385206",
+   "bytes": 24912,
+   "durationS": 0.932771,
+   "sampleRate": 48000,
+   "channels": 2,
+   "playbackRate": 1,
+   "sourcePack": "CR",
+   "sourceOriginal": "grunt_01.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "enemy.orc.vocal"
+   ],
+   "review": null
+  },
+  {
+   "id": "EL003",
+   "path": "audio/sfx/EL003.wav",
+   "sha256": "f125e62f42a1cd26313f22dfbd739e652da9b2ecadc10658a9a174feedd6ba60",
+   "bytes": 22124,
+   "durationS": 0.46,
+   "sampleRate": 24000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "HOJA_SYNTH",
+   "sourceOriginal": "EL003",
+   "license": "HOJA independent synthesis; no third-party samples",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "element.electric.impact"
+   ],
+   "review": null
+  },
+  {
+   "id": "KI031",
+   "path": "audio/sfx/KI031.ogg",
+   "sha256": "f0e982611e97512fee5f777986b67e8b435434b601f94992ec044f7e89fb5acb",
+   "bytes": 5827,
+   "durationS": 0.138685,
+   "sampleRate": 44100,
+   "channels": 2,
+   "playbackRate": 1,
+   "sourcePack": "KI",
+   "sourceOriginal": "Audio/impactGeneric_light_000.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "combat.damage.light"
+   ],
+   "review": null
+  },
+  {
+   "id": "KI080",
+   "path": "audio/sfx/KI080.ogg",
+   "sha256": "e31bfec90630155bcc6af541d1d14ae8202c435c52b42e6b6183fdb6ffb248b0",
+   "bytes": 11092,
+   "durationS": 0.55907,
+   "sampleRate": 44100,
+   "channels": 2,
+   "playbackRate": 1,
+   "sourcePack": "KI",
+   "sourceOriginal": "Audio/impactPlate_heavy_004.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "combat.block"
+   ],
+   "review": null
+  },
+  {
+   "id": "KS009",
+   "path": "audio/sfx/KS009.ogg",
+   "sha256": "8c204ca94eb722d3af95f29221f4551938ca3c217fda32c14dabe2cf6a9c782b",
+   "bytes": 21442,
+   "durationS": 0.528594,
+   "sampleRate": 44100,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "KS",
+   "sourceOriginal": "Audio/doorOpen_001.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "gimmick.door"
+   ],
+   "review": null
+  },
+  {
+   "id": "KS011S65",
+   "path": "audio/sfx/KS011S65.ogg",
+   "sha256": "addc1c60c8cde33419a762c78c00407ce72b591991a87a9245f56a87f72c765c",
+   "bytes": 72740,
+   "durationS": 7.692313,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "KS",
+   "sourceOriginal": "Audio/engineCircular_000.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "REVIEW",
+   "registrySounds": [],
+   "review": {
+    "event": "gimmick.saw",
+    "legacy": "owldash (pitch 1.35)",
+    "note": "Saw only; baked 0.65x"
+   }
+  },
+  {
+   "id": "KS015",
+   "path": "audio/sfx/KS015.ogg",
+   "sha256": "ce286b2d637b0d71c230f0f12bc95c1d2a8cf0419aa13e66fcdde1f9096acae7",
+   "bytes": 180870,
+   "durationS": 5,
+   "sampleRate": 44100,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "KS",
+   "sourceOriginal": "Audio/engineCircular_004.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "enemy.drill.spin"
+   ],
+   "review": null
+  },
+  {
+   "id": "KS016F",
+   "path": "audio/sfx/KS016F.ogg",
+   "sha256": "566940891e35acdc867b3fea0f567224ef2a5a6615be4dfd1c6c932bf1517a95",
+   "bytes": 11564,
+   "durationS": 0.77746,
+   "sampleRate": 44100,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "KS",
+   "sourceOriginal": "Audio/explosionCrunch_000.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "combat.explosion.small"
+   ],
+   "review": null
+  },
+  {
+   "id": "KS017",
+   "path": "audio/sfx/KS017.ogg",
+   "sha256": "fdd04d6f0032d4d57c134ad37f3587d2d00e58c9572715275bd8cf4f43593576",
+   "bytes": 47916,
+   "durationS": 1.35678,
+   "sampleRate": 44100,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "KS",
+   "sourceOriginal": "Audio/explosionCrunch_001.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "combat.explosion.large"
+   ],
+   "review": null
+  },
+  {
+   "id": "KS021",
+   "path": "audio/sfx/KS021.ogg",
+   "sha256": "c2916f2a062c8ddd1aca2826d134fe90847037db31342726ffb0f9097afe339c",
+   "bytes": 25672,
+   "durationS": 0.954014,
+   "sampleRate": 44100,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "KS",
+   "sourceOriginal": "Audio/forceField_000.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "enemy.armand.shield.hit"
+   ],
+   "review": null
+  },
+  {
+   "id": "KS048S50",
+   "path": "audio/sfx/KS048S50.ogg",
+   "sha256": "146a3c6ec96fa7567fde77fcf8c0d82c230df1f6989110dc88ed57a79ec9cac8",
+   "bytes": 16778,
+   "durationS": 1,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "KS",
+   "sourceOriginal": "Audio/slime_000.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "enemy.slime"
+   ],
+   "review": null
+  },
+  {
+   "id": "KS055",
+   "path": "audio/sfx/KS055.ogg",
+   "sha256": "d7deee8d7217ce63aab802ad7365a59cacfd243392dc1bd03b0a9d454aa494df",
+   "bytes": 99760,
+   "durationS": 5,
+   "sampleRate": 44100,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "KS",
+   "sourceOriginal": "Audio/spaceEngineLow_000.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "gimmick.elevator"
+   ],
+   "review": null
+  },
+  {
+   "id": "KS068",
+   "path": "audio/sfx/KS068.ogg",
+   "sha256": "e100065a0c2ddc2c4aa301fe5b002e251fb31a07bad674a51183964a6b6a0e6a",
+   "bytes": 67503,
+   "durationS": 5.000045,
+   "sampleRate": 44100,
+   "channels": 2,
+   "playbackRate": 1,
+   "sourcePack": "KS",
+   "sourceOriginal": "Audio/spaceEngine_003.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "enemy.ufo.hover"
+   ],
+   "review": null
+  },
+  {
+   "id": "KS069",
+   "path": "audio/sfx/KS069.ogg",
+   "sha256": "0fdc474d93f209debf1fc4ea77765a669dcb7676db31b4d8a0a509685bccf374",
+   "bytes": 201216,
+   "durationS": 5,
+   "sampleRate": 44100,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "KS",
+   "sourceOriginal": "Audio/thrusterFire_000.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "enemy.armand.jet"
+   ],
+   "review": null
+  },
+  {
+   "id": "KS072",
+   "path": "audio/sfx/KS072.ogg",
+   "sha256": "04f558ca5abf30788e49ed4370289dfd7e38c7f054d2ea35c2a013210374f1e5",
+   "bytes": 196273,
+   "durationS": 5,
+   "sampleRate": 44100,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "KS",
+   "sourceOriginal": "Audio/thrusterFire_003.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "element.fire.breath"
+   ],
+   "review": null
+  },
+  {
+   "id": "PF002",
+   "path": "audio/sfx/PF002.ogg",
+   "sha256": "1021dee81feb79f64290ca42611c334b98dd895ffeee51a23948f0030a90c4e4",
+   "bytes": 6172,
+   "durationS": 0.23,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "HOJA_SYNTH",
+   "sourceOriginal": "PF002",
+   "license": "HOJA independent synthesis; no third-party samples",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "REVIEW",
+   "registrySounds": [],
+   "review": {
+    "event": "gimmick.crumble",
+    "legacy": "stone1 (rate 1.35)",
+    "note": "crumble trigger only"
+   }
+  },
+  {
+   "id": "PT002",
+   "path": "audio/sfx/PT002.ogg",
+   "sha256": "ba68b553953de37c42f84d6d7cd0f8b69afa314becaceef753c5e70949cd9f0f",
+   "bytes": 5069,
+   "durationS": 0.26,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "HOJA_SYNTH",
+   "sourceOriginal": "PT002",
+   "license": "HOJA independent synthesis; no third-party samples",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "gimmick.pipe"
+   ],
+   "review": null
+  },
+  {
+   "id": "RF001",
+   "path": "audio/sfx/RF001.ogg",
+   "sha256": "e144854b0507eca21a1c0a009c9a76133f0369eede6ad4ca8395439691d6029f",
+   "bytes": 6062,
+   "durationS": 0.23,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "HOJA_SYNTH",
+   "sourceOriginal": "RF001",
+   "license": "HOJA independent synthesis; no third-party samples",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "gimmick.raft"
+   ],
+   "review": null
+  },
+  {
+   "id": "RP063",
+   "path": "audio/sfx/RP063.ogg",
+   "sha256": "09821a53c418c5eeeac4fa25bada9d245e822fed302eeeae9ae4151522a45ae5",
+   "bytes": 29121,
+   "durationS": 0.632979,
+   "sampleRate": 48000,
+   "channels": 2,
+   "playbackRate": 1,
+   "sourcePack": "RP",
+   "sourceOriginal": "spell_01.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "element.magic.impact"
+   ],
+   "review": null
+  },
+  {
+   "id": "RP064",
+   "path": "audio/sfx/RP064.ogg",
+   "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+   "bytes": 25118,
+   "durationS": 0.546354,
+   "sampleRate": 48000,
+   "channels": 2,
+   "playbackRate": 1,
+   "sourcePack": "RP",
+   "sourceOriginal": "spell_02.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "element.magic.impact"
+   ],
+   "review": null
+  },
+  {
+   "id": "RT030",
+   "path": "audio/sfx/RT030.wav",
+   "sha256": "971b70c67a99fb0311ee3ccec3b87885c977193814c8344b6ca8db036dffa044",
+   "bytes": 66476,
+   "durationS": 0.753197,
+   "sampleRate": 44100,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "RT",
+   "sourceOriginal": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Death Screams/Robot/sfx_deathscream_robot2.wav",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "death.enemy.mechanical"
+   ],
+   "review": null
+  },
+  {
+   "id": "RT090",
+   "path": "audio/sfx/RT090.wav",
+   "sha256": "45bb96e799159362c7082ce5d8e0ccef6995e5e2166a321b3471ae5c53ab6e3a",
+   "bytes": 42068,
+   "durationS": 0.474603,
+   "sampleRate": 44100,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "RT",
+   "sourceOriginal": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Explosions/Short/sfx_exp_short_soft1.wav",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "element.fire.impact"
+   ],
+   "review": null
+  },
+  {
+   "id": "RT240",
+   "path": "audio/sfx/RT240.wav",
+   "sha256": "3a485537ac7232e2a097744562bdd4779aa88e9f4e836165e7986db3687aad67",
+   "bytes": 15512,
+   "durationS": 0.173537,
+   "sampleRate": 44100,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "RT",
+   "sourceOriginal": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Negative Sounds/sfx_sounds_damage1.wav",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "combat.damage.heavy"
+   ],
+   "review": null
+  },
+  {
+   "id": "RT314",
+   "path": "audio/sfx/RT314.wav",
+   "sha256": "0d56e04829ea9bcbbba40e5db9c9fc04ada278a893a0698dc2dcc2b2173db375",
+   "bytes": 5274,
+   "durationS": 0.059297,
+   "sampleRate": 44100,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "RT",
+   "sourceOriginal": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Simple Damage Sounds/sfx_damage_hit1.wav",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "combat.hit.ranged"
+   ],
+   "review": null
+  },
+  {
+   "id": "RT430",
+   "path": "audio/sfx/RT430.wav",
+   "sha256": "2a8f60fa39895b111b8bca3ecba155340aa30afbb1e93dcd267a8aa1427d8a92",
+   "bytes": 123948,
+   "durationS": 1.404807,
+   "sampleRate": 44100,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "RT",
+   "sourceOriginal": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Movement/Portals and Transitions/sfx_movement_portal1.wav",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "player.revive"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP001",
+   "path": "audio/sfx/SP001.ogg",
+   "sha256": "4f5e9b082bd2973cced71efd0ae99ef9e012371b7fe0cffb161750ac5573dead",
+   "bytes": 167138,
+   "durationS": 13.2,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/ambient/campfire.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "env.torch.loop"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP007",
+   "path": "audio/sfx/SP007.ogg",
+   "sha256": "99e7c93d9936efab2739d9f441193eb8e160dd85aa3a2c16d15c8f0700368364",
+   "bytes": 150470,
+   "durationS": 13.2,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/ambient/night.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "env.night.loop"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP011",
+   "path": "audio/sfx/SP011.ogg",
+   "sha256": "8c4f2d8aa835981ce77b16f55fe2d334aef69d20561fac56789938699849ce7e",
+   "bytes": 145282,
+   "durationS": 13.2,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/ambient/river.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "env.waterfall.loop"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP017",
+   "path": "audio/sfx/SP017.ogg",
+   "sha256": "57829c94a47ff7f58af5ed711687d49530b3f43b752b14e8cf49782dd0a4cee6",
+   "bytes": 8413,
+   "durationS": 0.454667,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/combat/bow-shot.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "move.throw"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP019",
+   "path": "audio/sfx/SP019.ogg",
+   "sha256": "4182637a4a692cc6b08df99e1f03e9160e347c70409902c44595b3ddd4895a51",
+   "bytes": 16543,
+   "durationS": 1.445583,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/combat/hammer-smash.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "combat.shockwave"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP023",
+   "path": "audio/sfx/SP023.ogg",
+   "sha256": "c60cececfdf13bcd6a3e91722d300f8f4d90d870ee162fa93ea225b50949fb4e",
+   "bytes": 6001,
+   "durationS": 0.241958,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/combat/punch.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "combat.hit.normal"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP027",
+   "path": "audio/sfx/SP027.ogg",
+   "sha256": "8f0c16302b7afa5ffa97cd4546e32a66340891f3c680d1162941bbb676093b72",
+   "bytes": 8279,
+   "durationS": 0.434771,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/combat/sword-swing.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "combat.melee.swing"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP031",
+   "path": "archive/audio/approved_history/SP031.ogg",
+   "sha256": "5fb1e6b7d1ffefca35860dc75898b9dae172be142b5e1fe525be9fd8d726ed7e",
+   "bytes": 35686,
+   "durationS": 3.495604,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/creatures/boss-roar.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_history_not_runtime",
+   "distribution": "restricted_local",
+   "intake": "HISTORY",
+   "registrySounds": [],
+   "review": null
+  },
+  {
+   "id": "SP031A_bear_roar_fade",
+   "path": "audio/sfx/SP031A_bear_roar_fade.ogg",
+   "sha256": "bcc0b761584c6beedf284138cf6e8cc00389f83b86b59fa5c84224d44a2bdea2",
+   "bytes": 15682,
+   "durationS": 1.2,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/creatures/boss-roar.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "enemy.grizzly.roar"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP039",
+   "path": "archive/audio/approved_history/SP039.ogg",
+   "sha256": "d5baf48482c39bac9fb0074cfc44bd0d2d8f0711408a6d13ed9a931d84a2a4fd",
+   "bytes": 28545,
+   "durationS": 1.432854,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/creatures/slime.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_history_not_runtime",
+   "distribution": "restricted_local",
+   "intake": "HISTORY",
+   "registrySounds": [],
+   "review": null
+  },
+  {
+   "id": "SP045",
+   "path": "audio/sfx/SP045.ogg",
+   "sha256": "ef66a725b50ad9716c722e421f6819766663d1a187752fb2218ad6fa3ad37cb9",
+   "bytes": 19910,
+   "durationS": 1.792458,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/explosions/cannon.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "combat.missile.launch"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP047",
+   "path": "audio/sfx/SP047.ogg",
+   "sha256": "de621b42b4cb0a8cbd1804b99f518d11e84fa6bba16811eba7f3511cd93e6a4d",
+   "bytes": 30097,
+   "durationS": 1.986938,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/explosions/debris-crash.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "combat.guard.break"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP053",
+   "path": "audio/sfx/SP053.ogg",
+   "sha256": "86f5e3ed653e72b6dfb0843b0fc26065110d91b026b361e67213a9819346b230",
+   "bytes": 18701,
+   "durationS": 1.235104,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/explosions/glass-shatter.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "element.ice.impact"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP056",
+   "path": "audio/sfx/SP056.ogg",
+   "sha256": "5435ae9150fa17576d6558b19975de480b519cd2a8cdd75b8751a43b8d720447",
+   "bytes": 8493,
+   "durationS": 0.471833,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/explosions/metal-impact.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "gimmick.piston"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP057",
+   "path": "audio/sfx/SP057.ogg",
+   "sha256": "bcad105d984931ae14bb18422177f6d10bb277953704cce8181fff958b7eb8cb",
+   "bytes": 31251,
+   "durationS": 1.974938,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/explosions/rock-smash.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "env.object.fall"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP060",
+   "path": "audio/sfx/SP060.ogg",
+   "sha256": "de441f51e03ffb04a72d7503086ea520be235b9456cf6137d45763bcf4d55f94",
+   "bytes": 11425,
+   "durationS": 1,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/interface/confirm.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "gimmick.button"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP077",
+   "path": "audio/sfx/SP077.ogg",
+   "sha256": "5493f14784dc029ca3f6629c60df3636f1239e111b2baa522078cc0b3fd1c316",
+   "bytes": 19994,
+   "durationS": 1.491333,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/magic/buff.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "player.special.charge"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP081",
+   "path": "audio/sfx/SP081.ogg",
+   "sha256": "20b5d66f0c91d536052a1f9b08edf897cc278e1945d103e2f9fa2cdf61937453",
+   "bytes": 17592,
+   "durationS": 1.468542,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/magic/fireball.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "element.fire.launch"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP083",
+   "path": "audio/sfx/SP083.ogg",
+   "sha256": "8eddd9e79b565064790a0d4dc38028d7dfeea1a1fa927f8ba7025199e03bf708",
+   "bytes": 27759,
+   "durationS": 1.484896,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/magic/ice.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "element.ice.launch"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP088S25",
+   "path": "audio/sfx/SP088S25.ogg",
+   "sha256": "f381e3fe574db882ed879272e488e847e5c9d34b083f74e9548d625e31765bf0",
+   "bytes": 39986,
+   "durationS": 7.775,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/magic/potion.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "env.lava.loop"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP089",
+   "path": "audio/sfx/SP089.ogg",
+   "sha256": "2bc4b559dbc39a91211c77431da20393c1d37a89c48f9bcba9235ebce4ff8840",
+   "bytes": 18030,
+   "durationS": 1.316563,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/magic/spell-cast.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "element.magic.launch"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP090",
+   "path": "audio/sfx/SP090.ogg",
+   "sha256": "d80fe31716010e01721624d69fd0a5e09f539ffb37f15424466901d5c0a32fcb",
+   "bytes": 21619,
+   "durationS": 1.930688,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/magic/summon.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "enemy.summon"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP092",
+   "path": "audio/sfx/SP092.ogg",
+   "sha256": "e8562c831d44db97a4c8f3f345a4f0f6ca9f3b84465dd83e8bc01d94f94576e6",
+   "bytes": 19692,
+   "durationS": 1.485604,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/magic/wind-spell.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "machine.steam"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP093A",
+   "path": "audio/sfx/SP093A.ogg",
+   "sha256": "41d90764968c1b64aa57f524283fb33789f1c0e7153e8fcfa981771def720b0d",
+   "bytes": 9283,
+   "durationS": 0.6,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/moments/alarm.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "combat.warn.hazard"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP094",
+   "path": "audio/sfx/SP094.ogg",
+   "sha256": "3c78f6a9bce8cd98f525243f1f50527af891f5dee137177d6eea7291e56dfd8a",
+   "bytes": 21117,
+   "durationS": 2,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/moments/checkpoint.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "reward.checkpoint"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP104",
+   "path": "audio/sfx/SP104.ogg",
+   "sha256": "f3d188087c6be2b060736befd8680308eea110621d02b36be11ae00485626d79",
+   "bytes": 21279,
+   "durationS": 1.948521,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/moments/victory.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "REVIEW",
+   "registrySounds": [],
+   "review": {
+    "event": "ui.stage.clear",
+    "legacy": "clear",
+    "note": "map clear; UI cue preservation rule"
+   }
+  },
+  {
+   "id": "SP105",
+   "path": "audio/sfx/SP105.ogg",
+   "sha256": "862eced7b43939c3f1b03e9e394883595df55cd802ea45167c1f870690eee808",
+   "bytes": 11665,
+   "durationS": 0.902333,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/movement/dash.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "REVIEW",
+   "registrySounds": [],
+   "review": {
+    "event": "enemy.owl.dash",
+    "legacy": "owldash",
+    "note": "dash onset — which dash is not stated"
+   }
+  },
+  {
+   "id": "SP109",
+   "path": "audio/sfx/SP109.ogg",
+   "sha256": "c6f57eb847fd9dc4f709200a0c5d8ff567174a31d40573ef0c4f15f0158169e9",
+   "bytes": 10480,
+   "durationS": 0.645875,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/movement/land.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "REVIEW",
+   "registrySounds": [],
+   "review": {
+    "event": "player.land",
+    "legacy": "land",
+    "note": "landing; preserve legacy raft warning"
+   }
+  },
+  {
+   "id": "SP111",
+   "path": "audio/sfx/SP111.ogg",
+   "sha256": "622a558ed5e7b19e892d859e26d9f2a0814f5cbabf3b01e3b30826e0fa2b96ec",
+   "bytes": 26666,
+   "durationS": 1.916563,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/movement/splash.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "env.water.effect"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP111D",
+   "path": "audio/sfx/SP111D.ogg",
+   "sha256": "effdb0cc8a54cf0a2879f37ed0b75f770763cb336cb6a5cd4cc098928de823ab",
+   "bytes": 6777,
+   "durationS": 0.244,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/movement/splash.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "env.drip"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP118B",
+   "path": "audio/sfx/SP118B.ogg",
+   "sha256": "020e57c8a73ec59a42f93adcdec84098ca7a62127dc95a175044d392172dde94",
+   "bytes": 17044,
+   "durationS": 1.25,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/movement/swim.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "env.water.enter"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP120",
+   "path": "audio/sfx/SP120.ogg",
+   "sha256": "e7cfe1f6c93092da8b7297de08ad7e2a7e837af0aab1c693470dad0863f7614f",
+   "bytes": 6819,
+   "durationS": 0.500083,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/pickups/bonus.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "reward.bonus"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP125",
+   "path": "audio/sfx/SP125.ogg",
+   "sha256": "135ec173f3a78c00375bc1addedc37c6fd0e6ff8c318519040fe21715a92fe2d",
+   "bytes": 11360,
+   "durationS": 1,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/pickups/coin-glockenspiel.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "reward.coin"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP127",
+   "path": "audio/sfx/SP127.ogg",
+   "sha256": "d69fa75ce4d06ee8f7430e90ba1581d32a75cc53e0e9e522551ba439ed821fce",
+   "bytes": 17411,
+   "durationS": 0.851792,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/pickups/food.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "REVIEW",
+   "registrySounds": [],
+   "review": {
+    "event": "reward.collect",
+    "legacy": "collect",
+    "note": "fruit pickup"
+   }
+  },
+  {
+   "id": "SP132",
+   "path": "audio/sfx/SP132.ogg",
+   "sha256": "edc514e5502165df30d7bc084b5ace38047d21e3e495708b7d4f68104c9906c2",
+   "bytes": 20732,
+   "durationS": 1.5,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/pickups/power-up.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "reward.transform"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP137",
+   "path": "audio/sfx/SP137.ogg",
+   "sha256": "7f7847a5a2cf0f1e2bb486b6901e4420407fe4883bef28f4e79c05c89defb0a5",
+   "bytes": 15000,
+   "durationS": 2,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/scifi/energy-charge.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "machine.power.up"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP138",
+   "path": "audio/sfx/SP138.ogg",
+   "sha256": "6d2529d1b7872f9845daa6507f96ffa38389d3962ec0a7e99e26cec963c79d7f",
+   "bytes": 52538,
+   "durationS": 4.275,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/scifi/force-field.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "boss.phase",
+    "enemy.armand.shield"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP139",
+   "path": "audio/sfx/SP139.ogg",
+   "sha256": "6e2a812bb6ca4c8001bd5d13bd9a6c93046217b6aa971e9244b33c706ad26397",
+   "bytes": 16013,
+   "durationS": 1.5,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/scifi/laser-heavy.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "element.laser.impact"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP140",
+   "path": "audio/sfx/SP140.ogg",
+   "sha256": "23966e4a89b4c64c689791e83c9610bd18362de7163854c3e053f69bae140bde",
+   "bytes": 10954,
+   "durationS": 0.690625,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/scifi/laser-shot.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "element.laser.launch"
+   ],
+   "review": null
+  },
+  {
+   "id": "SP142",
+   "path": "audio/sfx/SP142.ogg",
+   "sha256": "000cd85ce0e99dc6435fb966b24f817f87be203894c7e7f3e27f9e13d0fa4821",
+   "bytes": 25014,
+   "durationS": 2,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "SP",
+   "sourceOriginal": "spritepilot-sound-effects/ogg/scifi/power-down.ogg",
+   "license": "CC0-1.0 (source intake)",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "READY",
+   "registrySounds": [
+    "machine.power.down"
+   ],
+   "review": null
+  },
+  {
+   "id": "SR001",
+   "path": "audio/sfx/SR001.ogg",
+   "sha256": "f99e5d3f35a6a60850057217ef6a5482cb00c47e129eacb716ece280e8bd78e4",
+   "bytes": 4860,
+   "durationS": 0.19,
+   "sampleRate": 48000,
+   "channels": 1,
+   "playbackRate": 1,
+   "sourcePack": "HOJA_SYNTH",
+   "sourceOriginal": "SR001",
+   "license": "HOJA independent synthesis; no third-party samples",
+   "manifestStatus": "approved_current",
+   "distribution": "restricted_local",
+   "intake": "REVIEW",
+   "registrySounds": [],
+   "review": {
+    "event": "gimmick.spring",
+    "legacy": "jumpy (rate 1.08)",
+    "note": "spring short"
+   }
+  }
+ ],
+ "events": [
+  {
+   "event": "ORC vocal; exact trigger test",
+   "assetIds": [
+    "CR035"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "lit torch ambience",
+   "assetIds": [
+    "SP001"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "firefly-bearing night ambience only",
+   "assetIds": [
+    "SP007"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "waterfall ambience",
+   "assetIds": [
+    "SP011"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "Grizzly and polar Grizzly roar; trigger test",
+   "assetIds": [
+    "SP031A_bear_roar_fade"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "factory button",
+   "assetIds": [
+    "SP060"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "Penguin ice generation and shard fire P35/P36",
+   "assetIds": [
+    "SP083"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "shared magic cast P37",
+   "assetIds": [
+    "SP089"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "checkpoint activation",
+   "assetIds": [
+    "SP094"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "map clear",
+   "assetIds": [
+    "SP104"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "REVIEW"
+   ]
+  },
+  {
+   "event": "dash onset",
+   "assetIds": [
+    "SP105"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "REVIEW"
+   ]
+  },
+  {
+   "event": "landing; preserve legacy raft warning",
+   "assetIds": [
+    "SP109"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "REVIEW"
+   ]
+  },
+  {
+   "event": "water skill/general water effect",
+   "assetIds": [
+    "SP111"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "water boundary enter/exit once",
+   "assetIds": [
+    "SP118B"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "bonus; exact trigger TBD",
+   "assetIds": [
+    "SP120"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "fruit pickup",
+   "assetIds": [
+    "SP127"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "REVIEW"
+   ]
+  },
+  {
+   "event": "transform item pickup",
+   "assetIds": [
+    "SP132"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "boss laser actual hit P46",
+   "assetIds": [
+    "SP139"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "Robo Retro laser fire P45",
+   "assetIds": [
+    "SP140"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "factory power off",
+   "assetIds": [
+    "SP142"
+   ],
+   "triggerNote": "Runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "공통 근접 타격 P17",
+   "assetIds": [
+    "SP023"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "일반 방어·고유 면역 P40",
+   "assetIds": [
+    "KI080"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "근접 공격 준비/휘두르기",
+   "assetIds": [
+    "SP027"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "공통 위험 예고 !",
+   "assetIds": [
+    "SP093A"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "대형 착지·충격파 P48",
+   "assetIds": [
+    "SP019"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "로봇 사망 P20",
+   "assetIds": [
+    "RT030"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "소형 폭발 P23",
+   "assetIds": [
+    "KS016F"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "대형 기계 파괴 P24",
+   "assetIds": [
+    "KS017"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "화염탄 발사 P43",
+   "assetIds": [
+    "SP081"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "화염탄 충돌 P44",
+   "assetIds": [
+    "RT090"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "화염 방사 P42·잔류 불꽃 P43_ground",
+   "assetIds": [
+    "KS072"
+   ],
+   "triggerNote": "Breath P42; residual fire audio TBD",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "얼음 파괴 P34",
+   "assetIds": [
+    "SP053"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "마법 피격 P38·버블/독 구슬 충돌",
+   "assetIds": [
+    "RP064",
+    "RP063"
+   ],
+   "triggerNote": "Both approved; random alternation",
+   "intake": [
+    "READY",
+    "READY"
+   ]
+  },
+  {
+   "event": "전기 피격 P41·전기 방전/P52",
+   "assetIds": [
+    "EL003"
+   ],
+   "triggerNote": "EL003 final explicitly approved; P52 decoration silent",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "Armand 제트 P39 / 로켓 발사",
+   "assetIds": [
+    "KS069"
+   ],
+   "triggerNote": "Jet only; rocket SP045 separately",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "보스 페이즈 방어막 P47",
+   "assetIds": [
+    "SP138"
+   ],
+   "triggerNote": "Shield activation only; dedupe same event",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "필살기 충전·사용 준비·변신 해제",
+   "assetIds": [
+    "SP077"
+   ],
+   "triggerNote": "SP077 charge family; exact cues and transform end TBD",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "부활 P29",
+   "assetIds": [
+    "RT430"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "동전 P26",
+   "assetIds": [
+    "SP125"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "용암·용광로",
+   "assetIds": [
+    "SP088S25"
+   ],
+   "triggerNote": "SP088S25 final explicitly approved; loop near lava; furnace active-state test",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "토관 이동",
+   "assetIds": [
+    "PT002"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "바위·코코넛·고드름 충돌",
+   "assetIds": [
+    "SP057"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "톱날·진자·회전 기계",
+   "assetIds": [
+    "KS011S65"
+   ],
+   "triggerNote": "Saw only; baked 0.65x; no automatic assignment to pendulum",
+   "intake": [
+    "REVIEW"
+   ]
+  },
+  {
+   "event": "공장 문·셔터",
+   "assetIds": [
+    "KS009"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "공장 모터·승강기·크레인",
+   "assetIds": [
+    "KS055"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "공장 피스톤·금속 물체 충돌",
+   "assetIds": [
+    "SP056"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "공장 증기 P25/P53",
+   "assetIds": [
+    "SP092"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "공장 가동·정전·복구",
+   "assetIds": [
+    "SP137"
+   ],
+   "triggerNote": "Start/recovery; power-off SP142",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "투척·화염 코코넛·뼈·씨앗 발사",
+   "assetIds": [
+    "SP017"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "방어 장갑 탈락·골격 붕괴",
+   "assetIds": [
+    "SP047"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "필요한 경우 소환·등장",
+   "assetIds": [
+    "SP090"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "공통 원거리 공격 명중",
+   "assetIds": [
+    "RT314"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "소형 몬스터 피격",
+   "assetIds": [
+    "KI031"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "Armand 에너지 실드 피격·방어 성공",
+   "assetIds": [
+    "KS021"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "Armand 에너지 실드 전개",
+   "assetIds": [
+    "SP138"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "Vessa 드릴 회전 / Robo Retro 스핀",
+   "assetIds": [
+    "KS015"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "Armand 로켓·Cheese Puff 미사일 발사",
+   "assetIds": [
+    "SP045"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "Robo Retro UFO 부양·비행",
+   "assetIds": [
+    "KS068"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "지하 물방울 짧은 편집 후보",
+   "assetIds": [
+    "SP111D"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "중량 이상 몬스터 피격",
+   "assetIds": [
+    "RT240"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "발판 짧은 작동·붕괴",
+   "assetIds": [
+    "PF002"
+   ],
+   "triggerNote": "Crumble trigger only; avoid duplicate stone cracking",
+   "intake": [
+    "REVIEW"
+   ]
+  },
+  {
+   "event": "스프링 짧은 탄성음",
+   "assetIds": [
+    "SR001"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "REVIEW"
+   ]
+  },
+  {
+   "event": "뗏목 짧은 목재음",
+   "assetIds": [
+    "RF001"
+   ],
+   "triggerNote": "Actual state transition or hit once; runtime tuning pending",
+   "intake": [
+    "READY"
+   ]
+  },
+  {
+   "event": "Gloppy Slime 전용 효과음",
+   "assetIds": [
+    "KS048S50"
+   ],
+   "triggerNote": "KS048S50 final; supersedes SP039; no double slowdown",
+   "intake": [
+    "READY"
+   ]
+  }
+ ]
+}

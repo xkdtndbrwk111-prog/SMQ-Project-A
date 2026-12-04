@@ -12,6 +12,13 @@
 // the AudioContext, master gain, decoded buffers and <audio> fallbacks.
 // Optional quality hook: window.HOJA_QUALITY.factor('ambientSound') (0..1)
 // scales decor / ambient voice caps.
+// Phase D-2 (D-2A-1): four channels = the registry buses — bgm, ambient,
+// sfx (game SFX), ui (UI SFX) — each with volume / mute / pause / resume /
+// stop, voices tagged with an owner (scene) for cleanup, and setState() that
+// applies the situation table (play / pause / quiz / hidden / transition / ended).
+// Game SFX are stopped, never resumed from a past position; ambient loops are
+// parked and restarted at their position; BGM belongs to the parent page and is
+// forwarded through onBgmState(). stopAll() remains for a full stop only.
 (function(root){
   const FRAME_MS=8;        // two requests closer than this are "the same frame"
   const DEFAULT_CAP=16;
@@ -25,6 +32,12 @@
     let camera=null;
     const qualityFn=options.quality||null;
     const busGain={sfx:1,ambient:1,ui:1,bgm:1};
+    const CHANNELS=Object.keys(busGain);
+    const chMuted={sfx:false,ambient:false,ui:false,bgm:false};
+    const chPaused={sfx:false,ambient:false,ui:false,bgm:false};   // paused channel: no new voices; loops parked
+    let parked=[];                                                  // paused looping voices to restart
+    let owner=null;                                                 // current owner tag for new voices
+    let gameState='play',hidden=false,bgmState='play',bgmListener=null;
     const lastSrcAt=Object.create(null);   // per source (legacy sample key / src)
     const lastIdAt=Object.create(null);    // per logical id (once per frame)
     const lastEventAt=Object.create(null); // per event (eventCooldownMs)
@@ -33,7 +46,7 @@
     let voices=[];
     let stats;
     function resetStats(){
-      stats={played:0,peak:0,dropped:0,stolen:0,collapsed:0,offscreen:0,suspended:0,failed:0,
+      stats={played:0,peak:0,dropped:0,stolen:0,collapsed:0,offscreen:0,suspended:0,failed:0,channelBlocked:0,stateChanges:0,unavailable:0,
         unregistered:Object.create(null),unknown:Object.create(null),byId:Object.create(null)};
       stats.peak=voices.length;
     }
@@ -137,6 +150,9 @@
     function start(sound,o,opts,label){
       if(muted())return false;
       if(suspendReasons.size){stats.suspended++;return false;}
+      if(chMuted[sound.bus]||chPaused[sound.bus]){stats.channelBlocked++;return false;}
+      // D-2A-2: a source this build does not serve (canonical audio without the local pack).
+      if(backend&&backend.available&&!backend.available(o.src)){stats.unavailable++;return false;}
       const t=now();
       // Same logical id twice in one frame → collapse.
       if(t-(lastIdAt[sound.id]===undefined?-1e9:lastIdAt[sound.id])<FRAME_MS){stats.collapsed++;return true;}
@@ -175,9 +191,10 @@
       lastIdAt[sound.id]=t;
       lastSrcAt[srcKey]=t;
       const vol=Math.max(0,Math.min(1,o.volume*atten*(busGain[sound.bus]??1)));
-      const voice=output(sound,srcKey,vol,o.rate,t);
+      const voice=output(sound,srcKey,vol,o.rate,t,0);
       if(!voice){stats.failed++;return false;}
       voice.id=sound.id;voice.priority=sound.priority;voice.decor=decor;voice.startedAt=t;voice.label=label;
+      voice.bus=sound.bus;voice.owner=opts.owner!==undefined?opts.owner:owner;voice.sound=sound;voice.vol=vol;voice.rate=o.rate;voice.srcKey=srcKey;
       voices.push(voice);
       stats.played++;stats.byId[sound.id]=(stats.byId[sound.id]||0)+1;
       if(voices.length>stats.peak)stats.peak=voices.length;
@@ -186,7 +203,7 @@
     function purgeDone(){voices=voices.filter(v=>!v.done);}
     function finish(voice){voice.done=true;voices=voices.filter(v=>v!==voice);}
 
-    function output(sound,src,vol,rate,t){
+    function output(sound,src,vol,rate,t,offsetS){
       if(!backend)return null;
       if(src.startsWith('synth:'))return synth(src.slice(6),vol);
       const r=Math.max(.5,Math.min(2,rate));
@@ -198,12 +215,14 @@
           const s=ac.createBufferSource();
           s.buffer=buf;
           s.playbackRate.value=r;
+          if(sound.loop)s.loop=true;
           const g=ac.createGain();
           g.gain.value=vol;
           s.connect(g).connect(backend.master());
-          const voice={src:s,gain:g,ctx:ac,endAt:t+(buf.duration||2)/r*1000+50};
+          const off=sound.loop&&buf.duration?(offsetS||0)%buf.duration:0;
+          const voice={src:s,gain:g,ctx:ac,endAt:sound.loop?Infinity:t+(buf.duration||2)/r*1000+50,ctxStart:ac.currentTime,offset:off,dur:buf.duration||0};
           s.onended=()=>finish(voice);
-          s.start();
+          s.start(0,off);
           return voice;
         }catch(_){}
       }
@@ -214,8 +233,10 @@
         const el=baseEl.cloneNode(true);
         el.volume=vol*(backend.outputVolume?backend.outputVolume():1);
         el.playbackRate=r;
+        if(sound.loop)el.loop=true;
+        if(sound.loop&&offsetS)try{el.currentTime=offsetS;}catch(_){}
         if('preservesPitch' in el)el.preservesPitch=false;
-        const voice={el,endAt:t+(Number.isFinite(el.duration)&&el.duration>0?el.duration/r*1000+50:2000)};
+        const voice={el,endAt:sound.loop?Infinity:t+(Number.isFinite(el.duration)&&el.duration>0?el.duration/r*1000+50:2000)};
         const p=el.play();
         if(p&&typeof p.catch==='function')p.catch(()=>{});
         el.addEventListener('ended',()=>{finish(voice);if(el.remove)el.remove();},{once:true});
@@ -257,7 +278,7 @@
       purgeDone();return n;
     }
     function stopAll({fadeMs=20}={}){
-      const n=voices.length;for(const v of voices)stopVoice(v,fadeMs);voices=[];return n;
+      const n=voices.length;for(const v of voices)stopVoice(v,fadeMs);voices=[];parked=[];return n;
     }
     function suspend(reason='manual'){
       suspendReasons.add(reason);
@@ -273,8 +294,93 @@
     }
     if(options.autoVisibility&&typeof document!=='undefined'&&document&&typeof document.addEventListener==='function'){
       document.addEventListener('visibilitychange',()=>{
-        if(document.visibilityState==='hidden')suspend('hidden');else resume('hidden');
+        // D-2A-1: stop game/UI SFX and park ambient loops first, then suspend the context.
+        if(document.visibilityState==='hidden'){setHidden(true);suspend('hidden');}else{resume('hidden');setHidden(false);}
       });
+    }
+
+    // ----- Channels (D-2A-1) ---------------------------------------------------
+    const chOk=ch=>{if(!CHANNELS.includes(ch))throw Error('unknown sound channel: '+ch);return ch;};
+    function position(v){
+      if(v.src&&v.dur){const p=v.offset+(v.ctx.currentTime-v.ctxStart)*(v.rate||1);return p%v.dur;}
+      if(v.el)return v.el.currentTime||0;
+      return 0;
+    }
+    /** Stop every voice of a channel (no resume). Parked loops of the channel are dropped too. */
+    function stopChannel(ch,{fadeMs=40}={}){
+      chOk(ch);let n=0;
+      for(const v of voices)if(v.bus===ch&&!v.done){stopVoice(v,fadeMs);n++;}
+      purgeDone();parked=parked.filter(p=>p.bus!==ch);
+      return n;
+    }
+    /** Pause: no new voices; looping voices are parked at their position, one-shots stop. */
+    function pauseChannel(ch,{fadeMs=40}={}){
+      chOk(ch);chPaused[ch]=true;
+      for(const v of voices)if(v.bus===ch&&!v.done){
+        if(v.sound&&v.sound.loop&&!parked.some(p=>p.voice===v))parked.push({voice:v,bus:ch,sound:v.sound,srcKey:v.srcKey,vol:v.vol,rate:v.rate,owner:v.owner,id:v.id,priority:v.priority,decor:v.decor,label:v.label,offset:position(v)});
+        stopVoice(v,fadeMs);
+      }
+      purgeDone();
+    }
+    /** Resume: allow new voices; parked loops restart once at their position (never duplicated). */
+    function resumeChannel(ch){
+      chOk(ch);if(!chPaused[ch])return 0;
+      chPaused[ch]=false;
+      if(chMuted[ch]||suspendReasons.size)return 0;
+      let n=0;const keep=[];
+      for(const p of parked){
+        if(p.bus!==ch){keep.push(p);continue;}
+        if(voices.some(v=>v.id===p.id&&v.owner===p.owner&&!v.done))continue; // already playing: no duplicate
+        const v=output(p.sound,p.srcKey,p.vol,p.rate,now(),p.offset);
+        if(!v)continue;
+        Object.assign(v,{id:p.id,priority:p.priority,decor:p.decor,startedAt:now(),label:p.label,bus:p.bus,owner:p.owner,sound:p.sound,vol:p.vol,rate:p.rate,srcKey:p.srcKey});
+        voices.push(v);n++;
+      }
+      parked=keep;return n;
+    }
+    function muteChannel(ch,on=true){
+      chOk(ch);chMuted[ch]=!!on;
+      if(on)for(const v of voices)if(v.bus===ch&&!v.done){if(v.sound&&v.sound.loop)parked.push({voice:v,bus:ch,sound:v.sound,srcKey:v.srcKey,vol:v.vol,rate:v.rate,owner:v.owner,id:v.id,priority:v.priority,decor:v.decor,label:v.label,offset:position(v)});stopVoice(v,30);}
+      purgeDone();
+      if(!on&&!chPaused[ch]){chPaused[ch]=true;resumeChannel(ch);} // restarts parked loops only when the state allows the channel
+    }
+    /** Stop and forget every voice (and parked loop) tagged with this owner. */
+    function cleanupOwner(tag,{fadeMs=40}={}){
+      let n=0;for(const v of voices)if(v.owner===tag&&!v.done){stopVoice(v,fadeMs);n++;}
+      purgeDone();parked=parked.filter(p=>p.owner!==tag);return n;
+    }
+    // Situation table (directive D-2A-1). bgm: what the parent page should do with its music.
+    const STATES=Object.freeze({
+      play:      {ambient:'play',  sfx:'play',  ui:'play',  bgm:'play'},
+      pause:     {ambient:'pause', sfx:'stop',  ui:'play',  bgm:'pause'},
+      quiz:      {ambient:'pause', sfx:'stop',  ui:'play',  bgm:'duck'},
+      hidden:    {ambient:'pause', sfx:'stop',  ui:'stop',  bgm:'pause'},
+      transition:{ambient:'clear', sfx:'clear', ui:'play',  bgm:'stop'},
+      ended:     {ambient:'clear', sfx:'clear', ui:'play',  bgm:'stop'}
+    });
+    function applyChannels(){
+      const st=STATES[hidden?'hidden':gameState];
+      for(const ch of ['ambient','sfx','ui']){
+        const a=st[ch];
+        if(a==='play')resumeChannel(ch);
+        else if(a==='pause')pauseChannel(ch);
+        else{chPaused[ch]=true;stopChannel(ch);if(a==='clear')parked=parked.filter(p=>p.bus!==ch);}
+        if(a==='clear')chPaused[ch]=false; // cleared channels accept the next scene's sounds
+      }
+      // A cleared/stopped game SFX channel stays closed until play (no sounds from the past).
+      if(st.sfx==='stop')chPaused.sfx=true;
+      if(st.ui==='stop')chPaused.ui=true;
+      if(st.bgm!==bgmState){bgmState=st.bgm;if(bgmListener)try{bgmListener(bgmState);}catch(_){}}
+    }
+    /** Game state: 'play' | 'pause' | 'quiz' | 'transition' | 'ended'. Hidden is tracked separately. */
+    function setState(state){
+      if(!STATES[state]||state==='hidden')throw Error('unknown sound state: '+state);
+      if(state===gameState)return false;
+      gameState=state;stats.stateChanges++;applyChannels();return true;
+    }
+    function setHidden(on){
+      on=!!on;if(on===hidden)return false;
+      hidden=on;stats.stateChanges++;applyChannels();return true;
     }
 
     function snapshot(){
@@ -283,12 +389,19 @@
       return {active:voices.length,peak:stats.peak,played:stats.played,dropped:stats.dropped,stolen:stats.stolen,
         collapsed:stats.collapsed,offscreen:stats.offscreen,suspended:stats.suspended,failed:stats.failed,
         voiceCap,qualityFactor:qualityFactor(),suspendedBy:[...suspendReasons],
+        state:gameState,hidden,bgmState,channelBlocked:stats.channelBlocked,unavailable:stats.unavailable,stateChanges:stats.stateChanges,
+        channels:Object.fromEntries(CHANNELS.map(ch=>[ch,{volume:busGain[ch],muted:chMuted[ch],paused:chPaused[ch],active:voices.filter(v=>v.bus===ch).length,parked:parked.filter(p=>p.bus===ch).length}])),
         unregistered:copy(stats.unregistered),unknown:copy(stats.unknown),byId:copy(stats.byId),
-        voices:voices.map(v=>({id:v.id,priority:v.priority,decor:v.decor}))};
+        voices:voices.map(v=>({id:v.id,priority:v.priority,decor:v.decor,bus:v.bus,owner:v.owner}))};
     }
 
     return {
       registry:REG,emit,play,playLegacy,stopId,stopAll,suspend,resume,
+      CHANNELS,STATES,setState,setHidden,stopChannel,pauseChannel,resumeChannel,muteChannel,cleanupOwner,
+      setOwner(tag){owner=tag==null?null:tag;},
+      setChannelVolume(ch,v){chOk(ch);busGain[ch]=clamp01(Number(v));},
+      onBgmState(fn){bgmListener=typeof fn==='function'?fn:null;if(bgmListener)try{bgmListener(bgmState);}catch(_){}},
+      get state(){return gameState;},get bgmState(){return bgmState;},
       attach(b){backend=b;return this;},
       setCamera(fn){camera=typeof fn==='function'?fn:null;},
       setVoiceCap(n){voiceCap=Math.max(1,n|0);},

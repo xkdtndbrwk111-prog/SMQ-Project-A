@@ -42,6 +42,10 @@ export function restrictedHashes() {
   for (const [id, files] of Object.entries(inv.entries)) for (const f of files) if (f.sha256 && f.bytes > 0) put(f.sha256, false, id + ':' + f.name, 'industrial');
   const pinv = packInventory();
   for (const [pack, p] of Object.entries(pinv.packs)) for (const f of p.files) if (f.distribution !== 'public_approved') put(f.sha256, false, pack + ':' + f.path, pack);
+  // D-2A-2: canonical audio (private registration; public licence review pending) — every file guarded.
+  const SOUND_FULL = path.join(root, 'tools/registry/sound-canon-full.json');
+  if (!fs.existsSync(SOUND_FULL)) throw Error('sound canon record missing: ' + SOUND_FULL);
+  for (const a of JSON.parse(fs.readFileSync(SOUND_FULL, 'utf8')).assets) if (a.distribution !== 'public_approved') put(a.sha256, false, 'audio:' + a.path, 'audio');
   return out;
 }
 
@@ -60,7 +64,7 @@ export function isAlreadyPublic(hash, name, table = alreadyPublic()) {
   return !!paths && (paths.has(name) || paths.has('web/current/' + name));
 }
 
-const HOOK_PATTERNS = [/window\.HOJA_RESTRICTED_LOCAL\s*=/, /industrial-local\.js/, /restricted\/industrial\//, /restricted\/(?:vfx|common|factory)\//];
+const HOOK_PATTERNS = [/window\.HOJA_RESTRICTED_LOCAL\s*=/, /industrial-local\.js/, /restricted\/industrial\//, /restricted\/(?:vfx|common|factory|audio)\//];
 
 /** entries: [name, Buffer][]; returns a list of problems (empty = clean). */
 export function checkNoRestricted(entries, { allowRestricted = false } = {}) {

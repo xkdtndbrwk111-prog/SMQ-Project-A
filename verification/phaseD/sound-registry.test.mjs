@@ -120,15 +120,21 @@ test('exact parity with the pre-registry audio.js: same samples, rates, volumes,
 test('unregistered events are silent and counted; unknown events too', () => {
   const p = fakePage(REGISTRY + '\n;\n' + MIXER + '\n;\n' + AUDIO);
   const M = p.window.HOJA_SOUND;
+  // D-2A-2: enemy.death.robot / element.fire.launch now have canonical sounds (RT030 / SP081);
+  // without the local restricted audio pack they are silent and counted as unavailable.
   assert.equal(M.emit('enemy.death.robot', { weight: 'heavy' }), false);
   assert.equal(M.emit('enemy.death.robot'), false);
   assert.equal(M.emit('element.fire.launch'), false);
+  assert.equal(M.emit('env.wind'), false);
+  assert.equal(M.emit('enemy.death.spirit'), false);
   assert.equal(M.emit('no.such.event'), false);
   assert.equal(M.play('boss.roar'), false);
   assert.equal(p.played.length, 0);
   const st = M.stats();
-  assert.equal(st.unregistered['enemy.death.robot'], 2);
-  assert.equal(st.unregistered['element.fire.launch'], 1);
+  assert.equal(st.unavailable, 3);
+  assert.equal(st.unregistered['enemy.death.robot'], undefined);
+  assert.equal(st.unregistered['env.wind'], 1);
+  assert.equal(st.unregistered['enemy.death.spirit'], 1);
   assert.equal(st.unregistered['no.such.event'], 1);
   assert.equal(st.unknown['no.such.event'], 1);
   assert.equal(st.unregistered['#boss.roar'], 1);
