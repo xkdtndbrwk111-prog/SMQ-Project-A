@@ -1358,12 +1358,19 @@ main{max-width:none!important;width:100%!important;height:100dvh!important;
 <script src="js/enemies/robot.js"></script>
 <script src="js/enemies/circuit.js"></script>
 <script src="js/registry/hoja-registry.js"></script>
+<script src="js/registry/hoja-assets.js"></script>
+<script src="js/registry/hoja-compat.js"></script>
 <script src="js/hoja/eye-layer.js"></script>
 <script src="js/keyboard.js"></script>
 <script src="js/quiz-normalizer.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/run-record.js"></script>
 <script src="js/settlement.js"></script>
+<script src="js/perf/quality.js"></script>
+<script src="js/perf/frame-monitor.js"></script>
+<script src="js/perf/pool.js"></script>
+<script src="js/perf/anim-clock.js"></script>
+<script src="js/fx/vfx.js"></script>
 <script>
 (() => {
 'use strict';
@@ -2093,6 +2100,7 @@ function hojaChooseCaveStage(seed,stages){
 const HOJA_V061_FORMAT='HOJA_MAKER_PROJECT';
 const HOJA_V061_SCHEMA=6101;
 let HOJA_MAKER_PROJECT=null;
+let HOJA_MAKER_COMPAT=null;
 let HOJA_MAKER_IMPORTING=false;
 const HOJA_MAKER_QUEUE=[];
 let HOJA_MAKER_LAST_KEY=null;
@@ -2102,7 +2110,12 @@ let HOJA_MAKER_ARRIVAL=null;
 let HOJA_MAKER_EVENT_PREVIEW=null;
 const HOJA_MAKER_IMAGES=new Map();
 function hojaMakerValidateProject(p){
-  if(!p||p.format!==HOJA_V061_FORMAT||p.schemaVersion!==HOJA_V061_SCHEMA)throw Error('Maker V0.61 JSON 규격이 아닙니다.');
+  if(!p||p.format!==HOJA_V061_FORMAT)throw Error('Maker V0.61 JSON 규격이 아닙니다.');
+  // K3: schema 6101..this engine's newest; required features must be known.
+  const compat=window.HOJA_COMPAT.check(p);
+  if(!compat.ok)throw Error(compat.errors.join(' / '));
+  HOJA_MAKER_COMPAT=compat;
+  if(compat.warnings.length)console.warn('[HOJA Maker]',compat.warnings.join(' / '));
   if(!Array.isArray(p.maps)||!p.maps.length||p.maps.length>12)throw Error('맵 개수 오류 (1~12)');
   const ids=new Set();let objectCount=0;
   for(const m of p.maps){
@@ -2246,7 +2259,7 @@ function hojaMakerDialogueLines(lines){
   return (lines||[]).map(row=>({...row,speaker:speakers[row.speaker]||String(row.speaker||'NARRATOR').toUpperCase(),name:row.speaker||''}));
 }
 window.HOJA_V061_IMPORT=hojaMakerImport;
-window.HOJA_V061_STATUS=()=>({makerMode:HOJA_MAKER_MODE,stage:STAGE_INDEX,mapId:STAGE.makerId||null,project:HOJA_MAKER_PROJECT?.title||null});
+window.HOJA_V061_STATUS=()=>({makerMode:HOJA_MAKER_MODE,stage:STAGE_INDEX,mapId:STAGE.makerId||null,project:HOJA_MAKER_PROJECT?.title||null,compatWarnings:HOJA_MAKER_COMPAT?.warnings||[]});
 async function hojaMakerDrainQueue(){
   if(HOJA_MAKER_IMPORTING)return;
   HOJA_MAKER_IMPORTING=true;
@@ -2971,6 +2984,10 @@ class HojaScene extends Phaser.Scene{
     this.createInput();
     this.keys.chunkToggle=this.keys.chunkBench=this.keys.vision=this.keys.caveLight=HOJA_P1C_INPUT.DEAD; // 개발용 키 없음
     this.createWeather();
+    // Phase D-1: quality decisions ignore the first frames of a new scene (loading).
+    this.hojaQualityGraceUntil=this.game.loop.time+1500;
+    {const off=window.HOJA_QUALITY.onChange(()=>this.applyDecorQuality());this.events.once('shutdown',off);this.events.once('destroy',off);}
+    this.applyDecorQuality();
     this.createHUD();
     this.createQuestionRadar();
     this.restoreStageMemory();
@@ -4763,7 +4780,7 @@ class HojaScene extends Phaser.Scene{
       // Alpha changes only when the evening/night palette step changes.
       // V0.52 diagnostic: isolate 300px ADD halo overdraw from night palette cost.
       // The lantern artwork remains identical in all three modes.
-      const mode=HOJA_SURFACE_LAMP_MODE;
+      const mode=Math.max(HOJA_SURFACE_LAMP_MODE,this.hojaQualityLampMode||0);
       if(lamp.__v052Size!==mode){
         lamp.__v052Size=mode;
         lamp.glow.setDisplaySize(mode===1?200:300,mode===1?200:300);
@@ -5254,6 +5271,17 @@ class HojaScene extends Phaser.Scene{
     this.weather=parts;
   }
 
+  // Phase D-1: decorative quality. Counts/visibility only — no texture rebuild.
+  applyDecorQuality(){
+    const Q=window.HOJA_QUALITY;
+    if(this.weather){const n=Q.count('weather',this.weather.length);this.weather.forEach((p,i)=>{p.off=i>=n;p.obj.setVisible(!p.off);});}
+    if(this.surfaceStreetLamps?.length){
+      // Street-lamp halo is decorative; lamp art always stays. 0 full, 1 compact, 2 halo off.
+      const h=Q.factor('halo');this.hojaQualityLampMode=h>=1?0:h>0?1:2;
+      this.lampSurfaceMode=null; // force the next lamp pass to re-apply
+    }
+  }
+
   updateWeather(delta){
     if(!this.weather)return;
     const dt=Math.min(delta,50)/1000;
@@ -5261,6 +5289,7 @@ class HojaScene extends Phaser.Scene{
     const zoom=Math.max(.01,cam.zoom);
     const cx=VIEW_W/2,cy=VIEW_H/2;
     for(const p of this.weather){
+      if(p.off)continue;
       p.phase+=dt*(p.leaf?2.2:1.4);
       p.x+=(p.vx+Math.cos(p.phase)*p.sway)*dt;
       p.y+=p.vy*dt;
@@ -5632,11 +5661,12 @@ class HojaScene extends Phaser.Scene{
   updateCrumbles(delta){crumbleSystem.updateCrumbles(this,delta);}
 
   emitLeaf(x,y){
+    if(!window.HOJA_QUALITY.countRandom('decorParticles',1))return;
     const col=[0xf08a2c,0xd9542b,0xf5c04a][Math.floor(Math.random()*3)];
-    const p=this.add.rectangle(x,y,4,3,col,1).setDepth(40);
+    const p=window.HOJA_POOL.rect(this,x,y,4,3,col,1,40);
     const dx=(Math.random()-.5)*50;
     this.tweens.add({targets:p,x:x+dx,y:y+40+Math.random()*30,angle:(Math.random()-.5)*300,
-      alpha:0,duration:600+Math.random()*250,ease:'Sine.In',onComplete:()=>p.destroy()});
+      alpha:0,duration:600+Math.random()*250,ease:'Sine.In',onComplete:p.__hojaRelease});
   }
 
   // Tropics: plank rafts slowly sink while Hoja stands on them, then float back.
@@ -6006,6 +6036,7 @@ class HojaScene extends Phaser.Scene{
     // system-option keys. Existing input objects are retained for other code.
     // Gameplay arrows, WASD, Shift/X, Space/Z and quiz keys remain functional.
     this.updateFps(time,delta);
+    window.HOJA_ANIM_CLOCK.tick(time,window.HOJA_QUALITY.factor('bgAnimation'));
     // STEP13-2: do not snapshot the light-copy before the actor moves/animates.
     // The normal path syncs lampHero AFTER updatePlayerVisual (below).
     this.updateQuestionRadar(time);
@@ -6106,7 +6137,8 @@ class HojaScene extends Phaser.Scene{
     if(this.hojaSurfaceJumpZone&&b.velocity.y>=0&&(b.bottom>=this.hojaSurfaceJumpZone.y+6||(confirmedGroundContact&&!swimZone)))this.hojaSurfaceJumpZone=null;
     if(!!swimZone!==this.hojaSwimWasInside){
       this.hojaSwimWasInside=!!swimZone;
-      for(let i=0;i<12;i++){
+      const bubbleCount=window.HOJA_QUALITY.count('splash',12);
+      for(let i=0;i<bubbleCount;i++){
         const bubble=this.add.circle(b.center.x+(i-5.5)*3,b.center.y+(i%3)*4,1+(i%2)*.4,0xc7f5ff,.75).setDepth(15);
         bubble.__hojaWaterBubble=true;
         const riseMs=210+i*12;
@@ -6514,18 +6546,19 @@ class HojaScene extends Phaser.Scene{
   updateFps(time,delta){
     this.fpsSamples.push(delta);
     if(this.fpsSamples.length>60)this.fpsSamples.shift();
+    // Phase D-1: the common Adaptive Quality controller is the only FPS-driven
+    // decision. Frames that must not judge performance are excluded by reason.
+    // (The former automatic call into the inert RENDER_SCALE_CAP path is
+    // removed; render resolution is not changed by quality — K2.)
+    const reason=document.hidden?'hidden':this.quizActive?'quiz':this.manualPaused?'pause':
+      this.transitioning?'transition':this.dying?'death':this.timeUp?'timeup':
+      HOJA_MAKER_IMPORTING?'loading':time<(this.hojaQualityGraceUntil||0)?'loading':null;
+    window.HOJA_FRAME_MONITOR.frame(delta,time,reason);
     if(!FPS_VISIBLE||time<this.fpsShownAt)return;
     this.fpsShownAt=time+500;
+    // Display values only (read by the test-build FPS overlay).
     const avg=this.fpsSamples.reduce((a,b)=>a+b,0)/this.fpsSamples.length;
     const fps=Math.round(1000/Math.max(1,avg));
-    if(!QUALITY_MANUAL&&RS>1.01&&time>4000){
-      this.lowFpsWindows=fps<38?(this.lowFpsWindows||0)+1:0;
-      if(this.lowFpsWindows>=6){
-        this.lowFpsWindows=0;
-        changeQualityMode(1,false);
-      }
-    }
-
   }
 
   applyTextResolution(){
@@ -7492,15 +7525,15 @@ class HojaScene extends Phaser.Scene{
   }
 
   emitDust(x,y,count=4,spread=24){
+    count=window.HOJA_QUALITY.countRandom('moveDust',count);
     for(let i=0;i<count;i++){
-      const p=this.add.rectangle(
+      const p=window.HOJA_POOL.rect(this,
         x+(Math.random()-.5)*spread,
         y-2,
         2+(i%2),
         2+(i%2),
         0xfff8e6,
-        .88
-      ).setDepth(40);
+        .88,40);
       const vx=(Math.random()-.5)*26,vy=-(18+Math.random()*35);
       this.tweens.add({
         targets:p,
@@ -7510,7 +7543,7 @@ class HojaScene extends Phaser.Scene{
         scaleX:.4,scaleY:.4,
         duration:220+Math.random()*120,
         ease:'Quad.Out',
-        onComplete:()=>p.destroy()
+        onComplete:p.__hojaRelease
       });
     }
   }
@@ -7518,18 +7551,20 @@ class HojaScene extends Phaser.Scene{
   emitBurst(x,y,count=6,color=0xfff2b3,biasY=0){
     for(let i=0;i<count;i++){
       const side=i%2===0?-1:1;
-      const p=this.add.rectangle(x+side*(2+(i%3)*2),y+(i%2)*2,3,3,color,1).setDepth(45);
+      // Impact feedback: pooled, never reduced by quality.
+      const p=window.HOJA_POOL.rect(this,x+side*(2+(i%3)*2),y+(i%2)*2,3,3,color,1,45);
       const dx=side*(18+(i%3)*11),dy=(-34+(i%4)*10)+biasY*20;
       this.tweens.add({
         targets:p,x:p.x+dx,y:p.y+dy,alpha:0,angle:90*side,
         duration:150+(i%3)*35,ease:'Quad.Out',
-        onComplete:()=>p.destroy()
+        onComplete:p.__hojaRelease
       });
     }
   }
 
   emitClearSparkle(x,y,count){
     const colors=[0xffe066,0xff8fab,0x8ce99a,0x74c0fc];
+    count=Math.min(count,Math.max(3,window.HOJA_QUALITY.count('decorParticles',count)));
 
     for(let i=0;i<count;i++){
       const a=Math.random()*Math.PI*2;
@@ -7539,8 +7574,7 @@ class HojaScene extends Phaser.Scene{
       const life=430+Math.random()*260;
       const size=Math.random()<.55?3:4;
 
-      const p=this.add.rectangle(x,y,size,size,colors[i%colors.length],1)
-        .setDepth(75)
+      const p=window.HOJA_POOL.rect(this,x,y,size,size,colors[i%colors.length],1,75)
         .setAngle(45);
 
       this.tweens.add({
@@ -7551,7 +7585,7 @@ class HojaScene extends Phaser.Scene{
         alpha:0,
         duration:life,
         ease:'Quad.Out',
-        onComplete:()=>p.destroy()
+        onComplete:p.__hojaRelease
       });
     }
   }
@@ -8517,6 +8551,12 @@ async function boot(){
     roundPixels:true,
     render:{antialias:false,antialiasGL:false,roundPixels:true},
     backgroundColor:'#52b8ed',
+    // Phase D-1: Phaser clamps every frame to 16.67 ms for the first
+    // `panicMax` (default 120) rendered frames and after each focus/resume.
+    // On a 30 FPS device that ran physics/game logic at half speed for ~4 s.
+    // panicMax 0 keeps game time render-rate independent; the 200 ms stall cap
+    // (minFps 5) and the clamp while unfocused stay as before.
+    fps:{panicMax:0},
     scale:{
       mode:Phaser.Scale.FIT,
       autoCenter:Phaser.Scale.CENTER_BOTH,

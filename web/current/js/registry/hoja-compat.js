@@ -1,0 +1,88 @@
+'use strict';
+// Phase D-1 (supervisor K3): Maker project compatibility contract, shared by
+// the game and the Maker so both judge a project the same way.
+//
+// Rules
+//  - New gimmicks are NEW object types (or new gimmick kinds); existing types,
+//    fields and defaults never change meaning.
+//  - A project that uses no new essential feature stays schemaVersion 6101, so
+//    every already-deployed client keeps playing it.
+//  - A project that uses a new feature the stage cannot be played without is
+//    stamped with that feature in `requiredFeatures` and with the feature's
+//    schema (> 6101). Deployed 6101-only clients then refuse it with their
+//    existing "not a V0.61 project" notice instead of silently dropping the
+//    gimmick and producing an unplayable map; newer clients name the missing
+//    feature precisely.
+//  - Unknown object types that are NOT required are kept by the Maker
+//    (round trip) and skipped by the game, with a counted warning.
+// Plain script (no modules): also runs under node:vm for tests.
+(function(root){
+  const FORMAT='HOJA_MAKER_PROJECT';
+  const BASE_SCHEMA=6101;
+  // Object types the 6101 engine understands (game + Maker, Phase C).
+  const OBJECT_TYPES=Object.freeze(['asset','brick','crumble','enemy','gimmick','maker_checkpoint','maker_goal','maker_start','moving','pipe','rising','saw','sinking','spring','trigger','water']);
+  const GIMMICK_KINDS=Object.freeze(['saw','pendulum','fan','flame','spike_head','stepping_blocks']);
+  // Features added after 6101. Filled as D-2+ lands each gimmick, e.g.
+  //   'obj:stalactite':{since:6102,essential:true,objectType:'stalactite',label:'종유석'}
+  //   'gimmick:icicle':{since:6102,essential:true,gimmickKind:'icicle',label:'고드름'}
+  // essential=false marks decoration that may be skipped by an older engine.
+  const FEATURES=Object.freeze({});
+
+  function maxSchema(features){
+    let s=BASE_SCHEMA;for(const f of Object.values(features))if(f.since>s)s=f.since;return s;
+  }
+  function objectsOf(p){const out=[];for(const m of (p&&Array.isArray(p.maps)?p.maps:[]))for(const o of (Array.isArray(m&&m.objects)?m.objects:[]))out.push([m,o]);return out;}
+  function featureMatches(f,o){
+    if(!o)return false;
+    if(f.objectType&&o.type===f.objectType)return true;
+    if(f.gimmickKind&&o.type==='gimmick'&&o.gimmick&&o.gimmick.kind===f.gimmickKind)return true;
+    return false;
+  }
+  /** Feature ids (from the table) a project uses. */
+  function featuresUsed(p,features=FEATURES){
+    const used=new Set();
+    for(const [,o] of objectsOf(p))for(const [id,f] of Object.entries(features))if(featureMatches(f,o))used.add(id);
+    return [...used].sort();
+  }
+  /**
+   * Set schemaVersion/requiredFeatures from what the project actually uses.
+   * Mutates and returns `p`. Projects without new essential features get 6101
+   * and no requiredFeatures field (byte-compatible with Phase C saves).
+   */
+  function stamp(p,features=FEATURES){
+    const req=featuresUsed(p,features).filter((id)=>features[id].essential);
+    let s=BASE_SCHEMA;for(const id of req)s=Math.max(s,features[id].since);
+    p.schemaVersion=s;
+    if(req.length)p.requiredFeatures=req;else delete p.requiredFeatures;
+    return p;
+  }
+  /**
+   * Judge a project for THIS engine. Returns {ok, errors[], warnings[], unknownTypes{type:n}}.
+   * `features`/`objectTypes`/`gimmickKinds` default to this build's tables;
+   * tests pass other tables to act as an older or newer client.
+   */
+  function check(p,opts={}){
+    const features=opts.features||FEATURES;
+    const objectTypes=opts.objectTypes||[...OBJECT_TYPES,...Object.values(features).map((f)=>f.objectType).filter(Boolean)];
+    const gimmickKinds=opts.gimmickKinds||[...GIMMICK_KINDS,...Object.values(features).map((f)=>f.gimmickKind).filter(Boolean)];
+    const schemaMax=opts.schemaMax||maxSchema(features);
+    const errors=[],warnings=[],unknownTypes={},unknownKinds={};
+    if(!p||p.format!==FORMAT){errors.push('HOJA Maker 프로젝트가 아닙니다.');return {ok:false,errors,warnings,unknownTypes};}
+    const sv=p.schemaVersion;
+    if(!Number.isInteger(sv)||sv<BASE_SCHEMA)errors.push('Maker V0.61 JSON 규격이 아닙니다.');
+    else if(sv>schemaMax)errors.push(`이 맵은 더 새로운 HOJA 버전(규격 ${sv})에서 만들어졌습니다. 게임/Maker를 최신 버전으로 업데이트해 주세요.`);
+    const req=p.requiredFeatures;
+    if(req!==undefined&&(!Array.isArray(req)||!req.every((x)=>typeof x==='string')))errors.push('requiredFeatures 형식 오류');
+    const missing=Array.isArray(req)?req.filter((id)=>typeof id==='string'&&!features[id]):[];
+    if(missing.length)errors.push(`이 맵에 꼭 필요한 기능을 이 버전이 지원하지 않습니다: ${missing.join(', ')}. 최신 버전에서 실행해 주세요.`);
+    for(const [,o] of objectsOf(p)){
+      if(!o||typeof o.type!=='string')continue;
+      if(!objectTypes.includes(o.type))unknownTypes[o.type]=(unknownTypes[o.type]||0)+1;
+      else if(o.type==='gimmick'&&o.gimmick&&typeof o.gimmick.kind==='string'&&!gimmickKinds.includes(o.gimmick.kind))unknownKinds[o.gimmick.kind]=(unknownKinds[o.gimmick.kind]||0)+1;
+    }
+    for(const [t,n] of Object.entries(unknownTypes))warnings.push(`알 수 없는 오브젝트 '${t}' ${n}개는 이 버전에서 표시되지 않습니다(데이터는 보존).`);
+    for(const [k,n] of Object.entries(unknownKinds))errors.push(`지원하지 않는 기믹 종류 '${k}' ${n}개가 있습니다. 최신 버전에서 실행해 주세요.`);
+    return {ok:!errors.length,errors,warnings,unknownTypes};
+  }
+  root.HOJA_COMPAT=Object.freeze({FORMAT,BASE_SCHEMA,SCHEMA_MAX:maxSchema(FEATURES),OBJECT_TYPES,GIMMICK_KINDS,FEATURES,featuresUsed,stamp,check});
+})(typeof window!=='undefined'?window:globalThis);
