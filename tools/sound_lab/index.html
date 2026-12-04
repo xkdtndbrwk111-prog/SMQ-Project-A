@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOJA 2.0 · 사운드 시험판 (Phase D)</title>
+<style>
+:root{color-scheme:dark;--bg:#151b24;--panel:#1f2833;--line:#344252;--text:#e8eef5;--muted:#9fb0c3;--accent:#f3c969;--ok:#8fbf5a;--bad:#e5806b;--warn:#e9b75a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 system-ui,sans-serif;display:grid;grid-template-columns:340px 1fr;height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:12px;overflow:auto}
+h1{font-size:16px;margin:0 0 4px}h2{font-size:14px;margin:6px 0;color:var(--accent)}p.sub{margin:0 0 10px;color:var(--muted);font-size:12px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:8px 10px}legend{color:var(--accent);font-size:12px;padding:0 4px}
+label{display:flex;align-items:center;gap:6px;margin:4px 0}input[type=range]{flex:1}
+input,select,button{background:#2b3644;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 7px;font:inherit}
+button{cursor:pointer}button:hover{border-color:var(--accent)}button.on{background:#4a5d2c;border-color:var(--ok)}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row>*{flex:1}
+main{overflow:auto;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-content:start}
+section{min-width:0}section.wide{grid-column:1/-1}
+table{border-collapse:collapse;width:100%;font:12px/1.35 ui-monospace,monospace}th,td{border-bottom:1px solid var(--line);padding:2px 5px;text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:normal;position:sticky;top:0;background:var(--bg)}td button{padding:1px 6px}
+.scroll{max-height:46vh;overflow:auto}
+.st{display:inline-block;border-radius:4px;padding:0 5px;font-size:11px}.st.legacy{background:#2d4a2a;color:var(--ok)}.st.unregistered{background:#4a2d2a;color:var(--bad)}.st.temp{background:#4a422a;color:var(--warn)}.st.approved{background:#2a3d4a;color:#8fc7e5}
+pre{margin:0;font:12px/1.4 ui-monospace,monospace;color:var(--muted);white-space:pre-wrap}
+.k{color:var(--accent)}#busy{color:var(--accent);font-size:12px;min-height:1.4em}
+</style></head><body>
+<aside>
+  <h1>사운드 시험판</h1>
+  <p class="sub">실제 게임(시험 빌드)의 내장 효과음 36종과 합성 물튀김 1종을, 게임과 같은 <code>audio.js</code>·공통 레지스트리·믹서 경로로 재생합니다. 시험 빌드에만 포함됩니다. 새 음원은 없습니다.</p>
+  <fieldset><legend>소리</legend>
+    <div class="row"><button id="mute">소리 켜기</button><button id="stopAll">모두 정지</button></div>
+    <p class="sub">브라우저 정책상 첫 클릭 후 소리가 납니다.</p>
+  </fieldset>
+  <fieldset><legend>개별 샘플 재생 설정</legend>
+    <label>피치(재생 속도) <input id="rate" type="range" min="0.5" max="2" step="0.01" value="1"><span id="rateV">1.00</span></label>
+    <label>볼륨 <input id="vol" type="range" min="0" max="1" step="0.01" value="0.55"><span id="volV">0.55</span></label>
+    <p class="sub">“재생”은 게임의 <code>playSampleSfx</code>(믹서 경유, 간격 0ms), “반복”은 같은 디코드 버퍼를 반복 재생(슬라이더 즉시 반영)합니다.</p>
+  </fieldset>
+  <fieldset><legend>믹서 (동시 재생 제한)</legend>
+    <label>전체 동시 재생 상한 <input id="cap" type="number" min="1" max="64" value="16" style="width:64px"></label>
+    <div class="row"><button id="burst">한 프레임에 50개 발생</button><button id="reset">통계 초기화</button></div>
+    <pre id="stats"></pre>
+  </fieldset>
+  <fieldset><legend>미등록 이벤트 (무음 + 집계)</legend>
+    <pre id="unreg">(없음)</pre>
+  </fieldset>
+  <div id="busy">게임 효과음을 불러오는 중…</div>
+</aside>
+<main>
+  <section class="wide"><h2>기존 샘플 36종 + 합성음</h2>
+    <div class="scroll"><table><thead><tr><th>샘플</th><th>형식</th><th>기본 논리 ID</th><th>사용 이벤트</th><th></th><th></th></tr></thead><tbody id="samples"></tbody></table></div>
+  </section>
+  <section><h2>논리 사운드 ID</h2>
+    <label>상태 <select id="soundFilter"><option value="">전체</option><option value="legacy">기존(legacy)</option><option value="unregistered">미등록</option><option value="approved">승인</option><option value="temp">임시 시험</option></select></label>
+    <div class="scroll"><table><thead><tr><th>ID</th><th>음원</th><th>버스</th><th>우선</th><th>품질</th><th>상태</th><th></th></tr></thead><tbody id="sounds"></tbody></table></div>
+  </section>
+  <section><h2>이벤트</h2>
+    <label>상태 <select id="eventFilter"><option value="">전체</option><option value="legacy">기존(legacy)</option><option value="unregistered">미등록</option></select></label>
+    <div class="scroll"><table><thead><tr><th>이벤트</th><th>논리 ID</th><th>기존 SFX</th><th>상태</th><th></th></tr></thead><tbody id="events"></tbody></table></div>
+  </section>
+</main>
+<div id="sfxHost" hidden></div>
+<script src="js/audio/sound-registry.js"></script>
+<script src="js/audio/sound-mixer.js"></script>
+<script src="js/audio.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const REG=window.HOJA_SOUND_REGISTRY,MIX=window.HOJA_SOUND;
+const KO_STATUS={legacy:'기존',unregistered:'미등록',approved:'승인',temp:'임시'};
+const badge=s=>`<span class="st ${s}">${KO_STATUS[s]||s}</span>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+let AUDIO=null;const loops=new Map();
+
+// Which events use each legacy sample (through their logical sound).
+function eventsForSample(key){
+  const src='legacy:sfx_'+key,out=[];
+  for(const [name,ev] of Object.entries(REG.events)){const s=REG.sounds[ev.sound];if(s&&(s.src===src||(s.variants||[]).includes(src)))out.push(name);}
+  return out;
+}
+function rate(){return Number($('rate').value);} function vol(){return Number($('vol').value);}
+
+function playSample(key){
+  if(key==='synth:waterSplash')return AUDIO.SFX.waterSplash(),true;
+  return AUDIO.playSampleSfx(key,vol(),rate(),0);
+}
+function toggleLoop(key,btn){
+  if(loops.has(key)){const l=loops.get(key);loops.delete(key);btn.classList.remove('on');if(l.stop)l.stop();return false;}
+  if(key==='synth:waterSplash'){const t=setInterval(()=>AUDIO.SFX.waterSplash(),420);loops.set(key,{stop:()=>clearInterval(t)});btn.classList.add('on');return true;}
+  const ac=AUDIO.audioContext(),buf=AUDIO.sampleBuffer(key);
+  if(!ac||!buf)return false;
+  if(ac.state==='suspended')ac.resume().catch(()=>{});
+  const src=ac.createBufferSource(),g=ac.createGain();src.buffer=buf;src.loop=true;src.playbackRate.value=rate();g.gain.value=AUDIO.muted?0:vol();
+  src.connect(g).connect(ac.destination);src.start();
+  loops.set(key,{src,g,stop:()=>{try{src.stop();}catch(_){}}});btn.classList.add('on');return true;
+}
+function updateLoops(){for(const l of loops.values())if(l.src){l.src.playbackRate.value=rate();l.g.gain.value=AUDIO.muted?0:vol();}}
+
+function renderSamples(){
+  const rows=Object.values(REG.legacySamples).map(s=>`<tr><td class="k">${s.key}</td><td>${s.format}</td><td>${s.sound}</td><td>${esc(eventsForSample(s.key).join(', '))}</td>
+    <td><button data-play="${s.key}">재생</button></td><td><button data-loop="${s.key}">반복</button></td></tr>`);
+  rows.push(`<tr><td class="k">waterSplash</td><td>합성</td><td>env.water.splash</td><td>env.water.splash</td><td><button data-play="synth:waterSplash">재생</button></td><td><button data-loop="synth:waterSplash">반복</button></td></tr>`);
+  $('samples').innerHTML=rows.join('');
+}
+function renderSounds(){
+  const f=$('soundFilter').value;
+  $('sounds').innerHTML=Object.values(REG.sounds).filter(s=>!f||s.status===f).map(s=>`<tr><td class="k">${s.id}</td><td>${esc(s.src===null?'—':(s.variants||[s.src]).map(x=>x.replace('legacy:sfx_','')).join('/'))}</td>
+    <td>${s.bus}</td><td>${s.priority}</td><td>${s.quality==='decor'?'장식':'필수'}</td><td>${badge(s.status)}</td><td><button data-sound="${s.id}">재생</button></td></tr>`).join('');
+}
+function renderEvents(){
+  const f=$('eventFilter').value;
+  $('events').innerHTML=Object.entries(REG.events).map(([n,e])=>[n,e,REG.sounds[e.sound]]).filter(([,,s])=>!f||s.status===f)
+    .map(([n,e,s])=>`<tr><td class="k">${n}</td><td>${e.sound}</td><td>${e.legacy?'SFX.'+e.legacy:(e.direct?'직접 호출':'')}</td><td>${badge(s.status)}</td><td><button data-emit="${n}">발생</button></td></tr>`).join('');
+}
+// 50 events in ONE frame: every legacy event plus unregistered ones, repeated.
+function burst(n=50){
+  const names=Object.keys(REG.events);const before=MIX.stats();const out=[];
+  for(let i=0;i<n;i++)out.push(MIX.emit(names[i%names.length],{level:i%8,loud:i%2===0}));
+  const after=MIX.stats();
+  return {fired:n,played:after.played-before.played,active:after.active,peak:after.peak,dropped:after.dropped-before.dropped,stolen:after.stolen-before.stolen,collapsed:after.collapsed-before.collapsed};
+}
+function renderStats(){
+  const s=MIX.stats();
+  $('stats').textContent=`재생 중 ${s.active} / 상한 ${s.voiceCap}\n최대 동시 ${s.peak}\n재생 ${s.played} · 버림 ${s.dropped} · 강탈 ${s.stolen}\n같은 프레임·간격 합침 ${s.collapsed} · 화면 밖 ${s.offscreen}\n장식 품질 계수 ${s.qualityFactor}${s.suspendedBy.length?'\n일시 중지: '+s.suspendedBy.join(','):''}`;
+  const u=Object.entries(s.unregistered);
+  $('unreg').textContent=u.length?u.sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} × ${v}`).join('\n'):'(없음)';
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.play)playSample(b.dataset.play);
+  else if(b.dataset.loop)toggleLoop(b.dataset.loop,b);
+  else if(b.dataset.sound)MIX.play(b.dataset.sound);
+  else if(b.dataset.emit)MIX.emit(b.dataset.emit,{});
+  renderStats();
+});
+$('rate').oninput=()=>{$('rateV').textContent=rate().toFixed(2);updateLoops();};
+$('vol').oninput=()=>{$('volV').textContent=vol().toFixed(2);updateLoops();};
+$('soundFilter').onchange=renderSounds;$('eventFilter').onchange=renderEvents;
+$('cap').onchange=()=>MIX.setVoiceCap(Number($('cap').value));
+$('burst').onclick=()=>{const r=burst();$('busy').textContent=`50개 발생: 재생 ${r.played} · 버림 ${r.dropped} · 강탈 ${r.stolen} · 합침 ${r.collapsed} · 동시 ${r.active}`;};
+$('reset').onclick=()=>MIX.resetStats();
+$('stopAll').onclick=()=>{MIX.stopAll();for(const [k] of loops){const b=document.querySelector(`[data-loop="${k}"]`);toggleLoop(k,b);}};
+$('mute').onclick=()=>{AUDIO.toggleSound();$('mute').textContent=AUDIO.muted?'소리 켜기':'소리 끄기';$('mute').classList.toggle('on',!AUDIO.muted);updateLoops();};
+
+(async()=>{
+  try{
+    // Load the REAL embedded samples from the test build's arcade.html.
+    const html=await (await fetch('arcade.html')).text();
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    const tags=[...doc.querySelectorAll('audio[id^="sfx_"]')];
+    for(const t of tags){const a=document.createElement('audio');a.id=t.id;a.preload='none';a.setAttribute('src',t.getAttribute('src'));$('sfxHost').appendChild(a);}
+    AUDIO=window.HOJA_CREATE_AUDIO({activeScene:()=>null,remainingMs:()=>600000});
+    await AUDIO.preloadSampleSfx();
+    renderSamples();renderSounds();renderEvents();renderStats();setInterval(renderStats,250);
+    const legacy=Object.values(REG.sounds).filter(s=>s.status==='legacy').length,unreg=Object.values(REG.sounds).filter(s=>s.status==='unregistered').length;
+    $('busy').textContent=`샘플 ${tags.length}개 태그 · 디코드 ${AUDIO.loadedSamples()}개 · 논리 ID ${Object.keys(REG.sounds).length}(기존 ${legacy}, 미등록 ${unreg}) · 이벤트 ${Object.keys(REG.events).length} · 검증 오류 ${REG.validate().length}`;
+    window.SOUND_LAB={audio:AUDIO,mixer:MIX,registry:REG,samples:tags.map(t=>t.id.slice(4)),playSample,burst,toggleLoop};
+    window.SOUND_LAB_READY=true;
+  }catch(err){$('busy').textContent='불러오기 실패: '+err.message;throw err;}
+})();
+</script>
+</body></html>

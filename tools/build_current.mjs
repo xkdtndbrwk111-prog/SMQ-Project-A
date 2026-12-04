@@ -53,6 +53,19 @@ let arcade=fs.readFileSync(path.join(source,'arcade.html'),'utf8');
  if(errors.length)throw Error('모듈 검사 실패: '+errors.join(' | '));
 }
 
+// Phase D-1B: the sound registry must validate; temporary test sounds never
+// ship in a release build; canon audio paths must exist in the source.
+{
+ const vm=await import('node:vm');
+ const ctx={window:{}};vm.createContext(ctx);
+ vm.runInContext(fs.readFileSync(path.join(source,'js/audio/sound-registry.js'),'utf8'),ctx);
+ const SR=ctx.window.HOJA_SOUND_REGISTRY,problems=[...SR.validate()];
+ for(const s of Object.values(SR.sounds)){
+  if(s.status==='temp'&&!test)problems.push('임시 시험 사운드는 정식 빌드에 포함할 수 없습니다: '+s.id);
+  if(typeof s.src==='string'&&s.src.startsWith('assets/')&&!production.includes(s.src))problems.push('사운드 파일 없음: '+s.id+' -> '+s.src);
+ }
+ if(problems.length)throw Error('사운드 레지스트리 검사 실패: '+problems.join(' | '));
+}
 let reviewFiles={};
 if(test){
  const {reviewArcade}=await import('./teacher_review/arcade.mjs');
@@ -68,6 +81,8 @@ if(test){
  reviewFiles['monster-lab.html']=fs.readFileSync(path.join(root,'tools/monster_lab/index.html'),'utf8');
  reviewFiles['monster-lab/preview-monsters.js']=fs.readFileSync(path.join(root,'tools/monster_lab/preview-monsters.js'),'utf8');
  for(const f of paths(path.join(root,'tools/monster_lab/assets')))reviewFiles['monster-lab/assets/'+f]=fs.readFileSync(path.join(root,'tools/monster_lab/assets',f));
+ // Phase D-1B: Sound Lab — plays the real game's embedded samples (test build only).
+ reviewFiles['sound-lab.html']=fs.readFileSync(path.join(root,'tools/sound_lab/index.html'),'utf8');
  const gp=fs.readFileSync(path.join(source,'js/parent-gameplay.js'),'utf8');
  const needle="f.src='arcade.html?season='";
  if(gp.split(needle).length!==2)throw Error('review host anchor missing');
@@ -159,7 +174,7 @@ for(const name of Object.keys(pages)){
 }
 const template=JSON.parse(fs.readFileSync(path.join(source,'BUILD.json'),'utf8'));
 // Hash the exact bytes served, including every external module and cartridge.
-const generated=test?['teacher-review.html','teacher-review.js','teacher-review-arcade.html','teacher-review-play.html','js/teacher-review-gameplay.js','maker-compat.html','maker-compat-arcade.html','maker-compat-boot.js','maker-fragment-system.js','fragment-practice.json','hoja-lab.html',...Object.keys(reviewFiles).filter(n=>n.startsWith('monster-lab'))]:[];
+const generated=test?['teacher-review.html','teacher-review.js','teacher-review-arcade.html','teacher-review-play.html','js/teacher-review-gameplay.js','maker-compat.html','maker-compat-arcade.html','maker-compat-boot.js','maker-fragment-system.js','fragment-practice.json','hoja-lab.html','sound-lab.html',...Object.keys(reviewFiles).filter(n=>n.startsWith('monster-lab'))]:[];
 if(restricted)generated.push('restricted/industrial-local.js',...Object.keys(restrictedFiles));
 const outputFiles=[...production,...Object.keys(generatedAssets),...generated];
 const outputBytes=name=>Object.hasOwn(generatedAssets,name)?generatedAssets[name]:Object.hasOwn(pages,name) ? Buffer.from(pages[name]) : Object.hasOwn(restrictedFiles,name)?restrictedFiles[name]:Object.hasOwn(reviewFiles,name)?Buffer.from(reviewFiles[name]):fs.readFileSync(path.join(source,name));

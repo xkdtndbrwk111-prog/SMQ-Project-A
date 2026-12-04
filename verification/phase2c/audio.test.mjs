@@ -3,7 +3,10 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import test from 'node:test';
 
-const source=readFileSync(new URL('../../web/current/js/audio.js',import.meta.url),'utf8');
+// Phase D-1B: audio.js routes through the sound registry + mixer, which the
+// page loads first (tools/check_module_order.mjs); load them the same way.
+const source=['js/audio/sound-registry.js','js/audio/sound-mixer.js','js/audio.js']
+  .map(f=>readFileSync(new URL('../../web/current/'+f,import.meta.url),'utf8')).join('\n;\n');
 
 test('parent mute, rate variation, sample gate and student volume',()=>{
   const handlers={},played=[];

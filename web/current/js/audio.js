@@ -7,7 +7,14 @@ window.HOJA_CREATE_AUDIO=function({activeScene,remainingMs}){
   // creates a cheap BufferSource with rate/volume variation. No synthesis.
   // HTMLAudio clone playback is kept only as a fallback for browsers without
   // WebAudio / decodeAudioData.
+  // Phase D-1B: every SFX.* method keeps its name/signature but now emits a
+  // registry event (js/audio/sound-registry.js) played by the common mixer
+  // (js/audio/sound-mixer.js). Volumes, rates, jitter and minimum gaps are
+  // the registry entries, identical to the values used here before.
   // ---------------------------------------------------------------------------
+  const SOUND_REG=window.HOJA_SOUND_REGISTRY;
+  const SOUND_MIX=window.HOJA_SOUND;
+  if(!SOUND_REG||!SOUND_MIX)throw Error('js/audio/sound-registry.js and js/audio/sound-mixer.js must load before js/audio.js');
   let AUDIO_CTX=null;
   let AUDIO_MASTER=null;
   let AUDIO_MUTED=true;
@@ -19,8 +26,6 @@ window.HOJA_CREATE_AUDIO=function({activeScene,remainingMs}){
   },false);
   let HOJA_STUDENT_VOLUME=1; // relative to original per-sound volumes
   const SAMPLE_BUFFERS=Object.create(null);
-  const SAMPLE_LAST_AT=Object.create(null);
-  let HOJA_ACTIVE_SNORE=null;
   const BGM_VOLUME=.25;
   // V0.59 — time-limited BGM ducking on milestones and major impacts.
   // Small duck only: no new audio files, no global mute/tempo changes.
@@ -74,44 +79,9 @@ window.HOJA_CREATE_AUDIO=function({activeScene,remainingMs}){
     startBgm();
   }
 
-  const SAMPLE_SFX_IDS=Object.freeze({
-    jump:'sfx_jump',
-    playerhurt:'sfx_playerhurt',
-    jumpy:'sfx_jumpy',
-    shellkick:'sfx_shellkick',
-    owlrise:'sfx_owlrise',
-    owldash:'sfx_owldash',
-    quiz:'sfx_quiz',
-    blankey:'sfx_blankey',
-    stomp1:'sfx_stomp1',
-    stomp2:'sfx_stomp2',
-    strong:'sfx_strong',
-    strongstart:'sfx_strongstart',
-    shell1:'sfx_shell1',
-    shell2:'sfx_shell2',
-    stone1:'sfx_stone1',
-    stone2:'sfx_stone2',
-    land:'sfx_land',
-    roach:'sfx_roach',
-    bonk:'sfx_bonk',
-    correct:'sfx_correct',
-    wrong:'sfx_wrong',
-    clear:'sfx_clear',
-    hop:'sfx_hop',
-    stagestart:'sfx_stagestart',
-    alert:'sfx_alert',
-    glitch:'sfx_glitch',
-    step_grass1:'sfx_step_grass1',
-    step_grass2:'sfx_step_grass2',
-    step_wood1:'sfx_step_wood1',
-    step_wood2:'sfx_step_wood2',
-    step_sand1:'sfx_step_sand1',
-    step_sand2:'sfx_step_sand2',
-    step_snow1:'sfx_step_snow1',
-    step_snow2:'sfx_step_snow2',
-    collect:'sfx_collect',
-    sleep:'sfx_sleep'
-  });
+  // The 36 embedded samples: key → <audio id="sfx_*"> (from the registry).
+  const SAMPLE_SFX_IDS=Object.freeze(Object.fromEntries(
+    Object.values(SOUND_REG.legacySamples).map(x=>[x.key,x.element])));
 
   function audioCtx(){
     if(!AUDIO_CTX){
@@ -165,156 +135,88 @@ window.HOJA_CREATE_AUDIO=function({activeScene,remainingMs}){
   window.addEventListener('keydown',()=>{unlockAudio();syncBgm();});
   window.addEventListener('pointerdown',()=>{unlockAudio();syncBgm();});
 
-  function stopHojaSnore(){
-    const a=HOJA_ACTIVE_SNORE;
-    HOJA_ACTIVE_SNORE=null;
-    if(!a)return;
-    try{
-      if(a.src){
-        const t=a.ctx.currentTime;
-        a.gain.gain.cancelScheduledValues(t);
-        a.gain.gain.setValueAtTime(a.gain.gain.value,t);
-        a.gain.gain.linearRampToValueAtTime(0,t+.055);
-        a.src.stop(t+.06);
-      }else if(a.el){a.el.pause();a.el.currentTime=0;}
-    }catch(_){}
-  }
+  // Backend for the shared mixer: this page's AudioContext, master gain,
+  // decoded legacy buffers and <audio> elements (HTMLAudio fallback).
+  SOUND_MIX.attach({
+    context:create=>create?audioCtx():AUDIO_CTX,
+    master:()=>AUDIO_MASTER,
+    buffer:src=>{const k=SOUND_REG.legacyKey(src);return k?SAMPLE_BUFFERS[k]:undefined;},
+    element:src=>{const k=SOUND_REG.legacyKey(src),id=k&&SAMPLE_SFX_IDS[k];return id?document.getElementById(id):null;},
+    muted:()=>AUDIO_MUTED,
+    outputVolume:()=>HOJA_STUDENT_VOLUME,
+    now:()=>performance.now(),
+    random:()=>Math.random()
+  });
+
+  function stopHojaSnore(){SOUND_MIX.stopId('player.sleep',{fadeMs:55});}
+  // Original direct sample API (arcade.html still calls it): exact values.
   function playSampleSfx(key,volume=.55,rate=1,minGapMs=35){
-    if(AUDIO_MUTED)return false;
-
-    // Same sound requested several times in one frame (e.g. a shell clearing
-    // a crowd) is collapsed instead of stacking into a loud spike.
-    const now=performance.now();
-    if(now-(SAMPLE_LAST_AT[key]||-1e9)<minGapMs)return true;
-    SAMPLE_LAST_AT[key]=now;
-    if(key==='sleep')stopHojaSnore();
-
-    const vol=Math.max(0,Math.min(1,volume));
-    const r=Math.max(.5,Math.min(2,rate));
-    const ac=AUDIO_CTX;
-    const buf=SAMPLE_BUFFERS[key];
-
-    if(ac&&buf){
-      if(ac.state==='suspended')ac.resume().catch(()=>{});
-      try{
-        const src=ac.createBufferSource();
-        src.buffer=buf;
-        src.playbackRate.value=r;
-        const g=ac.createGain();
-        g.gain.value=vol;
-        src.connect(g).connect(AUDIO_MASTER);
-        if(key==='sleep'){
-          const item={src,gain:g,ctx:ac};
-          HOJA_ACTIVE_SNORE=item;
-          src.onended=()=>{if(HOJA_ACTIVE_SNORE===item)HOJA_ACTIVE_SNORE=null;};
-        }
-        src.start();
-        return true;
-      }catch(_){}
-    }
-
-    // Fallback: HTMLAudio clone.
-    const id=SAMPLE_SFX_IDS[key];
-    const baseEl=id?document.getElementById(id):null;
-    if(!baseEl)return false;
-    try{
-      const el=baseEl.cloneNode(true);
-      el.volume=vol*HOJA_STUDENT_VOLUME;
-      el.playbackRate=r;
-      if('preservesPitch' in el)el.preservesPitch=false;
-      if(key==='sleep')HOJA_ACTIVE_SNORE={el};
-      const p=el.play();
-      if(p&&typeof p.catch==='function')p.catch(()=>{});
-      el.addEventListener('ended',()=>{
-        if(HOJA_ACTIVE_SNORE?.el===el)HOJA_ACTIVE_SNORE=null;
-        el.remove();
-      },{once:true});
-      return true;
-    }catch(_){
-      return false;
-    }
+    return SOUND_MIX.playLegacy(key,{volume,rate,gapMs:minGapMs});
   }
-
-  function playSampleVariant(keys,volume=.55,rateJitter=.04){
-    const key=keys[Math.floor(Math.random()*keys.length)];
-    const rate=1+(Math.random()*2-1)*rateJitter;
-    return playSampleSfx(key,volume,rate);
+  // Emit a registry event; the BGM duck an event defines follows the sound,
+  // exactly like the original methods did.
+  function emit(name,opts){
+    const played=SOUND_MIX.emit(name,opts);
+    const ev=SOUND_REG.events[name];
+    if(ev&&ev.duck)hojaBgmDuck(ev.duck[0],ev.duck[1]);
+    return played;
   }
-
-  function jitter(amount){return 1+(Math.random()*2-1)*amount}
 
   const SFX={
-    jump(){playSampleSfx('jump',.54,jitter(.02))},
-    sleep(){return playSampleSfx('sleep',.58,jitter(.025),1400)},
+    jump(){emit('player.jump')},
+    sleep(){return emit('player.sleep')},
     // Combo ladder: every extra stomp in one airtime raises the pitch a step.
     stomp(combo=1){
       const k=Math.max(0,Math.min(8,(combo|0)-1));
-      playSampleVariant(['stomp1','stomp2'],.58,.03);
-      if(k>0)playSampleSfx('hop',.30,Math.min(2,1+k*.12),0);
+      emit('combat.stomp');
+      if(k>0)emit('combat.stomp.combo',{level:k});
     },
-    // A single shell may hit several enemies on one frame. Keep the original
-    // variant samples but cap overlap at the event group level.
-    shellHit(){
-      const now=performance.now();
-      if(now-(SFX._shellLastAt||-1e9)<60)return;
-      SFX._shellLastAt=now;
-      playSampleVariant(['shell1','shell2'],.62,.045);
-    },
-    comboCue(level){
-      playSampleSfx('collect',level>=3?.38:.29,level>=3?1.52:1.20,70);
-      hojaBgmDuck(level>=3?215:155,level>=3?.50:.64);
-    },
-    raftWarning(){playSampleSfx('land',.20,1.35,120)},
-    crumbleWarning(){playSampleSfx('stone1',.24,1.46,130)},
-    bonk(){playSampleSfx('bonk',.54,.96*jitter(.03))},
-    skid(){playSampleSfx('shellkick',.52,1)},
-    strongStart(){playSampleSfx('strongstart',.50,.92)},
-    strongImpact(){playSampleSfx('strong',.72,.94);hojaBgmDuck(150,.63)},
-    stoneCrack(){playSampleSfx('stone1',.58,.98)},
-    stoneBreak(){playSampleSfx('stone2',.68,.92)},
-    land(){playSampleSfx('land',.34,jitter(.025))},
-    quiz(){playSampleSfx('quiz',.42,1)},
-    correct(){playSampleSfx('correct',.55,1);hojaBgmDuck(190,.58)},
-    wrong(){playSampleSfx('wrong',.50,1)},
-    death(){playSampleSfx('playerhurt',.68,.94)},
-    clear(){playSampleSfx('clear',.62,1)},
-    hop(){playSampleSfx('hop',.40,jitter(.04),60)},
-    stageStart(){playSampleSfx('stagestart',.48,1)},
-    enemyJump(){playSampleSfx('jumpy',.40,jitter(.035))},
-    owlWake(){playSampleSfx('owlrise',.48,1)},
-    owlDash(){playSampleSfx('owldash',.46,1)},
-    roachAlert(){playSampleSfx('roach',.38,1.12)},
-    ghostAlert(){playSampleSfx('blankey',.36,1.08)},
-    hermieWake(){playSampleSfx('jumpy',.30,.82)},
-    martianAlert(){playSampleSfx('alert',.40,1.08,250)},
-    martianCharge(){playSampleSfx('shellkick',.42,1.18)},
-    robotStun(){playSampleVariant(['shell1','shell2'],.60,.04)},
-    robotReboot(){playSampleSfx('shell2',.36,.78)},
-    circuitAlert(){playSampleSfx('glitch',.42,1,250)},
+    // A single shell may hit several enemies on one frame: the event has a
+    // 60 ms group cooldown in the registry.
+    shellHit(){emit('combat.shell.hit')},
+    comboCue(level){emit(level>=3?'reward.combo.cue.big':'reward.combo.cue')},
+    raftWarning(){emit('gimmick.raft.warning')},
+    crumbleWarning(){emit('gimmick.crumble.warning')},
+    bonk(){emit('player.bonk')},
+    skid(){emit('player.skid')},
+    strongStart(){emit('combat.strong.start')},
+    strongImpact(){emit('combat.strong.impact')},
+    stoneCrack(){emit('env.stone.crack')},
+    stoneBreak(){emit('env.stone.break')},
+    land(){emit('player.land')},
+    quiz(){emit('ui.quiz.open')},
+    correct(){emit('ui.correct')},
+    wrong(){emit('ui.wrong')},
+    death(){emit('player.death')},
+    clear(){emit('ui.stage.clear')},
+    hop(){emit('enemy.hop')},
+    stageStart(){emit('ui.stage.start')},
+    enemyJump(){emit('enemy.jump')},
+    owlWake(){emit('enemy.owl.wake')},
+    owlDash(){emit('enemy.owl.dash')},
+    roachAlert(){emit('enemy.roach.alert')},
+    ghostAlert(){emit('enemy.ghost.alert')},
+    hermieWake(){emit('enemy.hermie.wake')},
+    martianAlert(){emit('enemy.martian.alert')},
+    martianCharge(){emit('enemy.martian.charge')},
+    robotStun(){emit('enemy.robot.stun')},
+    robotReboot(){emit('enemy.robot.reboot')},
+    circuitAlert(){emit('enemy.circuit.alert')},
     // Reuse existing samples; these cues never consume gameplay randomness.
-    gimmickSaw(){playSampleSfx('owldash',.15,1.35,900)},
-    gimmickPendulum(){playSampleSfx('shellkick',.16,.80,900)},
-    gimmickFan(){playSampleSfx('owlrise',.12,.70,900)},
-    gimmickFlame(){playSampleSfx('strongstart',.28,.85,400)},
-    gimmickBlocks(){playSampleSfx('stone1',.18,1.35,250)},
-    waterSplash(){
-      if(AUDIO_MUTED)return;
-      const ac=audioCtx();if(!ac||ac.state!=='running')return;
-      for(let i=0;i<3;i++){
-        const start=ac.currentTime+i*.055,osc=ac.createOscillator(),gain=ac.createGain();
-        osc.type='sine';osc.frequency.setValueAtTime(360+i*90,start);
-        osc.frequency.exponentialRampToValueAtTime(170+i*45,start+.11);
-        gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(.045,start+.012);
-        gain.gain.exponentialRampToValueAtTime(.0001,start+.14);
-        osc.connect(gain);gain.connect(AUDIO_MASTER);osc.start(start);osc.stop(start+.15);
-      }
-    },
-    spring(){playSampleSfx('jumpy',.62,1.08,60)},
-    collect(){playSampleSfx('collect',.55,1.1,40)},
-    crumble(){playSampleSfx('stone1',.32,1.35,120)},
+    gimmickSaw(){emit('gimmick.saw')},
+    gimmickPendulum(){emit('gimmick.pendulum')},
+    gimmickFan(){emit('gimmick.fan')},
+    gimmickFlame(){emit('gimmick.flame')},
+    gimmickBlocks(){emit('gimmick.blocks')},
+    waterSplash(){emit('env.water.splash')},
+    spring(){emit('gimmick.spring')},
+    collect(){emit('reward.collect')},
+    crumble(){emit('gimmick.crumble')},
     step(kind,loud=false){
-      const k=`step_${kind}${Math.random()<.5?1:2}`;
-      playSampleSfx(k,loud?.30:.16,jitter(.06),60);
+      const name='player.step.'+kind;
+      // Unknown surface: the original still drew variant + jitter randomness.
+      if(!SOUND_REG.soundFor(name)?.src){Math.random();Math.random();}
+      emit(name,{loud:!!loud});
     }
   };
   function toggleSound(){
@@ -334,6 +236,7 @@ window.HOJA_CREATE_AUDIO=function({activeScene,remainingMs}){
   }
 
   return {SFX,hojaBgmDuckReset,syncBgm,unlockAudio,playSampleSfx,stopHojaSnore,preloadSampleSfx,
-    toggleSound,setVolume,loadedSamples:()=>Object.keys(SAMPLE_BUFFERS).length,
+    toggleSound,setVolume,emit,stopAll:()=>SOUND_MIX.stopAll(),sound:SOUND_MIX,
+    audioContext:()=>AUDIO_CTX,sampleBuffer:key=>SAMPLE_BUFFERS[key],loadedSamples:()=>Object.keys(SAMPLE_BUFFERS).length,
     get muted(){return AUDIO_MUTED;},get volume(){return HOJA_STUDENT_VOLUME;}};
 };
