@@ -1,0 +1,407 @@
+{
+ "20": {
+  "hz": 20,
+  "ai": {
+   "types": [
+    "JUMPY",
+    "ROACH",
+    "MARTIAN"
+   ],
+   "pathPx": [
+    325,
+    227,
+    85
+   ],
+   "end": [
+    [
+     2950.8,
+     414.6
+    ],
+    [
+     2683.7,
+     462
+    ],
+    [
+     3101.3,
+     463
+    ]
+   ],
+   "game": 2000,
+   "hero": [
+    2560,
+    459
+   ]
+  },
+  "run": {
+   "game": 1500,
+   "physics": 1500,
+   "timer": 1500,
+   "startMs": 100,
+   "d500": 75,
+   "d1000": 201,
+   "maxStepPx": 13
+  },
+  "jump": {
+   "peak": 134,
+   "air": 750
+  },
+  "hop": {
+   "peak": 73,
+   "air": 500
+  },
+  "fall": {
+   "landPhysicsMs": 500,
+   "dropPx": 225
+  },
+  "stall": {
+   "maxStepPx": 13,
+   "maxPhysicsPerFrameMs": 50,
+   "finalX": 942,
+   "wallLeft": 960,
+   "game": 7000,
+   "physics": 3000
+  },
+  "blur": {
+   "gameAtFocus": 1000,
+   "physicsAtFocus": 1000,
+   "game": 1500,
+   "physics": 1500,
+   "dx": 302
+  },
+  "pqh": {
+   "timerUsed": 1700,
+   "physics": 2100,
+   "game": 7600,
+   "pauseTimerDelta": 0,
+   "pausePhysicsDelta": 0,
+   "quizTimerDelta": 0,
+   "maxStepPx": 13,
+   "dx": 453
+  },
+  "errors": []
+ },
+ "30": {
+  "hz": 30,
+  "ai": {
+   "types": [
+    "JUMPY",
+    "ROACH",
+    "MARTIAN"
+   ],
+   "pathPx": [
+    328,
+    230,
+    89
+   ],
+   "end": [
+    [
+     2953.7,
+     414.9
+    ],
+    [
+     2689.7,
+     462
+    ],
+    [
+     3104,
+     463
+    ]
+   ],
+   "game": 2000,
+   "hero": [
+    2560,
+    459
+   ]
+  },
+  "run": {
+   "game": 1533,
+   "physics": 1533,
+   "timer": 1533,
+   "startMs": 66.7,
+   "d500": 90,
+   "d1000": 216,
+   "maxStepPx": 9
+  },
+  "jump": {
+   "peak": 134,
+   "air": 733
+  },
+  "hop": {
+   "peak": 74,
+   "air": 467
+  },
+  "fall": {
+   "landPhysicsMs": 467,
+   "dropPx": 225
+  },
+  "stall": {
+   "maxStepPx": 9,
+   "maxPhysicsPerFrameMs": 33,
+   "finalX": 942,
+   "wallLeft": 960,
+   "game": 7000,
+   "physics": 3000
+  },
+  "blur": {
+   "gameAtFocus": 1000,
+   "physicsAtFocus": 1000,
+   "game": 1533,
+   "physics": 1533,
+   "dx": 334
+  },
+  "pqh": {
+   "timerUsed": 1667,
+   "physics": 2100,
+   "game": 7600,
+   "pauseTimerDelta": 0,
+   "pausePhysicsDelta": 0,
+   "quizTimerDelta": 0,
+   "maxStepPx": 9,
+   "dx": 485
+  },
+  "errors": []
+ },
+ "45": {
+  "hz": 45,
+  "ai": {
+   "types": [
+    "JUMPY",
+    "ROACH",
+    "MARTIAN"
+   ],
+   "pathPx": [
+    330,
+    229,
+    90
+   ],
+   "end": [
+    [
+     2953.7,
+     416.2
+    ],
+    [
+     2696.9,
+     462
+    ],
+    [
+     3105.3,
+     463
+    ]
+   ],
+   "game": 2000,
+   "hero": [
+    2560,
+    459
+   ]
+  },
+  "run": {
+   "game": 1511,
+   "physics": 1517,
+   "timer": 1511,
+   "startMs": 66.7,
+   "d500": 98,
+   "d1000": 220,
+   "maxStepPx": 9
+  },
+  "jump": {
+   "peak": 134,
+   "air": 700
+  },
+  "hop": {
+   "peak": 80,
+   "air": 483
+  },
+  "fall": {
+   "landPhysicsMs": 450,
+   "dropPx": 225
+  },
+  "stall": {
+   "maxStepPx": 9,
+   "maxPhysicsPerFrameMs": 33,
+   "finalX": 942,
+   "wallLeft": 960,
+   "game": 7000,
+   "physics": 3000
+  },
+  "blur": {
+   "gameAtFocus": 1000,
+   "physicsAtFocus": 1000,
+   "game": 1511,
+   "physics": 1517,
+   "dx": 332
+  },
+  "pqh": {
+   "timerUsed": 1711,
+   "physics": 2117,
+   "game": 7600,
+   "pauseTimerDelta": 0,
+   "pausePhysicsDelta": 0,
+   "quizTimerDelta": 0,
+   "maxStepPx": 9,
+   "dx": 489
+  },
+  "errors": []
+ },
+ "60": {
+  "hz": 60,
+  "ai": {
+   "types": [
+    "JUMPY",
+    "ROACH",
+    "MARTIAN"
+   ],
+   "pathPx": [
+    335,
+    231,
+    92
+   ],
+   "end": [
+    [
+     2958,
+     420.1
+    ],
+    [
+     2699.2,
+     462
+    ],
+    [
+     3107.3,
+     463
+    ]
+   ],
+   "game": 2016.7,
+   "hero": [
+    2560,
+    459
+   ]
+  },
+  "run": {
+   "game": 1500,
+   "physics": 1500,
+   "timer": 1500,
+   "startMs": 50,
+   "d500": 92,
+   "d1000": 218,
+   "maxStepPx": 5
+  },
+  "jump": {
+   "peak": 134,
+   "air": 700
+  },
+  "hop": {
+   "peak": 74,
+   "air": 467
+  },
+  "fall": {
+   "landPhysicsMs": 433,
+   "dropPx": 225
+  },
+  "stall": {
+   "maxStepPx": 5,
+   "maxPhysicsPerFrameMs": 17,
+   "finalX": 942,
+   "wallLeft": 960,
+   "game": 7017,
+   "physics": 3017
+  },
+  "blur": {
+   "gameAtFocus": 1000,
+   "physicsAtFocus": 1000,
+   "game": 1500,
+   "physics": 1500,
+   "dx": 327
+  },
+  "pqh": {
+   "timerUsed": 1700,
+   "physics": 2100,
+   "game": 7600,
+   "pauseTimerDelta": 0,
+   "pausePhysicsDelta": 0,
+   "quizTimerDelta": 0,
+   "maxStepPx": 5,
+   "dx": 487
+  },
+  "errors": []
+ },
+ "legacy30": {
+  "hz": 30,
+  "ai": {
+   "types": [
+    "JUMPY",
+    "ROACH",
+    "MARTIAN"
+   ],
+   "pathPx": [
+    325,
+    227,
+    88
+   ],
+   "end": [
+    [
+     2950.8,
+     414.5
+    ],
+    [
+     2691.7,
+     462
+    ],
+    [
+     3103.3,
+     463
+    ]
+   ],
+   "game": 2000,
+   "hero": [
+    2560,
+    459
+   ]
+  },
+  "run": {
+   "game": 1533,
+   "physics": 767,
+   "timer": 767,
+   "startMs": 100,
+   "d500": 92,
+   "d1000": 151,
+   "maxStepPx": 5
+  },
+  "jump": {
+   "peak": 134,
+   "air": 700
+  },
+  "hop": {
+   "peak": 52,
+   "air": 400
+  },
+  "fall": {
+   "landPhysicsMs": 433,
+   "dropPx": 225
+  },
+  "stall": {
+   "maxStepPx": 5,
+   "maxPhysicsPerFrameMs": 17,
+   "finalX": 942,
+   "wallLeft": 960,
+   "game": 7000,
+   "physics": 1500
+  },
+  "blur": {
+   "gameAtFocus": 1000,
+   "physicsAtFocus": 500,
+   "game": 1533,
+   "physics": 767,
+   "dx": 147
+  },
+  "pqh": {
+   "timerUsed": 833,
+   "physics": 1050,
+   "game": 7600,
+   "pauseTimerDelta": 0,
+   "pausePhysicsDelta": 0,
+   "quizTimerDelta": 0,
+   "maxStepPx": 5,
+   "dx": 202
+  },
+  "errors": []
+ }
+}

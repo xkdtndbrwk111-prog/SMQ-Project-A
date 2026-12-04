@@ -8589,7 +8589,12 @@ async function boot(){
   // (capped at 50 ms so stall residue cannot cause a catch-up burst).
   {const L=ACTIVE_GAME.loop,reset=L.resetDelta.bind(L);
    L.resetDelta=function(){const h=Array.from(this.deltaHistory||[]);reset();
-     for(let i=0;i<h.length;i++)if(h[i]>0)this.deltaHistory[i]=Math.min(50,h[i]);};}
+     for(let i=0;i<h.length;i++)if(h[i]>0)this.deltaHistory[i]=Math.min(50,h[i]);};
+   // A visible but unfocused page (the game iframe after a click on the
+   // parent page, the Maker popup behind the editor) made Phaser clamp every
+   // frame to 16.67 ms: half-speed physics at 30 FPS. Hidden pages are still
+   // paused by Phaser's visibility handling; stalls stay capped at 200 ms.
+   L.blur=function(){};}
   bindResponsiveViewport();
   window.setTimeout(()=>scheduleResponsiveViewport(),120);
 }
