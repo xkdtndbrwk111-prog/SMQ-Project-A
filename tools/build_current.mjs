@@ -115,11 +115,13 @@ if(restricted){
   if(!fs.existsSync(src))throw Error('제한 에셋 파일 없음: '+id+' -> '+t.path);
   restrictedFiles['restricted/industrial/'+t.path]=fs.readFileSync(src);
  }
- // Phase D-1A: HOJA packs described by js/registry/hoja-assets.js (VFX, C01-C07, factory v0.39).
+ // Phase D-1A: HOJA packs described by the asset registry (VFX, C01-C07, factory v0.39).
  // Each is optional here: a missing pack is reported, the build still succeeds.
  const {packStatus,PACK_IDS,LOCAL_ROOT}=await import('./restricted/assets-local.mjs');
  const {loadAssetRegistry}=await import('./registry/asset-packs.mjs');
- const assetReg=loadAssetRegistry(fs.readFileSync(path.join(source,'js/registry/hoja-assets.js'),'utf8'));
+ // R4: hashes live in the FULL registry (tools only); the shipped runtime registry must list the same ids.
+ const assetReg=loadAssetRegistry(fs.readFileSync(path.resolve(source,'../../tools/registry/hoja-assets-full.js'),'utf8'));
+ {const rt=loadAssetRegistry(fs.readFileSync(path.join(source,'js/registry/hoja-assets.js'),'utf8'));if(rt.profile!=='runtime'||assetReg.profile!=='full'||rt.ids().join()!==assetReg.ids().join())throw Error('런타임/전체 에셋 레지스트리 불일치: node tools/registry/build_asset_meta.mjs <HOJA-GAME-ASSETS>');}
  for(const pack of PACK_IDS){
   const st=packStatus(pack,assetReg);
   restrictedPacks[pack]=st.installed?{installed:true,files:Object.keys(st.files).length}:{installed:false,reason:st.reason};

@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const ASSETS_JS = path.join(root, 'web/current/js/registry/hoja-assets.js');
+// R4: full metadata (hashes, licence class/source, retired paths, canon notes) for tools/tests only.
+export const FULL_JS = path.join(root, 'tools/registry/hoja-assets-full.js');
 export const LICENSES_JSON = path.join(root, 'tools/registry/asset-licenses.json');
 export const INVENTORY_JSON = path.join(root, 'tools/registry/restricted-inventory.json');
 export const LOCAL_ROOT = path.join(root, '.local-restricted');
@@ -29,8 +31,8 @@ export function manifestFiles(assets, pack) {
   return new Map(list.map((f) => [f.path, { sha256: f.sha256, bytes: f.bytes }]));
 }
 
-/** Load window.HOJA_ASSETS from source (default: the committed file) under node:vm. */
-export function loadAssetRegistry(source = fs.readFileSync(ASSETS_JS, 'utf8'), env = {}) {
+/** Load window.HOJA_ASSETS from source (default: the committed FULL registry) under node:vm. */
+export function loadAssetRegistry(source = fs.readFileSync(FULL_JS, 'utf8'), env = {}) {
   const ctx = { window: { ...env } };
   vm.createContext(ctx);
   vm.runInContext(source, ctx, { filename: 'hoja-assets.js' });

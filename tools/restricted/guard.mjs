@@ -22,8 +22,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const INVENTORY = path.join(root, 'verification/phaseA/industrial-inventory.json');
 const PACK_INVENTORY = path.join(root, 'tools/registry/restricted-inventory.json');
-// The only output file allowed to name the retired paths: the registry that declares them retired.
-const RETIRED_DECLARATION = 'js/registry/hoja-assets.js';
+// The only file allowed to name the retired paths: the registry that declares them retired.
+// R4: that table is in the FULL registry (tools only, never in a build); the shipped runtime
+// registry js/registry/hoja-assets.js has no exemption.
+const RETIRED_DECLARATION = 'tools/registry/hoja-assets-full.js';
 
 function packInventory() {
   if (!fs.existsSync(PACK_INVENTORY)) throw Error('restricted pack inventory missing: ' + PACK_INVENTORY);
@@ -77,7 +79,7 @@ export function checkNoRestricted(entries, { allowRestricted = false } = {}) {
       const text = bytes.toString('utf8');
       if (!allowRestricted) for (const re of HOOK_PATTERNS) if (re.test(text)) problems.push(`${name}: 로컬 제한 에셋 연결 코드 (${re.source})`);
       // Retired assets (replaced by P23/P34/P35/P39/P42/P43/P45/P46/P43_ground) must never be referenced,
-      // in any build. The registry names each exactly once in its `retired` table.
+      // in any build. The full registry (tools only) names each exactly once in its `retired` table.
       for (const [p, s] of retired) {
         const n = text.split(s).length - 1;
         if (n && !(name === RETIRED_DECLARATION && s === p && n === 1)) problems.push(`${name}: 폐기된 에셋 경로 참조 (${p})`);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Phase D-1A: explicit local install of the restricted HOJA packs used by the
-// asset metadata registry (web/current/js/registry/hoja-assets.js).
+// asset metadata registry (full profile: tools/registry/hoja-assets-full.js).
 //
 //   node tools/restricted/assets-local.mjs install <HOJA-GAME-ASSETS> [vfx,common,factory]
 //   node tools/restricted/assets-local.mjs status

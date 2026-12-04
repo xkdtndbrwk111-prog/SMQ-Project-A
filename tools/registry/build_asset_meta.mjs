@@ -20,7 +20,7 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { PACKS, PACK_IDS, ASSETS_JS, LICENSES_JSON, INVENTORY_JSON, root, sha256, manifestFiles, loadAssetRegistry, gitHead, resolveAssetsDir } from './asset-packs.mjs';
+import { PACKS, PACK_IDS, ASSETS_JS, FULL_JS, LICENSES_JSON, INVENTORY_JSON, root, sha256, manifestFiles, loadAssetRegistry, gitHead, resolveAssetsDir } from './asset-packs.mjs';
 const REVIEW_JSON = path.join(root, 'tools/registry/asset-meta-review.json');
 
 // ---------------------------------------------------------------------------
@@ -570,26 +570,68 @@ export function generate(assets) {
     for (const k of ['effect', 'grid', 'canon']) if (e[k] !== undefined) c[k] = e[k];
     return c;
   });
-  const lines = ['  const DATA = {'];
-  const keys = Object.keys(data);
-  keys.forEach((k, i) => {
-    const last = i === keys.length - 1 ? '' : ',';
-    if (k === 'files' || k === 'entries') { lines.push(`    ${k}: [`); data[k].forEach((e, j) => lines.push('      ' + JSON.stringify(e) + (j === data[k].length - 1 ? '' : ','))); lines.push('    ]' + last); }
-    else lines.push(`    ${k}: ${JSON.stringify(data[k])}${last}`);
-  });
-  lines.push('  };');
-  const block = lines.join('\n');
-  must(!/restricted\//.test(block), 'browser data must not contain restricted/ paths');
+  // R4 (D-2): two profiles from this one generation. `full` keeps hashes, sizes in
+  // bytes, licence class/source, retired paths and canon notes for tools and tests
+  // (tools/registry/hoja-assets-full.js, never shipped). `runtime` keeps only what
+  // the engine reads (ids, served path, sheet size, frames, anchor, loop, opacity,
+  // rotation, scale, flip, layer, emissive, quality, effect/grid, distribution).
+  const dataFull = { schema: data.schema, profile: 'full', ...data };
+  const distIdx = (rule) => VOCAB.distributions.indexOf(licTable[rule].distribution);
+  const dataRuntime = {
+    schema: data.schema, profile: 'runtime',
+    source: { generator: data.source.generator, assetRepoCommit: data.source.assetRepoCommit },
+    fields: data.fields, vocab: data.vocab, themeAliases: data.themeAliases, engineThemes: data.engineThemes,
+    packs: Object.fromEntries(Object.entries(data.packs).map(([k, p]) => [k, k === 'vfx' ? { publicBase: p.publicBase, effects: p.effects, notActivated: p.notActivated } : { publicBase: p.publicBase }])),
+    dirs: data.dirs,
+    files: srcList.map((s) => { const f = files[s]; return [dirs.indexOf(dirOf(s)), s.slice(dirOf(s).length), f[2], f[3], distIdx(f[4])]; }),
+    // [id, kindIdx, qualityIdx, layerIdx, flipIdx, variants, optional-fields?] (vocab indices)
+    entries: data.entries.map((c) => {
+      const r = { ...c }; delete r.canon;
+      const t = [c.id, VOCAB.kinds.indexOf(c.kind), VOCAB.qualities.indexOf(c.quality), VOCAB.layers.indexOf(c.layer), VOCAB.flips.indexOf(c.flip), c.variants];
+      for (const k of ['id', 'kind', 'quality', 'layer', 'flip', 'variants']) delete r[k];
+      if (Object.keys(r).length) t.push(r);
+      must(t.slice(1, 5).every((n) => n >= 0), 'runtime vocab index for ' + c.id);
+      return t;
+    })
+  };
+  const blockOf = (d) => {
+    const lines = ['  const DATA = {'];
+    const keys = Object.keys(d);
+    keys.forEach((k, i) => {
+      const last = i === keys.length - 1 ? '' : ',';
+      if (k === 'files' || k === 'entries') { lines.push(`    ${k}: [`); d[k].forEach((e, j) => lines.push('      ' + JSON.stringify(e) + (j === d[k].length - 1 ? '' : ','))); lines.push('    ]' + last); }
+      else lines.push(`    ${k}: ${JSON.stringify(d[k])}${last}`);
+    });
+    lines.push('  };');
+    return lines.join('\n');
+  };
+  const block = blockOf(dataFull), runtimeBlock = blockOf(dataRuntime);
+  must(!/restricted\//.test(block) && !/restricted\//.test(runtimeBlock), 'browser data must not contain restricted/ paths');
   const current = fs.readFileSync(ASSETS_JS, 'utf8');
   const re = /(  \/\/ @generated-begin[^\n]*\n)[\s\S]*?(\n  \/\/ @generated-end)/;
   must(re.test(current), 'generated markers missing in hoja-assets.js');
-  const assetsJs = current.replace(re, (_, a, b) => a + block + b);
-  const reg = loadAssetRegistry(assetsJs);
-  const errors = reg.validate();
-  must(errors.length === 0, 'HOJA_ASSETS.validate(): ' + errors.slice(0, 10).join(' | '));
-  for (const p of Object.keys(retired)) must(assetsJs.split(p).length === 2, 'retired path must appear exactly once: ' + p);
+  const fullJs = current.replace(re, (_, a, b) => a + block + b);
+  const assetsJs = current.replace(re, (_, a, b) => a + runtimeBlock + b);
+  const reg = loadAssetRegistry(fullJs), rt = loadAssetRegistry(assetsJs);
+  const errors = reg.validate(), rtErrors = rt.validate();
+  must(errors.length === 0, 'HOJA_ASSETS(full).validate(): ' + errors.slice(0, 10).join(' | '));
+  must(rtErrors.length === 0, 'HOJA_ASSETS(runtime).validate(): ' + rtErrors.slice(0, 10).join(' | '));
+  // The runtime profile must answer every runtime question exactly like the full one.
+  for (const id of reg.ids()) {
+    const a = reg.get(id), b = rt.get(id);
+    must(!!b, 'runtime registry lost id ' + id);
+    for (const k of ['pack', 'theme', 'kind', 'defaultVariant', 'frame', 'anchor', 'anchorUnit', 'loop', 'opacity', 'rotation', 'scale', 'flip', 'layer', 'emissive', 'quality', 'required', 'effect', 'grid'])
+      must(JSON.stringify(a[k]) === JSON.stringify(b[k]), `runtime ${id}.${k} differs from full`);
+    must(a.license.distribution === b.license.distribution, `runtime ${id} distribution differs`);
+    for (const [n, v] of Object.entries(a.variants)) {
+      must(v.src === b.variants[n]?.src && JSON.stringify(v.size) === JSON.stringify(b.variants[n].size), `runtime ${id}/${n} src/size differs`);
+      if (a.frame) for (let k = 0; k < a.frame.count; k++) must(JSON.stringify(reg.frameRect(id, k, n)) === JSON.stringify(rt.frameRect(id, k, n)), `runtime ${id}/${n} frame ${k} differs`);
+    }
+  }
+  must(rt.ids().length === reg.ids().length, 'runtime/full id count');
+  for (const p of Object.keys(retired)) { must(fullJs.split(p).length === 2, 'retired path must appear exactly once: ' + p); must(!assetsJs.includes(p), 'retired path in runtime registry: ' + p); }
   const review = { schema: 'hoja-asset-meta-review-v1', generatedBy: 'tools/registry/build_asset_meta.mjs', purpose: 'Provenance notes per logical id (derivations, rule used, canon gaps). Tool-side only; not shipped to browsers.', notes: Object.fromEntries(Object.keys(notesById).sort().map((k) => [k, notesById[k]])) };
-  return { assetsJs, inventoryJson: lineJson(inventory, 'files'), reviewJson: lineJson(review, 'notes'), stats: { entries: entries.length, files: Object.keys(files).length, bytes: Buffer.byteLength(assetsJs) }, srcAsset };
+  return { assetsJs, fullJs, inventoryJson: lineJson(inventory, 'files'), reviewJson: lineJson(review, 'notes'), stats: { entries: entries.length, files: Object.keys(files).length, bytes: Buffer.byteLength(assetsJs), fullBytes: Buffer.byteLength(fullJs) }, srcAsset };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -597,13 +639,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const assets = resolveAssetsDir(args.find((a) => !a.startsWith('--')));
   if (!fs.existsSync(path.join(assets, PACKS.vfx.manifest))) { console.error('HOJA-GAME-ASSETS not found: pass its path or set HOJA_ASSETS_DIR'); process.exit(2); }
   const out = generate(assets);
-  const targets = [[ASSETS_JS, out.assetsJs], [INVENTORY_JSON, out.inventoryJson], [REVIEW_JSON, out.reviewJson]];
+  const targets = [[ASSETS_JS, out.assetsJs], [FULL_JS, out.fullJs], [INVENTORY_JSON, out.inventoryJson], [REVIEW_JSON, out.reviewJson]];
   if (check) {
     const stale = targets.filter(([f, t]) => !fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== t).map(([f]) => path.relative(root, f));
     if (stale.length) { console.error('STALE (run node tools/registry/build_asset_meta.mjs <HOJA-GAME-ASSETS>): ' + stale.join(', ')); process.exit(1); }
     console.log(`PASS asset metadata is current (${out.stats.entries} entries, ${out.stats.files} files)`);
   } else {
     for (const [f, t] of targets) fs.writeFileSync(f, t);
-    console.log(`wrote ${out.stats.entries} entries / ${out.stats.files} files (hoja-assets.js ${out.stats.bytes} bytes) + restricted inventory`);
+    console.log(`wrote ${out.stats.entries} entries / ${out.stats.files} files (runtime hoja-assets.js ${out.stats.bytes} bytes, full ${out.stats.fullBytes} bytes) + restricted inventory`);
   }
 }

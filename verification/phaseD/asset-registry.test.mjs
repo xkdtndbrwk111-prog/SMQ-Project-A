@@ -43,11 +43,16 @@ test('generator --check: committed registry and inventory match the asset manife
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hoja-meta-'));
   try {
     for (const d of ['web/current/js/registry', 'tools/registry', 'web/current/assets/gimmicks', 'web/current/assets/monsters']) fs.cpSync(path.join(repo, d), path.join(tmp, d), { recursive: true });
-    const f = path.join(tmp, 'web/current/js/registry/hoja-assets.js');
-    fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('"id":"vfx:P17"', '"id":"vfx:P17x"'));
-    const s = spawnSync(process.execPath, ['tools/registry/build_asset_meta.mjs', '--check', assets], { cwd: tmp, encoding: 'utf8' });
-    assert.equal(s.status, 1);
-    assert.match(s.stderr, /STALE/);
+    // R4: both generated profiles are checked (full: tools/registry, runtime: web/current).
+    for (const [rel, from, to] of [['tools/registry/hoja-assets-full.js', '"id":"vfx:P17"', '"id":"vfx:P17x"'], ['web/current/js/registry/hoja-assets.js', '["vfx:P17",', '["vfx:P17x",']]) {
+      const f = path.join(tmp, rel), orig = fs.readFileSync(f, 'utf8');
+      assert.ok(orig.includes(from), rel + ' ' + from);
+      fs.writeFileSync(f, orig.replace(from, to));
+      const s = spawnSync(process.execPath, ['tools/registry/build_asset_meta.mjs', '--check', assets], { cwd: tmp, encoding: 'utf8' });
+      assert.equal(s.status, 1, rel);
+      assert.match(s.stderr, new RegExp('STALE.*' + path.basename(rel).replace('.', '\\.')));
+      fs.writeFileSync(f, orig);
+    }
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
@@ -74,8 +79,8 @@ test('HOJA_ASSETS: deep-frozen, valid, every entry carries the full schema', () 
   assert.equal([...srcs].filter((s) => s.startsWith('vfx/')).length, 81);
   assert.equal([...srcs].filter((s) => s.startsWith('common/')).length, 199);
   assert.equal([...srcs].filter((s) => s.startsWith('factory/')).length, 301);
-  // A broken registry is rejected by validate().
-  const src = fs.readFileSync(path.join(repo, 'web/current/js/registry/hoja-assets.js'), 'utf8');
+  // A broken registry is rejected by validate() (full profile; runtime below).
+  const src = fs.readFileSync(path.join(repo, 'tools/registry/hoja-assets-full.js'), 'utf8');
   const bad = (from, to) => { assert.ok(src.includes(from), from); return loadAssetRegistry(src.replace(from, to)).validate(); };
   assert.ok(bad('"id":"vfx:P17","kind":"effect","quality":"essential"', '"id":"vfx:P17","kind":"effect","quality":"shiny"').length > 0);
   assert.ok(bad('"id":"vfx:P43_ground"', '"id":"vfx:P43_groundX"').length > 0);
@@ -158,7 +163,7 @@ test('licence table: per-file classes, nothing public_approved yet', () => {
   assert.equal(A.url('vfx:P17'), null);
   assert.equal(A.packAvailable('vfx'), false);
   // Approving a class later is a data change only: the same code then serves it from the public base.
-  const src = fs.readFileSync(path.join(repo, 'web/current/js/registry/hoja-assets.js'), 'utf8');
+  const src = fs.readFileSync(path.join(repo, 'tools/registry/hoja-assets-full.js'), 'utf8');
   const from = '"vfx-pvfx":{"class":"cc0-derived","source":"PVFX Foundry 1.0.0 (CC0 1.0) with HOJA palette/crop edits; pixelfx toolkit MIT notice","distribution":"public_candidate"}';
   assert.ok(src.includes(from));
   const B = loadAssetRegistry(src.replace(from, from.replace('public_candidate', 'public_approved')));
@@ -194,11 +199,16 @@ test('leak guard: planted restricted bytes, hook text and retired paths are dete
     assert.ok(checkNoRestricted([['js/x.js', Buffer.from(`load('${p}')`)]]).length > 0, p);
     assert.ok(checkNoRestricted([['js/x.js', Buffer.from(`load('${encodeURI(p)}')`)]], { allowRestricted: true }).length > 0, p);
   }
-  // The registry may name each retired path once (its `retired` table), not more.
-  const reg = fs.readFileSync(path.join(repo, 'web/current/js/registry/hoja-assets.js'));
-  deq(checkNoRestricted([['js/registry/hoja-assets.js', reg]]), []);
-  assert.ok(checkNoRestricted([['js/registry/hoja-assets.js', Buffer.concat([reg, Buffer.from('\n// ' + retiredPaths()[0])])]]).length > 0);
+  // The FULL registry (tools only) may name each retired path once (its `retired` table), not more.
+  const reg = fs.readFileSync(path.join(repo, 'tools/registry/hoja-assets-full.js'));
+  deq(checkNoRestricted([['tools/registry/hoja-assets-full.js', reg]]), []);
+  assert.ok(checkNoRestricted([['tools/registry/hoja-assets-full.js', Buffer.concat([reg, Buffer.from('\n// ' + retiredPaths()[0])])]]).length > 0);
   assert.ok(checkNoRestricted([['js/other.js', reg]]).length > 0, 'retired table copied elsewhere');
+  assert.ok(checkNoRestricted([['js/registry/hoja-assets.js', reg]]).length > 0, 'full table shipped as the runtime registry');
+  // R4: the shipped runtime registry names no retired path at all.
+  const rt = fs.readFileSync(path.join(repo, 'web/current/js/registry/hoja-assets.js'));
+  deq(checkNoRestricted([['js/registry/hoja-assets.js', rt]]), []);
+  assert.ok(checkNoRestricted([['js/registry/hoja-assets.js', Buffer.concat([rt, Buffer.from('\n// ' + retiredPaths()[0])])]]).length > 0);
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hoja-guard-d1-'));
   try {
@@ -324,8 +334,12 @@ test('browser: restricted build serves restricted/vfx/P17_* and HOJA_ASSETS vali
     await page.goto(origin + '/maker-compat.html');
     await page.waitForFunction(() => !!window.HOJA_REGISTRY);
     await page.addScriptTag({ url: 'js/registry/hoja-assets.js' });
-    const r = await page.evaluate(() => ({ errors: window.HOJA_ASSETS.validate(), url: window.HOJA_ASSETS.url('vfx:P17', 'strict'), lit: window.HOJA_ASSETS.url('vfx:P17', 'lit'), sha: window.HOJA_ASSETS.get('vfx:P17').variants.strict.sha256, vfx: window.HOJA_ASSETS.packAvailable('vfx'), industrial: window.HOJA_REGISTRY.packInstalled('industrial') }));
+    const r = await page.evaluate(() => ({ errors: window.HOJA_ASSETS.validate(), url: window.HOJA_ASSETS.url('vfx:P17', 'strict'), lit: window.HOJA_ASSETS.url('vfx:P17', 'lit'), profile: window.HOJA_ASSETS.profile, pageSha: window.HOJA_ASSETS.get('vfx:P17').variants.strict.sha256 ?? null, vfx: window.HOJA_ASSETS.packAvailable('vfx'), industrial: window.HOJA_REGISTRY.packInstalled('industrial') }));
     deq(r.errors, []);
+    // R4: the page has the runtime profile (no hashes); bytes are checked against the full registry.
+    assert.equal(r.profile, 'runtime'); assert.equal(r.pageSha, null);
+    r.sha = A.get('vfx:P17').variants.strict.sha256;
+    assert.match(r.sha, /^[0-9a-f]{64}$/);
     assert.equal(r.url, 'restricted/vfx/P17_melee_hit_strict.png');
     assert.equal(r.vfx, true);
     assert.equal(r.industrial, true, 'industrial hook unchanged');
@@ -335,7 +349,7 @@ test('browser: restricted build serves restricted/vfx/P17_* and HOJA_ASSETS vali
     for (const id of ['common:c06/saw/forest', 'factory:scene/conv1']) {
       const u = await page.evaluate((i) => window.HOJA_ASSETS.url(i), id);
       if (u === null) continue; // pack not installed
-      const want = await page.evaluate((i) => window.HOJA_ASSETS.variant(i).sha256, id);
+      const want = A.variant(id).sha256;
       deq(await hashInPage(page, u), { status: 200, sha256: want }, id);
     }
     deq(errors, []);
