@@ -1,0 +1,223 @@
+{
+ "runtime": {
+  "quality": {
+   "transitions": 1,
+   "downs": 1,
+   "ups": 0,
+   "excludedFrames": 35,
+   "sampledFrames": 50,
+   "profileSwitches": 0,
+   "lockedAt": null,
+   "history": [
+    {
+     "t": 5051,
+     "from": "high",
+     "to": "low",
+     "reason": "fps<25 2s",
+     "profile": 60
+    }
+   ],
+   "level": "low",
+   "mode": "auto",
+   "profile": 60,
+   "locked": false,
+   "windowFps": null,
+   "refresh": {
+    "intervalMs": 51.66,
+    "hz": 19
+   },
+   "upBlockedUntil": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "monitor": {
+   "frames": 76,
+   "fps": 19.2,
+   "meanMs": 52.04,
+   "p50Ms": 51.7,
+   "p95Ms": 61.7,
+   "p99Ms": 61.7,
+   "maxMs": 61.7
+  },
+  "totals": {
+   "frames": 76,
+   "excluded": 9,
+   "excludedBy": {
+    "loading": 9
+   },
+   "stalls50": 47,
+   "stalls100": 0,
+   "stalls250": 0,
+   "longestLowStreakMs": 3955,
+   "lastExcluded": false
+  },
+  "pool": {
+   "pools": {},
+   "created": 0,
+   "reused": 0,
+   "released": 0,
+   "overCap": 0
+  },
+  "vfx": {
+   "played": 0,
+   "missingMeta": 0,
+   "missingTexture": 0,
+   "loading": 0,
+   "released": 0
+  },
+  "weather": {
+   "total": 26,
+   "visible": 10
+  },
+  "lampMode": 2,
+  "children": 78,
+  "textures": 151,
+  "tweens": 7
+ },
+ "levels": {
+  "high": {
+   "weatherVisible": 26,
+   "lampMode": 0,
+   "burstObjects": 30,
+   "dustObjects": 120
+  },
+  "medium": {
+   "weatherVisible": 18,
+   "lampMode": 1,
+   "burstObjects": 30,
+   "dustObjects": 85
+  },
+  "low": {
+   "weatherVisible": 10,
+   "lampMode": 2,
+   "burstObjects": 30,
+   "dustObjects": 60
+  },
+  "minimal": {
+   "weatherVisible": 4,
+   "lampMode": 2,
+   "burstObjects": 30,
+   "dustObjects": 30
+  }
+ },
+ "pause": {
+  "before": "high",
+  "after": "high",
+  "excluded": {
+   "loading": 5,
+   "pause": 154
+  },
+  "wallMs": 8005,
+  "transitionsBefore": 0,
+  "transitionsAfter": 0
+ },
+ "pool": {
+  "start": {
+   "children": 198,
+   "tweens": 8,
+   "pool": {
+    "created": 120,
+    "reused": 0,
+    "released": 120,
+    "overCap": 0,
+    "pools": {
+     "rect": {
+      "live": 0,
+      "free": 120,
+      "cap": 384
+     }
+    }
+   }
+  },
+  "end": {
+   "children": 201,
+   "tweens": 7
+  },
+  "pool": {
+   "created": 120,
+   "reused": 1200,
+   "released": 1320,
+   "overCap": 0,
+   "pools": {
+    "rect": {
+     "live": 0,
+     "free": 120,
+     "cap": 384
+    }
+   }
+  },
+  "endKinds": {
+   "TileSprite:thAutDistant": 1,
+   "TileSprite:thAutRow2": 1,
+   "TileSprite:thAutRow1": 1,
+   "TileSprite:thAutPiles": 1,
+   "TileSprite:thAutTrees": 1,
+   "TileSprite:thAutLeafTop": 1,
+   "Image:hojaStreetLampOff": 7,
+   "Rectangle:": 28,
+   "Image:hojaV2Solid_0_0_0": 1,
+   "Image:hojaV2Solid_0_1_64:hidden": 1,
+   "Image:hojaV2Solid_0_2_128:hidden": 1,
+   "Sprite:hoja_SLEEP_0": 1,
+   "Sprite:hoja_eyes_IDLE:hidden": 1,
+   "Sprite:hojaLamp_IDLE:hidden": 1,
+   "Text:2e90ec90-a72f-45ed-a056-1fa460ffb32d": 1,
+   "Text:2b085ab1-0652-4263-8480-32a0483ebe31": 1,
+   "Text:dcfc6477-9814-41a5-96d3-41d5d76877d5": 1,
+   "Rectangle::pool:hidden": 120,
+   "Image:hojaStreetLampWarmGlowV39:hidden": 7,
+   "Image:hojaHintLight24": 7,
+   "Rectangle::hidden": 2,
+   "Text:3d22ff28-9c87-454f-b4ca-76c7d37d2e57:hidden": 1,
+   "Text:dfd47694-02f3-4aa4-a2a5-d95b753831df:hidden": 1,
+   "Text:dd6eaef4-552a-48c1-b81c-ee2b80b1904f:hidden": 1,
+   "Text:4052afff-9b54-49d6-92ea-f2020f44ddf7:hidden": 1,
+   "Text:2227dec3-5048-4768-809f-32ba8b87d556:hidden": 1,
+   "Text:764fabdf-f9a3-4df7-9774-375f14ecdf8b:hidden": 1,
+   "Text:ff33451f-febd-4624-8eed-89d173194736:hidden": 1,
+   "Text:17b5d0ed-5934-481d-8768-ead6667230f5:hidden": 1,
+   "Text:31620009-9950-44a7-ba78-1363f5ed6e44:hidden": 1,
+   "Text:43ffc3fa-7dde-451a-a96d-02217bb26469:hidden": 1,
+   "Text:cf8c09fb-244f-4309-8173-1dff7a68e0cf:hidden": 1,
+   "Text:e011de15-898c-4de9-a527-a51cbd4cac0e": 1,
+   "Text:f8bb3e02-665c-4538-8091-5fe52fbfb96c": 1,
+   "Text:450e8217-8c31-4d65-b267-00796c2ce17e": 1,
+   "Text:3c022485-834a-4ecf-8da1-6f461cca3c51": 1
+  }
+ },
+ "renderRate": {
+  "hz60": {
+   "frames": 102,
+   "game": 1700,
+   "physics": 1700,
+   "dx": 429,
+   "physicsAt1000": 1000,
+   "xAt1000": 248,
+   "firstMoveGameMs": 33,
+   "errors": []
+  },
+  "hz30": {
+   "frames": 52,
+   "game": 1733,
+   "physics": 1733,
+   "dx": 437,
+   "physicsAt1000": 1000,
+   "xAt1000": 244,
+   "firstMoveGameMs": 67,
+   "errors": []
+  },
+  "hz30PhaserDefaults": {
+   "frames": 51,
+   "game": 1700,
+   "physics": 850,
+   "dx": 214,
+   "physicsAt1000": 500,
+   "xAt1000": 122,
+   "firstMoveGameMs": 67,
+   "errors": []
+  }
+ }
+}

@@ -1,0 +1,199 @@
+{
+ "readers": [
+  "arcade.html",
+  "js/audio/sound-mixer.js"
+ ],
+ "arcadeNames": [
+  "bgAnimation",
+  "decorParticles",
+  "moveDust",
+  "splash"
+ ],
+ "levels": {
+  "high": {
+   "level": "high",
+   "bodies": 5,
+   "staticBodies": 4,
+   "colliders": 13,
+   "enemies": 1,
+   "hud": true,
+   "aiFrames": 391,
+   "heroEnd": [
+    1206,
+    459,
+    true
+   ],
+   "deaths": 1,
+   "aiDiffFrom1st": -1,
+   "heroDiffFrom1st": -1,
+   "heroGapPx": 0,
+   "aiGapPx": 0,
+   "aiEnd": [
+    [
+     899.3,
+     423.1
+    ],
+    [
+     522.7,
+     462
+    ],
+    [
+     996.7,
+     463
+    ],
+    [
+     761.1,
+     464
+    ]
+   ]
+  },
+  "high2": {
+   "level": "high",
+   "bodies": 5,
+   "staticBodies": 4,
+   "colliders": 13,
+   "enemies": 1,
+   "hud": true,
+   "aiFrames": 391,
+   "heroEnd": [
+    1206,
+    459,
+    true
+   ],
+   "deaths": 1,
+   "aiDiffFrom1st": -1,
+   "heroDiffFrom1st": -1,
+   "heroGapPx": 0,
+   "aiGapPx": 0,
+   "aiEnd": [
+    [
+     899.3,
+     423.1
+    ],
+    [
+     522.7,
+     462
+    ],
+    [
+     996.7,
+     463
+    ],
+    [
+     761.1,
+     464
+    ]
+   ]
+  },
+  "medium": {
+   "level": "medium",
+   "bodies": 5,
+   "staticBodies": 4,
+   "colliders": 13,
+   "enemies": 1,
+   "hud": true,
+   "aiFrames": 391,
+   "heroEnd": [
+    1206,
+    459,
+    true
+   ],
+   "deaths": 1,
+   "aiDiffFrom1st": -1,
+   "heroDiffFrom1st": -1,
+   "heroGapPx": 0,
+   "aiGapPx": 0,
+   "aiEnd": [
+    [
+     899.3,
+     423.1
+    ],
+    [
+     522.7,
+     462
+    ],
+    [
+     996.7,
+     463
+    ],
+    [
+     761.1,
+     464
+    ]
+   ]
+  },
+  "low": {
+   "level": "low",
+   "bodies": 5,
+   "staticBodies": 4,
+   "colliders": 13,
+   "enemies": 1,
+   "hud": true,
+   "aiFrames": 391,
+   "heroEnd": [
+    1206,
+    459,
+    true
+   ],
+   "deaths": 1,
+   "aiDiffFrom1st": -1,
+   "heroDiffFrom1st": -1,
+   "heroGapPx": 0,
+   "aiGapPx": 0,
+   "aiEnd": [
+    [
+     899.3,
+     423.1
+    ],
+    [
+     522.7,
+     462
+    ],
+    [
+     996.7,
+     463
+    ],
+    [
+     761.1,
+     464
+    ]
+   ]
+  },
+  "minimal": {
+   "level": "minimal",
+   "bodies": 5,
+   "staticBodies": 4,
+   "colliders": 13,
+   "enemies": 1,
+   "hud": true,
+   "aiFrames": 391,
+   "heroEnd": [
+    1206,
+    459,
+    true
+   ],
+   "deaths": 1,
+   "aiDiffFrom1st": -1,
+   "heroDiffFrom1st": -1,
+   "heroGapPx": 0,
+   "aiGapPx": 0,
+   "aiEnd": [
+    [
+     899.3,
+     423.1
+    ],
+    [
+     522.7,
+     462
+    ],
+    [
+     996.7,
+     463
+    ],
+    [
+     761.1,
+     464
+    ]
+   ]
+  }
+ }
+}

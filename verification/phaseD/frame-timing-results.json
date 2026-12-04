@@ -8,25 +8,25 @@
     "MARTIAN"
    ],
    "pathPx": [
-    325,
-    227,
-    85
+    329,
+    232,
+    89
    ],
    "end": [
     [
-     2950.8,
-     414.6
+     2956.6,
+     416.2
     ],
     [
-     2683.7,
+     2688.4,
      462
     ],
     [
-     3101.3,
+     3105.3,
      463
     ]
    ],
-   "game": 2000,
+   "game": 2050,
    "hero": [
     2560,
     459
@@ -34,7 +34,7 @@
   },
   "run": {
    "game": 1500,
-   "physics": 1500,
+   "physics": 1483,
    "timer": 1500,
    "startMs": 100,
    "d500": 75,
@@ -50,7 +50,7 @@
    "air": 500
   },
   "fall": {
-   "landPhysicsMs": 500,
+   "landPhysicsMs": 483,
    "dropPx": 225
   },
   "stall": {
@@ -59,18 +59,18 @@
    "finalX": 942,
    "wallLeft": 960,
    "game": 7000,
-   "physics": 3000
+   "physics": 2983
   },
   "blur": {
    "gameAtFocus": 1000,
-   "physicsAtFocus": 1000,
+   "physicsAtFocus": 983.3,
    "game": 1500,
-   "physics": 1500,
+   "physics": 1483,
    "dx": 302
   },
   "pqh": {
    "timerUsed": 1700,
-   "physics": 2100,
+   "physics": 2083,
    "game": 7600,
    "pauseTimerDelta": 0,
    "pausePhysicsDelta": 0,
@@ -89,9 +89,9 @@
     "MARTIAN"
    ],
    "pathPx": [
-    328,
-    230,
-    89
+    327,
+    229,
+    88
    ],
    "end": [
     [
@@ -115,7 +115,7 @@
   },
   "run": {
    "game": 1533,
-   "physics": 1533,
+   "physics": 1517,
    "timer": 1533,
    "startMs": 66.7,
    "d500": 90,
@@ -131,12 +131,12 @@
    "air": 467
   },
   "fall": {
-   "landPhysicsMs": 467,
+   "landPhysicsMs": 450,
    "dropPx": 225
   },
   "stall": {
-   "maxStepPx": 9,
-   "maxPhysicsPerFrameMs": 33,
+   "maxStepPx": 12,
+   "maxPhysicsPerFrameMs": 50,
    "finalX": 942,
    "wallLeft": 960,
    "game": 7000,
@@ -146,8 +146,8 @@
    "gameAtFocus": 1000,
    "physicsAtFocus": 1000,
    "game": 1533,
-   "physics": 1533,
-   "dx": 334
+   "physics": 1517,
+   "dx": 329
   },
   "pqh": {
    "timerUsed": 1667,
@@ -156,7 +156,7 @@
    "pauseTimerDelta": 0,
    "pausePhysicsDelta": 0,
    "quizTimerDelta": 0,
-   "maxStepPx": 9,
+   "maxStepPx": 12,
    "dx": 485
   },
   "errors": []
@@ -170,21 +170,21 @@
     "MARTIAN"
    ],
    "pathPx": [
-    330,
-    229,
+    327,
+    231,
     90
    ],
    "end": [
     [
-     2953.7,
-     416.2
+     2950.8,
+     414.9
     ],
     [
-     2696.9,
+     2692.5,
      462
     ],
     [
-     3105.3,
+     3104,
      463
     ]
    ],
@@ -196,7 +196,7 @@
   },
   "run": {
    "game": 1511,
-   "physics": 1517,
+   "physics": 1500,
    "timer": 1511,
    "startMs": 66.7,
    "d500": 98,
@@ -208,11 +208,11 @@
    "air": 700
   },
   "hop": {
-   "peak": 80,
-   "air": 483
+   "peak": 74,
+   "air": 467
   },
   "fall": {
-   "landPhysicsMs": 450,
+   "landPhysicsMs": 433,
    "dropPx": 225
   },
   "stall": {
@@ -227,12 +227,12 @@
    "gameAtFocus": 1000,
    "physicsAtFocus": 1000,
    "game": 1511,
-   "physics": 1517,
+   "physics": 1500,
    "dx": 332
   },
   "pqh": {
    "timerUsed": 1711,
-   "physics": 2117,
+   "physics": 2100,
    "game": 7600,
    "pauseTimerDelta": 0,
    "pausePhysicsDelta": 0,
@@ -251,34 +251,34 @@
     "MARTIAN"
    ],
    "pathPx": [
-    335,
-    231,
-    92
+    328,
+    232,
+    91
    ],
    "end": [
     [
-     2958,
-     420.1
+     2950.8,
+     414.9
     ],
     [
-     2699.2,
+     2695.3,
      462
     ],
     [
-     3107.3,
+     3104,
      463
     ]
    ],
-   "game": 2016.7,
+   "game": 2000,
    "hero": [
     2560,
     459
    ]
   },
   "run": {
-   "game": 1500,
+   "game": 1517,
    "physics": 1500,
-   "timer": 1500,
+   "timer": 1517,
    "startMs": 50,
    "d500": 92,
    "d1000": 218,
@@ -289,11 +289,11 @@
    "air": 700
   },
   "hop": {
-   "peak": 74,
-   "air": 467
+   "peak": 80,
+   "air": 483
   },
   "fall": {
-   "landPhysicsMs": 433,
+   "landPhysicsMs": 417,
    "dropPx": 225
   },
   "stall": {
@@ -302,14 +302,14 @@
    "finalX": 942,
    "wallLeft": 960,
    "game": 7017,
-   "physics": 3017
+   "physics": 3000
   },
   "blur": {
    "gameAtFocus": 1000,
-   "physicsAtFocus": 1000,
-   "game": 1500,
+   "physicsAtFocus": 983.3,
+   "game": 1517,
    "physics": 1500,
-   "dx": 327
+   "dx": 332
   },
   "pqh": {
    "timerUsed": 1700,
@@ -318,8 +318,8 @@
    "pauseTimerDelta": 0,
    "pausePhysicsDelta": 0,
    "quizTimerDelta": 0,
-   "maxStepPx": 5,
-   "dx": 487
+   "maxStepPx": 9,
+   "dx": 491
   },
   "errors": []
  },
@@ -332,21 +332,21 @@
     "MARTIAN"
    ],
    "pathPx": [
-    325,
-    227,
+    327,
+    229,
     88
    ],
    "end": [
     [
-     2950.8,
-     414.5
+     2953.7,
+     414.9
     ],
     [
-     2691.7,
+     2689.7,
      462
     ],
     [
-     3103.3,
+     3104,
      463
     ]
    ],
@@ -358,7 +358,7 @@
   },
   "run": {
    "game": 1533,
-   "physics": 767,
+   "physics": 750,
    "timer": 767,
    "startMs": 100,
    "d500": 92,
@@ -374,7 +374,7 @@
    "air": 400
   },
   "fall": {
-   "landPhysicsMs": 433,
+   "landPhysicsMs": 417,
    "dropPx": 225
   },
   "stall": {
@@ -383,18 +383,18 @@
    "finalX": 942,
    "wallLeft": 960,
    "game": 7000,
-   "physics": 1500
+   "physics": 1483
   },
   "blur": {
    "gameAtFocus": 1000,
-   "physicsAtFocus": 500,
+   "physicsAtFocus": 483.3,
    "game": 1533,
-   "physics": 767,
+   "physics": 750,
    "dx": 147
   },
   "pqh": {
    "timerUsed": 833,
-   "physics": 1050,
+   "physics": 1033,
    "game": 7600,
    "pauseTimerDelta": 0,
    "pausePhysicsDelta": 0,
