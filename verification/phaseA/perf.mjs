@@ -66,7 +66,8 @@ for (let i = 0; i < 9; i++) {
 }
 await game.waitForTimeout(1500);
 const gameHeap10 = await heap(game);
-const out = { label, build: root, quality: process.env.HOJA_PERF_QUALITY || null, d1: d1Frames, frameTail, objects, pool, makerLoadMs, makerHeapMb, firstPlayMs, fps, frameP95Ms: p95, resources, gameHeapAfter1Mb: gameHeap1, gameHeapAfter10Mb: gameHeap10, heapGrowthMb: +(gameHeap10 - gameHeap1).toFixed(2), replayMs: { min: Math.min(...replays), max: Math.max(...replays), mean: Math.round(replays.reduce((a, b) => a + b, 0) / replays.length) }, windows: browser.contexts()[0].pages().length };
+const out = { label, build: path.relative(process.cwd(), root), // relative: no local user paths in committed results
+  quality: process.env.HOJA_PERF_QUALITY || null, d1: d1Frames, frameTail, objects, pool, makerLoadMs, makerHeapMb, firstPlayMs, fps, frameP95Ms: p95, resources, gameHeapAfter1Mb: gameHeap1, gameHeapAfter10Mb: gameHeap10, heapGrowthMb: +(gameHeap10 - gameHeap1).toFixed(2), replayMs: { min: Math.min(...replays), max: Math.max(...replays), mean: Math.round(replays.reduce((a, b) => a + b, 0) / replays.length) }, windows: browser.contexts()[0].pages().length };
 console.log(JSON.stringify(out));
 await browser.close();
 server.close();

@@ -68,7 +68,8 @@ for (let k = 1; k <= minutes * 2; k++) {
 }
 stop = true; await play.catch(() => {});
 const first = samples[0], last = samples.at(-1);
-const out = { label, build: root, quality: process.env.HOJA_PERF_QUALITY || null, minutes, samples,
+const out = { label, build: path.relative(process.cwd(), root), // relative: no local user paths in committed results
+  quality: process.env.HOJA_PERF_QUALITY || null, minutes, samples,
   summary: { fps: [Math.min(...samples.map((s) => s.fps)), Math.max(...samples.map((s) => s.fps))], p99Max: Math.max(...samples.map((s) => s.p99)), stalls100: samples.reduce((a, s) => a + s.stalls100, 0), stalls250: samples.reduce((a, s) => a + s.stalls250, 0),
     heapFirstMb: first.heapMb, heapLastMb: last.heapMb, heapMaxMb: Math.max(...samples.map((s) => s.heapMb)), children: [Math.min(...samples.map((s) => s.children)), Math.max(...samples.map((s) => s.children))], tweens: [Math.min(...samples.map((s) => s.tweens)), Math.max(...samples.map((s) => s.tweens))],
     poolReuseRatio: last.pool && (last.pool.created + last.pool.reused) ? +(last.pool.reused / (last.pool.created + last.pool.reused)).toFixed(3) : null }, errors };

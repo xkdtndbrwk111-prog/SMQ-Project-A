@@ -15,8 +15,8 @@
 | `e778897` | 비포커스(부모 화면 포커스) 중 게임 시간 유지, 20/30/45/60 Hz 합성 시험·실브라우저 프레임 저하 시험 |
 | `c65edcb` | Q16 512×256·세로형·가장자리·메모리, Q17 A→B→A·A→A→B·동일 경로 이미지 교체·텍스처 정리·객체별 애니메이션 속도 |
 | `b24d58e` | 품질 단계별 게임 판정 동일성(정적 감사 + 프레임 단위 동일) |
-| `d83ba9b` | Maker 재시작마다 쌓이던 장면 `destroy` 리스너 누수 수정, 누수 시험, 성능 매트릭스·장시간 데이터 |
-| (이 보고) | 최종 보고서, 최종 회귀 로그 |
+| `dbfd403` | Maker 재시작마다 쌓이던 장면 `destroy` 리스너 누수 수정, 누수 시험, 성능 매트릭스·장시간 데이터 |
+| (이 보고) | 최종 보고서, 최종 회귀 로그, 성능 스크립트 결과 경로 상대화 |
 
 ---
 
@@ -283,6 +283,9 @@ VFX: 현재 정식 게임 경로에서 `HOJA_VFX.play` 호출 0건(D-2부터 연
 - 시험·측정: `verification/phase2c/{audio,fps-quality}.test.mjs`, `verification/phaseA/perf.mjs`, `verification/phaseC/perf-mass.mjs`(선택 옵션 추가, 미설정 시 기존과 같음), `verification/phaseD/*`(시험 13개, 결과 JSON, `perf-longrun.mjs`, `perf-matrix.sh`, `SOUND_REGISTRY.md`, 이 보고서, `regression-final.log`)
 
 ## 8. 브랜치 상태
+
+- **push 전 개인정보 검사에서 발견·조치**: 성능 원자료(`perf-matrix.jsonl`, `perf-longrun-*.json`, `perf-matrix.sh`)에 로컬 절대 경로(macOS 사용자 이름 포함)가 들어 있었음 → push 전 미공개 커밋만 재작성해 상대 경로·`<scratch>`·`<D-0 fb699ee worktree>` 표기로 대체, `perf.mjs`·`perf-longrun.mjs`는 앞으로 상대 경로만 기록. (`perf-matrix.sh`의 자리표시자 경로는 실제 경로로 바꿔 실행.)
+- **이미 공개된 D-0 기록 — 감독 판단 필요**: D-0에서 push된 `verification/phaseC/perf-results.jsonl`에 같은 종류의 로컬 절대 경로(사용자 이름 포함)가 있음. 공개 이력 재작성은 승인 없이 하지 않음 — 현재 파일에서 경로 제거(새 커밋)만 할지, 이력 정리까지 할지 결정 요청.
 
 - `hoja2/phase-d`에 push(작업 백업). develop 병합·main 병합·운영 배포 **미수행**, 감독 승인 대기.
 - 학생 데이터·운영 GAS·Sheets 변경 없음. 인증정보·토큰 커밋 없음.
