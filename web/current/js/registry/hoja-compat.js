@@ -22,11 +22,29 @@
   // Object types the 6101 engine understands (game + Maker, Phase C).
   const OBJECT_TYPES=Object.freeze(['asset','brick','crumble','enemy','gimmick','maker_checkpoint','maker_goal','maker_start','moving','pipe','rising','saw','sinking','spring','trigger','water']);
   const GIMMICK_KINDS=Object.freeze(['saw','pendulum','fan','flame','spike_head','stepping_blocks']);
-  // Features added after 6101. Filled as D-2+ lands each gimmick, e.g.
-  //   'obj:stalactite':{since:6102,essential:true,objectType:'stalactite',label:'종유석'}
-  //   'gimmick:icicle':{since:6102,essential:true,gimmickKind:'icicle',label:'고드름'}
-  // essential=false marks decoration that may be skipped by an older engine.
-  const FEATURES=Object.freeze({});
+  // Feature forms: {objectType} (new object type), {gimmickKind} (new gimmick
+  // kind) or {match(o)} (a new meaning of an existing object's field).
+  const SPIKE_ASSET='Free/Traps/Spikes/Idle.png';
+  // C06-2 v0.4 (approved 2026-12-02): fixed spikes may face up/down/left/right.
+  // Direction = the way the points face (up=floor, down=ceiling, right=left
+  // wall, left=right wall). The existing 16x8 hazard (bottom half of the 16x16
+  // tile) turns with the image in 90-degree steps. No field = 'up' (existing maps).
+  const SPIKE_DIRECTIONS=Object.freeze(['up','down','left','right']);
+  const SPIKE_GEOMETRY=Object.freeze({
+    up:Object.freeze({angle:0,hazard:Object.freeze([0,8,16,8])}),
+    down:Object.freeze({angle:180,hazard:Object.freeze([0,0,16,8])}),
+    right:Object.freeze({angle:90,hazard:Object.freeze([0,0,8,16])}),
+    left:Object.freeze({angle:-90,hazard:Object.freeze([8,0,8,16])})
+  });
+  const isSpike=(o)=>!!o&&o.type==='asset'&&o.assetPath===SPIKE_ASSET;
+  /** 'up'|'down'|'left'|'right' for a spike object, null for anything else or an invalid value. */
+  function spikeDirection(o){if(!isSpike(o))return null;const d=o.spikeDirection===undefined?'up':o.spikeDirection;return SPIKE_DIRECTIONS.includes(d)?d:null;}
+  // Features added after 6101 (D-2+). essential=false marks decoration that an
+  // older engine may skip; essential features raise schemaVersion.
+  const FEATURES=Object.freeze({
+    'prop:spike_direction':Object.freeze({since:6102,essential:true,label:'가시 방향(천장·벽 설치)',
+      match:(o)=>isSpike(o)&&o.spikeDirection!==undefined&&o.spikeDirection!=='up'})
+  });
 
   function maxSchema(features){
     let s=BASE_SCHEMA;for(const f of Object.values(features))if(f.since>s)s=f.since;return s;
@@ -36,6 +54,7 @@
     if(!o)return false;
     if(f.objectType&&o.type===f.objectType)return true;
     if(f.gimmickKind&&o.type==='gimmick'&&o.gimmick&&o.gimmick.kind===f.gimmickKind)return true;
+    if(typeof f.match==='function'&&f.match(o))return true;
     return false;
   }
   /** Feature ids (from the table) a project uses. */
@@ -78,11 +97,12 @@
     for(const [,o] of objectsOf(p)){
       if(!o||typeof o.type!=='string')continue;
       if(!objectTypes.includes(o.type))unknownTypes[o.type]=(unknownTypes[o.type]||0)+1;
+      else if(isSpike(o)&&o.spikeDirection!==undefined&&!SPIKE_DIRECTIONS.includes(o.spikeDirection))errors.push(`가시 방향 값 오류: ${String(o.spikeDirection)}`);
       else if(o.type==='gimmick'&&o.gimmick&&typeof o.gimmick.kind==='string'&&!gimmickKinds.includes(o.gimmick.kind))unknownKinds[o.gimmick.kind]=(unknownKinds[o.gimmick.kind]||0)+1;
     }
     for(const [t,n] of Object.entries(unknownTypes))warnings.push(`알 수 없는 오브젝트 '${t}' ${n}개는 이 버전에서 표시되지 않습니다(데이터는 보존).`);
     for(const [k,n] of Object.entries(unknownKinds))errors.push(`지원하지 않는 기믹 종류 '${k}' ${n}개가 있습니다. 최신 버전에서 실행해 주세요.`);
     return {ok:!errors.length,errors,warnings,unknownTypes};
   }
-  root.HOJA_COMPAT=Object.freeze({FORMAT,BASE_SCHEMA,SCHEMA_MAX:maxSchema(FEATURES),OBJECT_TYPES,GIMMICK_KINDS,FEATURES,featuresUsed,stamp,check});
+  root.HOJA_COMPAT=Object.freeze({FORMAT,BASE_SCHEMA,SCHEMA_MAX:maxSchema(FEATURES),OBJECT_TYPES,GIMMICK_KINDS,FEATURES,SPIKE_ASSET,SPIKE_DIRECTIONS,SPIKE_GEOMETRY,spikeDirection,featuresUsed,stamp,check});
 })(typeof window!=='undefined'?window:globalThis);

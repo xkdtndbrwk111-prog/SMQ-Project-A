@@ -15,8 +15,9 @@ const saw = { id: 's', type: 'saw', x: 1, y: 1, w: 2, h: 2 };
 
 test('this build: base schema 6101, every Phase C object type and gimmick kind is known', () => {
   assert.equal(C.BASE_SCHEMA, 6101);
-  assert.equal(C.SCHEMA_MAX, 6101);
-  assert.deepEqual(Object.keys(C.FEATURES), []);
+  // D-2: the first post-6101 feature (C06-2 spike direction) raises this build's maximum.
+  assert.equal(C.SCHEMA_MAX, 6102);
+  assert.deepEqual(Object.keys(C.FEATURES), ['prop:spike_direction']);
   const all = C.OBJECT_TYPES.map((type, i) => ({ id: 'o' + i, type, x: 1, y: 1, w: 1, h: 1, ...(type === 'gimmick' ? { gimmick: { kind: 'saw' } } : {}) }));
   const r = C.check(project(all));
   assert.equal(r.ok, true); assert.deepEqual([...r.warnings], []);
@@ -44,7 +45,7 @@ test('a project using a new essential feature is stamped; old clients refuse it 
   // New client (knows the feature): ok.
   assert.equal(C.check(p, { features: NEW }).ok, true);
   // Old client of this design (no features): precise refusal.
-  const old = C.check(p);
+  const old = C.check(p, { features: {} });
   assert.equal(old.ok, false);
   assert.ok(old.errors.some((e) => /6102/.test(e)));
   assert.ok(old.errors.some((e) => /obj:stalactite/.test(e)));

@@ -1,0 +1,114 @@
+{
+ "restricted": {
+  "autumn": {
+   "asset": "common:c07/house/autumn",
+   "size": [
+    224,
+    192
+   ],
+   "originX": 0.2857,
+   "flipX": false
+  },
+  "cave": {
+   "asset": "common:c07/house/cave",
+   "size": [
+    224,
+    192
+   ],
+   "originX": 0.2857,
+   "flipX": false
+  },
+  "grassland": {
+   "asset": "common:c07/house/forest",
+   "size": [
+    224,
+    192
+   ],
+   "originX": 0.2857,
+   "flipX": false
+  },
+  "tropics": {
+   "asset": "common:c07/house/tropical",
+   "size": [
+    224,
+    192
+   ],
+   "originX": 0.2857,
+   "flipX": false
+  },
+  "underwater": "NOT RUN (theme not offered by the Maker)",
+  "winter": {
+   "asset": "common:c07/house/winter",
+   "size": [
+    224,
+    192
+   ],
+   "originX": 0.2857,
+   "flipX": false
+  }
+ },
+ "p29": {
+  "before": {
+   "played": 0,
+   "missingMeta": 0,
+   "missingTexture": 0,
+   "loading": 0,
+   "released": 0
+  },
+  "after": {
+   "played": 1,
+   "missingMeta": 0,
+   "missingTexture": 0,
+   "loading": 1,
+   "released": 1
+  }
+ },
+ "public": {
+  "house": {
+   "key": "hojaGoalHouse",
+   "frame": "closed",
+   "w": 224,
+   "h": 192,
+   "originX": 0.2857,
+   "originY": 1,
+   "flipX": false,
+   "frames": {
+    "closed": [
+     0,
+     0,
+     112,
+     96
+    ],
+    "open": [
+     128,
+     0,
+     112,
+     96
+    ]
+   },
+   "x": 496,
+   "y": 432,
+   "asset": null
+  },
+  "decor": {
+   "requested": 2,
+   "applied": 0,
+   "unavailable": 2,
+   "failed": 0
+  },
+  "vfxBefore": {
+   "played": 0,
+   "missingMeta": 0,
+   "missingTexture": 0,
+   "loading": 0,
+   "released": 0
+  },
+  "vfxAfter": {
+   "played": 0,
+   "missingMeta": 0,
+   "missingTexture": 1,
+   "loading": 0,
+   "released": 0
+  }
+ }
+}

@@ -38,7 +38,7 @@ test('Maker: unknown object type survives load → save unchanged, with a visibl
 
 test('Maker refuses a project that needs a feature it does not know (no silent loss)', async () => {
   const s = await sample(); const before = await page.evaluate(() => project.title);
-  const req = structuredClone(s); req.title = 'needs-new'; req.schemaVersion = 6102; req.requiredFeatures = ['obj:stalactite'];
+  const req = structuredClone(s); req.title = 'needs-new'; req.schemaVersion = 6103; req.requiredFeatures = ['obj:stalactite'];
   req.maps[0].objects.push({ id: 'st', type: 'stalactite', x: 4, y: 4, w: 1, h: 2 });
   await load('req.json', req);
   await page.waitForTimeout(800);
@@ -55,8 +55,8 @@ test('game: Play Test with an unknown object type plays and reports the warning;
   const st = await game.evaluate(() => window.HOJA_V061_STATUS());
   assert.equal(st.compatWarnings.length, 1); assert.match(st.compatWarnings[0], /future_thing/);
   // Direct engine validation (what a newer Maker could send).
-  const refusal = await game.evaluate((p) => { const q = structuredClone(p); q.schemaVersion = 6102; q.requiredFeatures = ['obj:stalactite']; return window.HOJA_TEST_PROBE.validateProject(q); }, s);
-  assert.match(refusal, /6102/); assert.match(refusal, /obj:stalactite/);
+  const refusal = await game.evaluate((p) => { const q = structuredClone(p); q.schemaVersion = 6103; q.requiredFeatures = ['obj:stalactite']; return window.HOJA_TEST_PROBE.validateProject(q); }, s);
+  assert.match(refusal, /6103/); assert.match(refusal, /obj:stalactite/);
   // Existing map still validates exactly as before.
   assert.equal(await game.evaluate((p) => window.HOJA_TEST_PROBE.validateProject(p), s), true);
   assert.deepEqual(errors, []);

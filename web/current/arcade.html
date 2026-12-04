@@ -1374,6 +1374,7 @@ main{max-width:none!important;width:100%!important;height:100dvh!important;
 <script src="js/perf/pool.js"></script>
 <script src="js/perf/anim-clock.js"></script>
 <script src="js/fx/vfx.js"></script>
+<script src="js/world/theme-decor.js"></script>
 <script>
 (() => {
 'use strict';
@@ -5036,6 +5037,8 @@ class HojaScene extends Phaser.Scene{
         const flipped=overlap(x-160,x+64)<overlap(x-64,x+160);
         house=this.add.image(x,y,'hojaGoalHouse','closed').setOrigin(flipped?80/112:32/112,1).setFlipX(flipped).setScale(2).setDepth(-.5);
         house.__hojaV2Decor=true;
+        // D-2C: approved C07-3 theme house (same sheet layout) when this build serves it.
+        if(window.HOJA_THEME_DECOR)window.HOJA_THEME_DECOR.goalHouse(this,house,STAGE.theme);
         bubble=this.add.image(x,y-70,'hojaGoalBubble').setDisplaySize(100,42).setOrigin(.5,1).setDepth(13);
       }
       const txt=this.add.text(x,y-H-14,label,{
@@ -5462,7 +5465,22 @@ class HojaScene extends Phaser.Scene{
         im.__hojaAssetPath=o.assetPath;
         // The original Maker spike asset is hazardous only when explicitly
         // configured as such; all other legacy asset behavior is unchanged.
-        if(o.assetPath==='Free/Traps/Spikes/Idle.png'&&o.collision==='hazard'){
+        // D-2D: C06-2 fixed spikes face up/down/left/right (HOJA_COMPAT geometry,
+        // shared with the Maker). 'up' (no field) keeps the original path exactly.
+        const spikeDir=window.HOJA_COMPAT.spikeDirection(o);
+        if(spikeDir&&spikeDir!=='up'){
+          const g=window.HOJA_COMPAT.SPIKE_GEOMETRY[spikeDir];
+          im.setOrigin(.5,.5).setPosition(x+im.width/2,y+im.height/2).setAngle(g.angle);
+          im.__hojaSpikeDirection=spikeDir;
+          if(o.collision==='hazard'){
+            const [hx,hy,hw,hh]=g.hazard;
+            const zone=this.add.zone(x+hx+hw/2,y+hy+hh/2,hw,hh);
+            this.physics.add.existing(zone,true);
+            zone.__hojaSpikeHazard=spikeDir;
+            this.makerGeneric.push(zone);
+            this.physics.add.overlap(this.playerBody,zone,()=>{this.hojaGimmickHit='spikes';try{this.startDeath('enemy');}finally{this.hojaGimmickHit=null;}});
+          }
+        }else if(o.assetPath==='Free/Traps/Spikes/Idle.png'&&o.collision==='hazard'){
           this.physics.add.existing(im,true);
           im.body.updateFromGameObject();
           im.body.setSize(16,8).setOffset(0,8);
@@ -7908,6 +7926,9 @@ class HojaScene extends Phaser.Scene{
       .setPosition(x,gy).setTexture('hoja_IDLE_0');
     this.visualState='IDLE';
     this.hoja.play('hoja-idle',true);
+    // D-2C: approved P29 checkpoint re-appearance effect, once per respawn.
+    // Visual only (no new invulnerability); null when this build does not serve it.
+    if(window.HOJA_VFX)window.HOJA_VFX.play(this,'vfx:P29',x,gy,{depth:46});
 
     // V0.41: teleport the follow-camera AND the fog aperture at respawn.
     // A lerped camera was moving toward the new player while the visibility

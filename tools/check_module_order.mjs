@@ -6,7 +6,7 @@ const arcadeBeforeMain = [
  'js/enemies/roach.js','js/enemies/blankey.js','js/enemies/ballooney.js','js/enemies/martian.js',
  'js/enemies/robot.js','js/enemies/circuit.js','js/registry/hoja-registry.js','js/registry/hoja-assets.js','js/registry/hoja-compat.js','js/hoja/eye-layer.js','js/keyboard.js','js/quiz-normalizer.js',
  'js/hud.js','js/run-record.js','js/settlement.js',
- 'js/perf/quality.js','js/perf/frame-monitor.js','js/perf/pool.js','js/perf/anim-clock.js','js/fx/vfx.js'
+ 'js/perf/quality.js','js/perf/frame-monitor.js','js/perf/pool.js','js/perf/anim-clock.js','js/fx/vfx.js','js/world/theme-decor.js'
 ];
 
 export function checkModuleOrder(pages) {
