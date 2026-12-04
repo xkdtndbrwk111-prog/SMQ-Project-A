@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { restrictedHashes } from './guard.mjs';
+import { restrictedHashes, isAlreadyPublic } from './guard.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const range = process.argv[2];
@@ -30,7 +30,7 @@ for (const c of commits) {
     blobs++;
     const data = git(['cat-file', 'blob', sha]);
     const h = crypto.createHash('sha256').update(data).digest('hex');
-    if (hashes.has(h)) problems.push(`${c.slice(0, 7)} ${file}: restricted bytes (${hashes.get(h).label})`);
+    if (hashes.has(h) && !isAlreadyPublic(h, file)) problems.push(`${c.slice(0, 7)} ${file}: restricted bytes (${hashes.get(h).label})`);
     if (/\.(zip|7z|rar|tar|gz|tgz)$/i.test(file)) problems.push(`${c.slice(0, 7)} ${file}: archive`);
     if (/^(\.local-restricted|dist-current-restricted|dist-current|dist-current-test)\//.test(file)) problems.push(`${c.slice(0, 7)} ${file}: local/build output path`);
     if (/\.(png|jpe?g|gif|webp)$/i.test(file)) images.push(file);

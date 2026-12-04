@@ -1,0 +1,122 @@
+{
+ "schema": "hoja-asset-licenses-v1",
+ "purpose": "Per-file source / license / distribution classification for HOJA-GAME-ASSETS packs used by the HOJA 2.0 engine. METADATA ONLY - no pixels. Paths are relative to the HOJA-GAME-ASSETS repository root. Rules are ordered: the FIRST rule whose glob matches a file wins, so a per-file override is a narrower rule placed above the pack rule. Changing a file to public_approved here (and regenerating with tools/registry/build_asset_meta.mjs) is the only step needed to let it into public builds; no engine code changes.",
+ "decision": "Supervisor decision K1 (D0_AUDIT.md section 0): C01-C07, factory v0.39 and, for now, the new VFX are used ONLY in the local restricted build until public-distribution classification is complete. Nothing is public_approved yet.",
+ "classes": {
+  "cc0": "CC0 1.0 original, unmodified",
+  "cc0-derived": "derived from CC0 1.0 material (edits by HOJA); CC0 does not require attribution, notices are still shipped",
+  "hoja-original": "drawn or generated for HOJA without external pixels",
+  "third-party-restricted": "third-party licence forbids redistribution (see licenses/local_only.json)",
+  "unknown": "source/licence not yet established or classification pending"
+ },
+ "distributions": {
+  "restricted_local": "local restricted build only (.local-restricted -> dist-current-restricted); never in the public repo or public builds",
+  "public_candidate": "licence allows public use but the supervisor has not approved publication; treated as restricted_local by every build and guard",
+  "public_approved": "approved for the public repository and dist-current"
+ },
+ "rules": [
+  {
+   "id": "vfx-movement",
+   "match": ["graphics/effects/hoja_vfx_20261203/movement/**", "registry/groups/hoja_vfx_20261203/movement.json"],
+   "class": "unknown",
+   "source": "HOJA VFX01 movement v0.3 (dust, leaves, snow); movement.json has no source or licence field",
+   "distribution": "restricted_local",
+   "basis": "D0_AUDIT section 11: source/licence unresolved"
+  },
+  {
+   "id": "vfx-w09",
+   "match": ["graphics/effects/hoja_vfx_20261203/water/W09_swim_wake.png"],
+   "class": "hoja-original",
+   "source": "HOJA original (water.json W09 source: new HOJA drawing)",
+   "distribution": "public_candidate",
+   "basis": "D0_AUDIT section 11"
+  },
+  {
+   "id": "vfx-p43-ground",
+   "match": ["graphics/effects/hoja_vfx_20261203/P43_ground_*.png"],
+   "class": "cc0-derived",
+   "source": "GrafxKid CC0 1.0 (J5 Fire_Burning) edited by HOJA, revision v0.4",
+   "distribution": "public_candidate",
+   "basis": "D0_AUDIT section 11"
+  },
+  {
+   "id": "vfx-pvfx",
+   "match": ["graphics/effects/hoja_vfx_20261203/*.png", "graphics/effects/hoja_vfx_20261203/water/*.png"],
+   "class": "cc0-derived",
+   "source": "PVFX Foundry 1.0.0 (CC0 1.0) with HOJA palette/crop edits; pixelfx toolkit MIT notice",
+   "distribution": "public_candidate",
+   "notices": ["registry/groups/hoja_vfx_20261203/LICENSE_PVFX_CC0.txt", "registry/groups/hoja_vfx_20261203/THIRD_PARTY_NOTICES.txt"],
+   "basis": "D0_AUDIT section 11"
+  },
+  {
+   "id": "vfx-metadata",
+   "match": ["graphics/effects/hoja_vfx_20261203/**", "registry/groups/hoja_vfx_20261203/**"],
+   "class": "hoja-original",
+   "source": "HOJA VFX canonical metadata, licence and notice texts",
+   "distribution": "public_candidate",
+   "basis": "metadata/notice files of the VFX pack"
+  },
+  {
+   "id": "common-c01",
+   "match": ["restricted/common/approved_20261203/HOJA_C01_water_assets_v0.9.3/**"],
+   "class": "hoja-original",
+   "source": "HOJA C01 water v0.9.3 (package manifest source: independently generated pixel field)",
+   "distribution": "restricted_local",
+   "basis": "K1: common_manifest license_policy - public distribution classification pending"
+  },
+  {
+   "id": "common-c03-platform",
+   "match": ["restricted/common/approved_20261203/HOJA_C03_platform_assets_v0.4/**"],
+   "class": "hoja-original",
+   "source": "HOJA C03 platform v0.4 (package manifest source: original pixel artwork programmatically drawn; no external pixels)",
+   "distribution": "restricted_local",
+   "basis": "K1: common_manifest license_policy - public distribution classification pending"
+  },
+  {
+   "id": "common-pending",
+   "match": ["restricted/common/approved_20261203/**"],
+   "class": "unknown",
+   "source": "HOJA C01-C07 approved graphics 2026-12-03 (common_manifest license_policy: public distribution classification pending)",
+   "distribution": "restricted_local",
+   "basis": "K1"
+  },
+  {
+   "id": "factory-v039",
+   "match": ["restricted/industrial/hoja_factory_v039/**"],
+   "class": "unknown",
+   "source": "HOJA factory v0.39 mixed-source bundle (README: private development only; per-file provenance in factory_manifest source field)",
+   "distribution": "restricted_local",
+   "basis": "K1 + scene manifest licence: check redistribution rights before final integration"
+  },
+  {
+   "id": "third-party-zips",
+   "match": ["restricted/industrial/*.zip"],
+   "class": "third-party-restricted",
+   "source": "licenses/local_only.json (no repackaging or redistribution, including modified assets)",
+   "distribution": "restricted_local",
+   "basis": "D0_AUDIT section 11"
+  }
+ ],
+ "alreadyPublic": [
+  {
+   "asset": "restricted/common/approved_20261203/HOJA_C05_spring_assets_v0.2/hoja_spring_c05_v02/original_idle.png",
+   "public": ["web/current/assets/gimmicks/trampoline-idle.png"],
+   "note": "C05 source reference: byte-identical to the spring sprite the public game already ships. Exempt from the leak guard ONLY at this public path."
+  },
+  {
+   "asset": "restricted/common/approved_20261203/HOJA_C05_spring_assets_v0.2/hoja_spring_c05_v02/original_jump.png",
+   "public": ["web/current/assets/gimmicks/trampoline-jump.png"],
+   "note": "C05 source reference: byte-identical to the spring sprite the public game already ships. Exempt from the leak guard ONLY at this public path."
+  },
+  {
+   "asset": "restricted/industrial/hoja_factory_v039/actors/circuit__monitor_death_normal.png",
+   "public": ["web/current/assets/monsters/circuit/monitor_death.png"],
+   "note": "Factory actor normal layer byte-identical to the Phase C approved public monster sheet. Exempt from the leak guard ONLY at this public path."
+  },
+  {
+   "asset": "restricted/industrial/hoja_factory_v039/actors/robot__monitor_death_normal.png",
+   "public": ["web/current/assets/monsters/robot/monitor_death.png"],
+   "note": "Factory actor normal layer byte-identical to the Phase C approved public monster sheet. Exempt from the leak guard ONLY at this public path."
+  }
+ ]
+}
