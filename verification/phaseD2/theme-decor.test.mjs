@@ -37,7 +37,12 @@ test.after(async () => {
 });
 
 async function maker(base) {
-  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); page.on('dialog', (d) => d.accept());
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  // Independent count of Goal-house creations (Phaser factory), to compare
+  // with HOJA_THEME_DECOR's per-request log one by one. Installed once even
+  // when the page assigns window.Phaser more than once (no double counting).
+  await ctx.addInitScript(() => { let P; window.__houseCreates = 0; Object.defineProperty(window, 'Phaser', { configurable: true, get: () => P, set: (v) => { P = v; try { const F = v.GameObjects.GameObjectFactory.prototype; if (F.__houseCount) return; F.__houseCount = true; const img = F.image; F.image = function (x, y, key, ...a) { if (key === 'hojaGoalHouse') window.__houseCreates++; return img.call(this, x, y, key, ...a); }; } catch {} } }); });
+  const page = await ctx.newPage(); page.on('dialog', (d) => d.accept());
   await page.goto(base + '/maker-compat.html');
   await page.waitForFunction(() => typeof map === 'function' && typeof mkObj === 'function');
   await page.locator('#newProject').click();
@@ -50,7 +55,7 @@ async function play(page, theme) {
   await game.waitForFunction(() => window.HOJA_V061_STATUS?.().makerMode === true && !!window.HOJA_TEST_PROBE?.state?.() && window.HOJA_TEST_PROBE.gameNow() > 1500, null, { timeout: 60000 });
   return game;
 }
-const D = (game) => game.evaluate(() => window.HOJA_TEST_PROBE.decorInfo());
+const D = (game) => game.evaluate(() => ({ ...window.HOJA_TEST_PROBE.decorInfo(), houseCreates: window.__houseCreates }));
 
 test('restricted build: each theme gets its approved C07-3 house; geometry and frames unchanged', { skip: !installed && 'restricted common pack not installed' }, async () => {
   const base = await serve('dist-current-restricted');
@@ -60,7 +65,7 @@ test('restricted build: each theme gets its approved C07-3 house; geometry and f
   const makerThemes = await page.evaluate(() => [...document.querySelectorAll('#newMapTheme option')].map((o) => o.value));
   results.restricted = {};
   for (const theme of themes) {
-    if (!makerThemes.includes(theme)) { results.restricted[theme] = 'NOT RUN (theme not offered by the Maker)'; continue; }
+    if (!makerThemes.includes(theme)) { results.restricted[theme] = 'NOT RUN in the Maker UI (theme not offered) — engine support checked separately'; continue; }
     const game = await play(page, theme);
     await game.waitForFunction(() => window.HOJA_TEST_PROBE.decorInfo().houses.every((h) => h.asset), null, { timeout: 15000 });
     const d = await D(game);
@@ -75,9 +80,24 @@ test('restricted build: each theme gets its approved C07-3 house; geometry and f
     assert.equal(h.originY, 1);
     // Door opening (setFrame('open')) finds the canonical open frame at the same rect.
     assert.deepEqual(h.frames, { closed: [0, 0, 112, 96], open: [128, 0, 112, 96] });
-    assert.equal(d.stats.failed, 0);
+    // Request-by-request: one request per house created, every request settled,
+    // the live house's request applied, earlier ones only discarded (their
+    // scene restarted before the file arrived), none failed or unavailable.
+    assert.ok(d.houseCreates >= 1);
+    assert.equal(d.requests.length, d.houseCreates, 'one request per Goal house created (no duplicate requests)');
+    assert.equal(d.stats.requested, d.houseCreates);
+    // Each request is checked against the canonical house of ITS OWN scene theme
+    // (a Maker cave Play Test first builds a grassland scene, then the cave scene:
+    // two houses, two requests, both recorded); the live house is the selected theme.
+    const wantFor = await game.evaluate((rs) => rs.map((r) => window.HOJA_ASSETS.list((e) => e.kind === 'goal' && e.theme === window.HOJA_ASSETS.normalizeTheme(r.theme))[0]?.id ?? null), d.requests);
+    d.requests.forEach((r, i) => { assert.equal(r.asset, wantFor[i], `request ${r.seq} (${r.theme}): ${JSON.stringify(d.requests)}`); assert.ok(['applied', 'discarded'].includes(r.outcome), `request ${r.seq}: ${r.outcome}`); });
+    const live = d.requests.find((r) => r.seq === h.request);
+    assert.equal(live.outcome, 'applied', 'the live house request was applied');
+    assert.equal(live.asset, want, 'the live house request is for the selected theme');
+    assert.equal(d.stats.applied + d.stats.discarded, d.stats.requested);
+    assert.equal(d.stats.failed, 0); assert.equal(d.stats.unavailable, 0);
     assert.deepEqual(game.errors, []);
-    results.restricted[theme] = { asset: h.asset, size: [h.w, h.h], originX: h.originX, flipX: h.flipX };
+    results.restricted[theme] = { asset: h.asset, size: [h.w, h.h], originX: h.originX, flipX: h.flipX, houseCreates: d.houseCreates, requests: d.requests.map((r) => ({ theme: r.theme, asset: r.asset, outcome: r.outcome })) };
     await game.close();
   }
   await page.context().close();
@@ -110,8 +130,14 @@ test('public test build: existing house and no VFX (counted misses), gameplay pa
   assert.equal(d.houses[0].key, 'hojaGoalHouse');
   assert.equal(d.houses[0].asset, null);
   assert.deepEqual([d.houses[0].w, d.houses[0].h], [224, 192]);
-  // Stats are per page; Maker Play Test may create the scene more than once.
-  assert.ok(d.stats.requested >= 1); assert.equal(d.stats.applied, 0); assert.equal(d.stats.unavailable, d.stats.requested);
+  // Request-by-request: one request per house created; every one unavailable
+  // (this build does not serve the canonical file); nothing applied.
+  assert.ok(d.houseCreates >= 1);
+  assert.equal(d.requests.length, d.houseCreates, 'one request per Goal house created (no duplicate requests)');
+  for (const r of d.requests) assert.equal(r.outcome, 'unavailable', `request ${r.seq} (${r.theme})`);
+  assert.equal(d.requests.find((r) => r.seq === d.houses[0].request).theme, 'winter', 'the live house request is for the selected theme');
+  assert.equal(d.stats.requested, d.houseCreates); assert.equal(d.stats.unavailable, d.houseCreates);
+  assert.equal(d.stats.applied, 0); assert.equal(d.stats.failed, 0); assert.equal(d.stats.discarded, 0);
   const before = d.vfx;
   await game.evaluate(() => window.HOJA_TEST_PROBE.death());
   await game.waitForSelector('#hojaDeathOverlay.is-open', { timeout: 10000 });
@@ -120,7 +146,27 @@ test('public test build: existing house and no VFX (counted misses), gameplay pa
   const after = (await D(game)).vfx;
   assert.equal(after.played, before.played);
   assert.equal(after.missingTexture, before.missingTexture + 1, 'P29 counted as not served');
-  results.public = { house: d.houses[0], decor: d.stats, vfxBefore: before, vfxAfter: after };
+  results.public = { house: d.houses[0], decor: d.stats, houseCreates: d.houseCreates, requests: d.requests.map((r) => ({ theme: r.theme, outcome: r.outcome })), vfxBefore: before, vfxAfter: after };
   assert.deepEqual(game.errors, []);
+  await page.context().close();
+});
+
+test('underwater: not an engine theme (game refuses a JSON-loaded underwater map), so the C07-3 underwater house cannot be shown yet', async () => {
+  // Separates "Maker UI lacks the option" from "engine lacks the theme".
+  const base = await serve('dist-current-test');
+  const page = await maker(base);
+  const makerThemes = await page.evaluate(() => [...document.querySelectorAll('#newMapTheme option')].map((o) => o.value));
+  const game = await play(page, 'grassland');
+  const probe = await game.evaluate(() => {
+    const p = { format: 'HOJA_MAKER_PROJECT', schemaVersion: 6101, title: 'uw', maps: [{ id: 'm', name: 'uw', theme: 'underwater', width: 64, height: 32, spawn: { x: 6, y: 26 }, terrain: [{ id: 'f', x: 0, y: 27, w: 64, h: 5, kind: 'ground' }], objects: [], events: [] }] };
+    let engine; try { engine = window.HOJA_TEST_PROBE.validateProject(p); } catch (e) { engine = 'throw: ' + e.message; }
+    let resolve; try { resolve = window.HOJA_REGISTRY.resolveMapTheme('underwater'); } catch (e) { resolve = 'throw: ' + e.message; }
+    return { engine, resolve, engineThemes: Object.keys(window.HOJA_REGISTRY.themes || {}), assetThemes: window.HOJA_ASSETS.list((e) => e.kind === 'goal').map((e) => e.theme) };
+  });
+  results.underwater = { makerOffers: makerThemes.includes('underwater'), ...probe };
+  assert.equal(makerThemes.includes('underwater'), false, 'Maker UI does not offer it');
+  assert.match(String(probe.resolve), /등록되지 않은 테마/, 'game registry does not know the theme');
+  assert.notEqual(probe.engine, true, 'game refuses a JSON-loaded underwater map');
+  assert.ok(probe.assetThemes.includes('underwater'), 'the canonical underwater house is registered (asset side ready)');
   await page.context().close();
 });

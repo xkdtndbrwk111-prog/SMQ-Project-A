@@ -1,0 +1,144 @@
+{
+ "levels": {
+  "high": {
+   "level": "high",
+   "bodies": 5,
+   "staticBodies": 7,
+   "colliders": 16,
+   "enemies": 1,
+   "deaths": 1,
+   "hud": true,
+   "frames": 391,
+   "heroEnd": [
+    1206,
+    459,
+    true
+   ],
+   "aiDiffFromHigh": -1,
+   "heroDiffFromHigh": -1,
+   "spikeZones": 3,
+   "houses": [
+    "common:c07/house/winter"
+   ],
+   "vfx": {
+    "played": 0,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 0,
+    "released": 0
+   }
+  },
+  "high2": {
+   "level": "high",
+   "bodies": 5,
+   "staticBodies": 7,
+   "colliders": 16,
+   "enemies": 1,
+   "deaths": 1,
+   "hud": true,
+   "frames": 391,
+   "heroEnd": [
+    1206,
+    459,
+    true
+   ],
+   "aiDiffFromHigh": -1,
+   "heroDiffFromHigh": -1,
+   "spikeZones": 3,
+   "houses": [
+    "common:c07/house/winter"
+   ],
+   "vfx": {
+    "played": 0,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 0,
+    "released": 0
+   }
+  },
+  "medium": {
+   "level": "medium",
+   "bodies": 5,
+   "staticBodies": 7,
+   "colliders": 16,
+   "enemies": 1,
+   "deaths": 1,
+   "hud": true,
+   "frames": 391,
+   "heroEnd": [
+    1206,
+    459,
+    true
+   ],
+   "aiDiffFromHigh": -1,
+   "heroDiffFromHigh": -1,
+   "spikeZones": 3,
+   "houses": [
+    "common:c07/house/winter"
+   ],
+   "vfx": {
+    "played": 0,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 0,
+    "released": 0
+   }
+  },
+  "low": {
+   "level": "low",
+   "bodies": 5,
+   "staticBodies": 7,
+   "colliders": 16,
+   "enemies": 1,
+   "deaths": 1,
+   "hud": true,
+   "frames": 391,
+   "heroEnd": [
+    1206,
+    459,
+    true
+   ],
+   "aiDiffFromHigh": -1,
+   "heroDiffFromHigh": -1,
+   "spikeZones": 3,
+   "houses": [
+    "common:c07/house/winter"
+   ],
+   "vfx": {
+    "played": 0,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 0,
+    "released": 0
+   }
+  },
+  "minimal": {
+   "level": "minimal",
+   "bodies": 5,
+   "staticBodies": 7,
+   "colliders": 16,
+   "enemies": 1,
+   "deaths": 1,
+   "hud": true,
+   "frames": 391,
+   "heroEnd": [
+    1206,
+    459,
+    true
+   ],
+   "aiDiffFromHigh": -1,
+   "heroDiffFromHigh": -1,
+   "spikeZones": 3,
+   "houses": [
+    "common:c07/house/winter"
+   ],
+   "vfx": {
+    "played": 0,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 0,
+    "released": 0
+   }
+  }
+ }
+}

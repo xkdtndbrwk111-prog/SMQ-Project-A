@@ -11,7 +11,14 @@
 //     (closed 0,0,112,96 / open 128,0,112,96), so origin, flip and the x2
 //     display scale of the existing house are kept unchanged.
 (function(root){
-  const stats={requested:0,applied:0,unavailable:0,failed:0};
+  const stats={requested:0,applied:0,unavailable:0,failed:0,discarded:0};
+  // Per-request outcome log (bounded): one entry per goalHouse() call, so a
+  // duplicate request or a silent apply failure is visible individually,
+  // not hidden inside a cumulative counter. outcome: pending | applied |
+  // unavailable (this build does not serve the file) | failed (load error) |
+  // discarded (object destroyed, e.g. scene restarted, before the file arrived).
+  const requests=[];let seq=0;
+  function record(r){requests.push(r);if(requests.length>64)requests.shift();return r;}
   const pending=new Map(); // texture key -> [cb]
   function A(){return root.HOJA_ASSETS||null;}
 
@@ -50,17 +57,20 @@
   function goalHouse(scene,image,theme){
     stats.requested++;
     const e=themeEntry('goal','common:c07/house/',theme);
-    if(!e||!A().url(e.id)){stats.unavailable++;return false;}
+    const r=record({seq:++seq,kind:'goalHouse',theme,asset:e?e.id:null,outcome:'pending'});
+    image.__hojaDecorRequest=r.seq;
+    if(!e||!A().url(e.id)){stats.unavailable++;r.outcome='unavailable';return false;}
     texture(scene,e,['closed','open'],(key)=>{
+      if(!key){r.outcome='failed';return;}
       // The scene may have restarted (Maker Play Test) before the file arrived.
-      if(!key||!image.scene||!image.active)return;
+      if(!image.scene||!image.active){stats.discarded++;r.outcome='discarded';return;}
       const name=image.frame&&image.frame.name==='open'?'open':'closed';
       image.setTexture(key,name);
       image.__hojaThemeAsset=e.id;
-      stats.applied++;
+      stats.applied++;r.outcome='applied';
     });
     return true;
   }
 
-  root.HOJA_THEME_DECOR=Object.freeze({goalHouse,themeEntry,stats:()=>({...stats})});
+  root.HOJA_THEME_DECOR=Object.freeze({goalHouse,themeEntry,stats:()=>({...stats}),requests:()=>requests.map((r)=>({...r}))});
 })(typeof window!=='undefined'?window:globalThis);

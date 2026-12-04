@@ -245,11 +245,11 @@ test('browser: sound-lab.html plays every legacy sample from the test build, cou
       for (const k of L.samples) { const before = starts; const ok = L.playSample(k); await new Promise((res) => setTimeout(res, 15)); perSample[k] = ok && starts === before + 1; }
       L.playSample('synth:waterSplash');
       L.mixer.stopAll(); await new Promise((res) => setTimeout(res, 30));
-      L.mixer.emit('enemy.death.robot'); L.mixer.emit('enemy.death.robot'); L.mixer.emit('boss.intro');
+      L.mixer.emit('enemy.death.robot'); L.mixer.emit('enemy.death.robot'); L.mixer.emit('boss.intro'); L.mixer.emit('enemy.death.spirit');
       await new Promise((res) => setTimeout(res, 30));
       const burst = L.burst(50);
       const st = L.mixer.stats();
-      return { muted: L.audio.muted, decoded: L.audio.loadedSamples(), samples: L.samples.length, perSample, burst, unreg: st.unregistered, active: st.active, cap: st.voiceCap, validate: L.registry.validate().length,
+      return { unavailable: st.unavailable, muted: L.audio.muted, decoded: L.audio.loadedSamples(), samples: L.samples.length, perSample, burst, unreg: st.unregistered, active: st.active, cap: st.voiceCap, validate: L.registry.validate().length,
         rows: document.querySelectorAll('#samples tr').length, events: document.querySelectorAll('#events tr').length };
     });
     assert.equal(r.muted, false);
@@ -258,7 +258,11 @@ test('browser: sound-lab.html plays every legacy sample from the test build, cou
     assert.equal(r.rows, 37, '36 samples + synth splash listed');
     assert.ok(r.events > 90);
     assert.equal(r.validate, 0);
-    assert.ok(r.unreg['enemy.death.robot'] >= 2 && r.unreg['boss.intro'] >= 1, JSON.stringify(r.unreg));
+    // D-2A-2 (R5): enemy.death.robot now has a canonical sound (RT030). The test build does not
+    // serve the restricted audio pack, so it is silent and counted as unavailable (same change
+    // as the unit test above); boss.intro / enemy.death.spirit are still unregistered.
+    assert.ok(r.unavailable >= 2 && r.unreg['enemy.death.robot'] === undefined, JSON.stringify({ unavailable: r.unavailable, unreg: r.unreg }));
+    assert.ok(r.unreg['boss.intro'] >= 1 && r.unreg['enemy.death.spirit'] >= 1, JSON.stringify(r.unreg));
     assert.ok(r.active <= r.cap && r.burst.active <= 16, 'voice cap holds: ' + JSON.stringify(r.burst));
     assert.ok(r.burst.dropped + r.burst.stolen + r.burst.collapsed > 0, JSON.stringify(r.burst));
     assert.deepEqual(errors, []);

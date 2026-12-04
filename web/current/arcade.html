@@ -1447,6 +1447,11 @@ let RS=1;
 let HOJA_WORLD_PIXEL_MAG=2; // Legacy pixel-fit switch; no longer a camera multiplier.
 // V0.6.6 invariant: only 1, 2 or 3 actual output pixels per 64x64 texel.
 const HOJA_INTEGER_PIXEL_ZOOMS=Object.freeze([1,2,3]);
+// D-2 (supervisor review): canonical cues for moments that had no sound
+// (checkpoint saved, checkpoint revive). One logical sound each, no variants
+// and pitch [1,1], so no gameplay randomness is consumed; silent where the
+// build does not serve the canonical audio pack.
+function hojaCanonCue(event){try{if(window.HOJA_SOUND)window.HOJA_SOUND.emit(event);}catch(_){}}
 function hojaPixelZoom(value){return Phaser.Math.Clamp(Math.round(Number(value)||1),1,3);}
 let HOJA_PIXEL_EXPERIMENT_MODE='original'; // Legacy state; no longer changes actor sprites.
 let FPS_VISIBLE=true;   // F key toggles
@@ -3749,7 +3754,7 @@ class HojaScene extends Phaser.Scene{
     for(const machine of c.machines){if(near(x,feet,machine,60,40)){next=machine.id;anchor=machine;break;}}
     if(next&&next!==c.active){
       c.active=next;this.caveRespawnAnchor={x:anchor.x,groundY:anchor.groundY};
-      this.showHojaToast(next.startsWith('machine:')?'자판기 체크포인트 저장!':'토관 체크포인트 저장!');
+      this.showHojaToast(next.startsWith('machine:')?'자판기 체크포인트 저장!':'토관 체크포인트 저장!');hojaCanonCue('reward.checkpoint');
     }
     for(const machine of c.machines)this.updateCheckpointMachine(machine,c.active===machine.id);
   }
@@ -6088,6 +6093,7 @@ class HojaScene extends Phaser.Scene{
     // Gameplay arrows, WASD, Shift/X, Space/Z and quiz keys remain functional.
     this.updateFps(time,delta);
     this.hojaSyncSoundState();
+    if(window.HOJA_SOUND&&window.HOJA_SOUND.update)window.HOJA_SOUND.update();
     window.HOJA_ANIM_CLOCK.tick(time,window.HOJA_QUALITY.factor('bgAnimation'));
     // STEP13-2: do not snapshot the light-copy before the actor moves/animates.
     // The normal path syncs lampHero AFTER updatePlayerVisual (below).
@@ -7683,12 +7689,12 @@ class HojaScene extends Phaser.Scene{
       const nearby=[{...this.makerStartAnchor,id:null},...this.makerCheckpoints]
         .filter(cp=>Math.abs(px-cp.x)<48&&Math.abs(py-cp.y)<48)
         .sort((a,b)=>(px-a.x)**2+(py-a.y)**2-((px-b.x)**2+(py-b.y)**2))[0];
-      if(nearby&&this.makerCheckpointId!==nearby.id){this.makerCheckpointId=nearby.id;this.mem.makerCheckpointId=nearby.id;this.showHojaToast(nearby.id===null?'시작 체크포인트 저장!':'체크포인트 저장!');}
+      if(nearby&&this.makerCheckpointId!==nearby.id){this.makerCheckpointId=nearby.id;this.mem.makerCheckpointId=nearby.id;this.showHojaToast(nearby.id===null?'시작 체크포인트 저장!':'체크포인트 저장!');hojaCanonCue('reward.checkpoint');}
       for(const cp of this.makerCheckpoints)this.updateCheckpointMachine(cp,this.makerCheckpointId===cp.id);
     }else if(this.hojaCheckpoint&&!HOJA_MAKER_MODE&&STAGE.theme!=='cave'){
       const c=this.hojaCheckpoint,x=this.playerBody.x;
       if(window.HOJA_STAGE_DECOR.crossed(c.previousX,x,c.line)){
-        if(c.active!=='mid')this.showHojaToast('중간 체크포인트 저장!');
+        if(c.active!=='mid'){this.showHojaToast('중간 체크포인트 저장!');hojaCanonCue('reward.checkpoint');}
         c.active='mid';this.mem.surfaceCheckpoint='mid';
       }
       c.previousX=x;
@@ -7929,6 +7935,7 @@ class HojaScene extends Phaser.Scene{
     // D-2C: approved P29 checkpoint re-appearance effect, once per respawn.
     // Visual only (no new invulnerability); null when this build does not serve it.
     if(window.HOJA_VFX)window.HOJA_VFX.play(this,'vfx:P29',x,gy,{depth:46});
+    hojaCanonCue('player.revive');
 
     // V0.41: teleport the follow-camera AND the fog aperture at respawn.
     // A lerped camera was moving toward the new player while the visibility

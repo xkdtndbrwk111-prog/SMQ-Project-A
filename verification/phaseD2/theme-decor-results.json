@@ -7,7 +7,15 @@
     192
    ],
    "originX": 0.2857,
-   "flipX": false
+   "flipX": false,
+   "houseCreates": 1,
+   "requests": [
+    {
+     "theme": "autumn",
+     "asset": "common:c07/house/autumn",
+     "outcome": "applied"
+    }
+   ]
   },
   "cave": {
    "asset": "common:c07/house/cave",
@@ -16,7 +24,20 @@
     192
    ],
    "originX": 0.2857,
-   "flipX": false
+   "flipX": false,
+   "houseCreates": 2,
+   "requests": [
+    {
+     "theme": "grassland",
+     "asset": "common:c07/house/forest",
+     "outcome": "applied"
+    },
+    {
+     "theme": "cave",
+     "asset": "common:c07/house/cave",
+     "outcome": "applied"
+    }
+   ]
   },
   "grassland": {
    "asset": "common:c07/house/forest",
@@ -25,7 +46,20 @@
     192
    ],
    "originX": 0.2857,
-   "flipX": false
+   "flipX": false,
+   "houseCreates": 2,
+   "requests": [
+    {
+     "theme": "grassland",
+     "asset": "common:c07/house/forest",
+     "outcome": "applied"
+    },
+    {
+     "theme": "grassland",
+     "asset": "common:c07/house/forest",
+     "outcome": "applied"
+    }
+   ]
   },
   "tropics": {
    "asset": "common:c07/house/tropical",
@@ -34,9 +68,22 @@
     192
    ],
    "originX": 0.2857,
-   "flipX": false
+   "flipX": false,
+   "houseCreates": 2,
+   "requests": [
+    {
+     "theme": "grassland",
+     "asset": "common:c07/house/forest",
+     "outcome": "applied"
+    },
+    {
+     "theme": "tropics",
+     "asset": "common:c07/house/tropical",
+     "outcome": "applied"
+    }
+   ]
   },
-  "underwater": "NOT RUN (theme not offered by the Maker)",
+  "underwater": "NOT RUN in the Maker UI (theme not offered) — engine support checked separately",
   "winter": {
    "asset": "common:c07/house/winter",
    "size": [
@@ -44,7 +91,20 @@
     192
    ],
    "originX": 0.2857,
-   "flipX": false
+   "flipX": false,
+   "houseCreates": 2,
+   "requests": [
+    {
+     "theme": "grassland",
+     "asset": "common:c07/house/forest",
+     "outcome": "applied"
+    },
+    {
+     "theme": "winter",
+     "asset": "common:c07/house/winter",
+     "outcome": "applied"
+    }
+   ]
   }
  },
  "p29": {
@@ -88,14 +148,27 @@
    },
    "x": 496,
    "y": 432,
-   "asset": null
+   "asset": null,
+   "request": 2
   },
   "decor": {
    "requested": 2,
    "applied": 0,
    "unavailable": 2,
-   "failed": 0
+   "failed": 0,
+   "discarded": 0
   },
+  "houseCreates": 2,
+  "requests": [
+   {
+    "theme": "grassland",
+    "outcome": "unavailable"
+   },
+   {
+    "theme": "winter",
+    "outcome": "unavailable"
+   }
+  ],
   "vfxBefore": {
    "played": 0,
    "missingMeta": 0,
@@ -110,5 +183,26 @@
    "loading": 0,
    "released": 0
   }
+ },
+ "underwater": {
+  "makerOffers": false,
+  "engine": "등록되지 않은 테마입니다: underwater",
+  "resolve": "throw: 등록되지 않은 테마입니다: underwater",
+  "engineThemes": [
+   "grassland",
+   "autumn",
+   "tropics",
+   "winter",
+   "cave",
+   "industrial"
+  ],
+  "assetThemes": [
+   "autumn",
+   "cave",
+   "grassland",
+   "tropics",
+   "underwater",
+   "winter"
+  ]
  }
 }

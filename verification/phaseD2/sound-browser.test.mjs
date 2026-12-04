@@ -53,6 +53,9 @@ test('A. game: canonical sounds and the situation table in the real game', { ski
     await S(() => window.postMessage({ type: 'HOJA_PARENT_AUDIO_STATE_V053', sfxOn: true }, '*'));
     await game.keyboard.press('KeyX'); // gesture: unlock + decode
     await game.waitForFunction(() => window.HOJA_SOUND.emit('combat.hit', { x: 0, y: 0 }) === true, null, { timeout: 15000, polling: 200 });
+    // D-2 restraint: the unlock emit above is itself a canonical impact (combat.hit → SP023);
+    // let the 60 ms impact group pass so the next impact is a separate blow.
+    await game.waitForTimeout(150);
     const canon = await S(() => { const M = window.HOJA_SOUND; M.resetStats(); const r = { hit: M.emit('element.electric.impact'), lava: M.emit('env.lava'), slime: M.emit('enemy.slime') }; return { r, st: M.stats() }; });
     // Decoding is asynchronous per file: retry each until decoded, then record.
     await game.waitForFunction(() => ['element.electric.impact', 'env.lava', 'enemy.slime'].every((e) => { const M = window.HOJA_SOUND; return M.stats().channels && (M.stats().byId[window.HOJA_SOUND_REGISTRY.events[e].sound] || M.emit(e)); }), null, { timeout: 15000, polling: 250 });
@@ -60,6 +63,14 @@ test('A. game: canonical sounds and the situation table in the real game', { ski
     results.canonical = { first: canon.r, byId: st.byId, unavailable: st.unavailable, failed: st.failed };
     assert.ok(st.byId['element.electric.impact'] >= 1 && st.byId['env.lava.loop'] >= 1 && st.byId['enemy.slime'] >= 1, JSON.stringify(st.byId));
     assert.equal(st.unavailable, 0, 'canonical files served by the restricted build');
+    // One blow, one impact (real game, decoded canonical files): a second canonical impact
+    // inside IMPACT_MS collapses; after the window it plays again.
+    await game.waitForTimeout(150);
+    const blow = await S(async () => { const M = window.HOJA_SOUND, b0 = M.stats(); M.emit('combat.hit', { x: 0, y: 0 }); M.emit('element.electric.impact');
+      const mid = M.stats(); await new Promise((r) => setTimeout(r, 120)); M.emit('element.electric.impact'); const end = M.stats();
+      return { collapsed: mid.impactCollapsed - b0.impactCollapsed, electricMid: (mid.byId['element.electric.impact'] || 0) - (b0.byId['element.electric.impact'] || 0), electricEnd: (end.byId['element.electric.impact'] || 0) - (b0.byId['element.electric.impact'] || 0) }; });
+    results.impactGroup = blow;
+    assert.deepEqual(blow, { collapsed: 1, electricMid: 0, electricEnd: 1 });
     assert.equal(st.channels.ambient.active, 1, 'one lava loop');
     for (let i = 0; i < 5; i++) await S(() => window.HOJA_SOUND.emit('env.lava'));
     assert.equal((await S(() => window.HOJA_SOUND.stats())).channels.ambient.active, 1, 'loop never duplicated');
