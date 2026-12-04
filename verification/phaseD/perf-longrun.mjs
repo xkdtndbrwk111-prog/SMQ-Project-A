@@ -39,13 +39,16 @@ await game.evaluate(() => { window.__ft = []; let last = performance.now(); cons
 const cdp = await game.context().newCDPSession(game);
 const heap = async () => { await cdp.send('HeapProfiler.collectGarbage'); const h = await cdp.send('Runtime.getHeapUsage'); return +(h.usedSize / 1048576).toFixed(2); };
 // Play: run right/left in 3 s legs, jump every 0.7 s; keep the stage timer from ending the run.
-let dir = 'KeyD', stop = false;
+let dir = 'KeyD', stop = false, continues = 0;
 const play = (async () => {
   let leg = 0;
   while (!stop) {
     await game.keyboard.down(dir);
     for (let i = 0; i < 4 && !stop; i++) { await game.keyboard.down('Period'); await game.waitForTimeout(250); await game.keyboard.up('Period'); await game.waitForTimeout(450); }
     await game.keyboard.up(dir); dir = dir === 'KeyD' ? 'KeyA' : 'KeyD'; leg++;
+    // D-2 (D-1C-3): a player continues after death. Without this the D-1 runs sat on the
+    // death dialog for the whole run (hero never moved; every frame excluded as 'death').
+    if (await game.evaluate(() => document.getElementById('hojaDeathOverlay')?.classList.contains('is-open')).catch(() => false)) { await game.keyboard.press('Enter'); continues++; }
   }
 })();
 const samples = [];
@@ -60,9 +63,9 @@ for (let k = 1; k <= minutes * 2; k++) {
     const st = P.state?.() || {};
     return { frames: fr.length, fps: +(1000 / (fr.reduce((a, b) => a + b, 0) / fr.length)).toFixed(1), p95: q(0.95), p99: q(0.99), maxMs: q(1), stalls50: fr.filter((d) => d > 50).length, stalls100: fr.filter((d) => d > 100).length, stalls250: fr.filter((d) => d > 250).length,
       children, visible, tweens, pool: P.perfInfo?.()?.pool ? (({ created, reused, released, overCap }) => ({ created, reused, released, overCap }))(P.perfInfo().pool) : null,
-      quality: window.HOJA_QUALITY ? { level: window.HOJA_QUALITY.level, mode: window.HOJA_QUALITY.mode, transitions: window.HOJA_QUALITY.stats().transitions } : null, hero: { x: st.x, timeUp: st.timeUp, clear: st.clear } };
+      quality: window.HOJA_QUALITY ? { level: window.HOJA_QUALITY.level, mode: window.HOJA_QUALITY.mode, transitions: window.HOJA_QUALITY.stats().transitions } : null, hero: { x: st.x, timeUp: st.timeUp, clear: st.clear, deaths: P.worldInfo?.().deaths ?? null }, frameMonitor: window.HOJA_FRAME_MONITOR ? (({ frames, excluded, excludedBy }) => ({ frames, excluded, excludedBy }))(window.HOJA_FRAME_MONITOR.totals()) : null, qualityInput: window.HOJA_QUALITY ? (({ sampledFrames, excludedFrames, windowFps, history }) => ({ sampledFrames, excludedFrames, windowFps, history }))(window.HOJA_QUALITY.stats()) : null };
   });
-  s.minute = +(k / 2).toFixed(1); s.heapMb = await heap();
+  s.minute = +(k / 2).toFixed(1); s.heapMb = await heap(); s.continues = continues;
   samples.push(s);
   console.error(`${label} ${s.minute}min fps=${s.fps} p99=${s.p99} heap=${s.heapMb} children=${s.children} tweens=${s.tweens}`);
 }
@@ -72,6 +75,7 @@ const out = { label, build: path.relative(process.cwd(), root), // relative: no 
   quality: process.env.HOJA_PERF_QUALITY || null, minutes, samples,
   summary: { fps: [Math.min(...samples.map((s) => s.fps)), Math.max(...samples.map((s) => s.fps))], p99Max: Math.max(...samples.map((s) => s.p99)), stalls100: samples.reduce((a, s) => a + s.stalls100, 0), stalls250: samples.reduce((a, s) => a + s.stalls250, 0),
     heapFirstMb: first.heapMb, heapLastMb: last.heapMb, heapMaxMb: Math.max(...samples.map((s) => s.heapMb)), children: [Math.min(...samples.map((s) => s.children)), Math.max(...samples.map((s) => s.children))], tweens: [Math.min(...samples.map((s) => s.tweens)), Math.max(...samples.map((s) => s.tweens))],
+    heroXDistinct: new Set(samples.map((s) => s.hero.x)).size, continues, // validity: 1 distinct x = the run did not play
     poolReuseRatio: last.pool && (last.pool.created + last.pool.reused) ? +(last.pool.reused / (last.pool.created + last.pool.reused)).toFixed(3) : null }, errors };
 console.log(JSON.stringify(out));
 await browser.close(); server.closeAllConnections(); server.close();
