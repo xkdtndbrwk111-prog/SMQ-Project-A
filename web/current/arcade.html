@@ -5371,11 +5371,27 @@ class HojaScene extends Phaser.Scene{
   }
 
   // V0.61 Maker object layer — Phaser, not a screenshot preview.
+  // D-1 Q17: Maker asset textures are keyed by path and live in the game-wide
+  // texture manager. Drop the ones whose picture is no longer the project's
+  // (another project, or a new image under the same path) so they neither
+  // leak across loads nor show a stale picture. Re-added on demand below.
+  syncMakerAssetTextures(){
+    const P='v061MakerAsset:';
+    for(const key of this.textures.getTextureKeys()){
+      if(!key.startsWith(P))continue;
+      const path=key.slice(P.length).replace(/_frames$/,'');
+      const want=HOJA_MAKER_IMAGES.get(path);
+      if(want&&this.textures.get(key).getSourceImage()===want)continue;
+      for(const a of this.anims.toJSON().anims)if(a.key.startsWith(key+'_anim'))this.anims.remove(a.key);
+      this.textures.remove(key);
+    }
+  }
   createMakerExtraObjects(){
     this.makerHazards=[];
     this.makerTriggers=[];
     this.makerGeneric=[];
     const raw=STAGE.makerObjects||[];
+    this.syncMakerAssetTextures();
     this.createMakerCustomTerrain();
     const sawPath='Free/Traps/Saw/On (38x38).png';
     const sawSource=HOJA_MAKER_IMAGES.get(sawPath);
@@ -5452,9 +5468,10 @@ class HojaScene extends Phaser.Scene{
               const frameKey=key+'_frames';
               if(!this.textures.exists(frameKey))this.textures.addSpriteSheet(frameKey,source,{frameWidth:fw,frameHeight:fh});
               const sp=this.add.sprite(x,y,frameKey,0).setOrigin(0,0).setDepth(3).setAlpha(Number(o.opacity??1));
-              const animKey=frameKey+'_anim';
+              sp.__hojaAssetPath=o.assetPath;
+              const fps=Math.max(1,Math.min(30,o.animationFps||12)),animKey=frameKey+'_anim'+fps;
               const count=Math.max(1,Math.floor(source.naturalWidth/fw)*Math.floor(source.naturalHeight/fh));
-              if(count>1&&!this.anims.exists(animKey))this.anims.create({key:animKey,frames:this.anims.generateFrameNumbers(frameKey,{start:0,end:count-1}),frameRate:Math.max(1,Math.min(30,o.animationFps||12)),repeat:-1});
+              if(count>1&&!this.anims.exists(animKey))this.anims.create({key:animKey,frames:this.anims.generateFrameNumbers(frameKey,{start:0,end:count-1}),frameRate:fps,repeat:-1});
               if(count>1)sp.play(animKey);
             }
           }

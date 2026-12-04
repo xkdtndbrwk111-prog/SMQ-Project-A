@@ -1,0 +1,98 @@
+{
+ "base128": {
+  "w": 128,
+  "h": 128,
+  "medianMs": 0.2,
+  "maxMs": 0.8,
+  "bytes": {
+   "grid": 16384,
+   "maskAlpha": 16384,
+   "maskCanvas": 65536
+  },
+  "heap": 74867291
+ },
+ "corners512": {
+  "topLeft": {
+   "hero": [
+    1,
+    1
+   ],
+   "alpha": [
+    66,
+    0
+   ]
+  },
+  "topRight": {
+   "hero": [
+    510,
+    1
+   ],
+   "alpha": [
+    66,
+    0
+   ]
+  },
+  "bottomLeft": {
+   "hero": [
+    1,
+    248
+   ],
+   "alpha": [
+    38,
+    0
+   ]
+  },
+  "bottomRight": {
+   "hero": [
+    510,
+    248
+   ],
+   "alpha": [
+    38,
+    0
+   ]
+  }
+ },
+ "map512": {
+  "w": 512,
+  "h": 256,
+  "medianMs": 0.5,
+  "maxMs": 1.2,
+  "bytes": {
+   "grid": 131072,
+   "maskAlpha": 131072,
+   "maskCanvas": 524288
+  },
+  "heap": 75567399
+ },
+ "tallEdges": {
+  "top": [
+   38,
+   66,
+   66
+  ],
+  "bottom": [
+   0,
+   38,
+   38
+  ]
+ },
+ "tall": {
+  "w": 32,
+  "h": 256,
+  "medianMs": 0.1,
+  "maxMs": 0.2,
+  "bytes": {
+   "grid": 8192,
+   "maskAlpha": 8192,
+   "maskCanvas": 32768
+  },
+  "heap": 84274195
+ },
+ "heapAfterReloads512": [
+  115660677,
+  88064055,
+  88125852,
+  68389912
+ ]
+}
