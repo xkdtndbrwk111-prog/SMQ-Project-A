@@ -232,3 +232,9 @@ Survey: `verification/phaseD2/THEMES_SURVEY.md`; Notion "수중·공장 테마 �
 - `phaseD2/theme-decor.test.mjs`: every Maker Play Test builds a grassland scene before the map's theme, so each house request is checked against its own scene's theme (a double-wrapped counter fixed).
 - `phaseD2/sound-browser.test.mjs`: impacts collapse only for the same blow, so the check emits with blow keys.
 - None weakened. Details: `SOUND_PLAYBACK.md` §5.
+
+## 9. Records
+- Notion, Phase D page: https://app.notion.com/p/42ddb6acf1ea81c68042c9a8a367ce0b
+- Notion, underwater and factory survey: https://app.notion.com/p/42ddb6acf1ea812581ccea1c61b509a5
+- Notion, "01. 현재 개발 상태 및 다음 작업": Phase D section added (2026-12-05).
+- Supervisor tuning build: `dist-supervisor-sound/` (local, git-ignored), kept separately from the regression builds. Guide: `verification/phaseD2/SOUND_TUNER_GUIDE.md`.
