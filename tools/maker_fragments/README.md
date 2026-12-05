@@ -20,4 +20,5 @@ node tools/maker_fragments/cli.mjs compile verification/phase4e/fragments/practi
 `verification/phase4e/fragments/practice-{0,4,3}.json`은 쉬운 검수 코스이며, `practice-{1,2,3}.json`은 기존 기믹을 더 많이 포함한 별도 예제다. 모두 기존 Phase 4D 코스에서 잘라낸 지형·기믹에 시작 문과 집을 추가한 시험용 데이터다. 잘못된 예는 `invalid-height.json`: 접합점에 실제 지면이 없어 검증 실패해야 한다. 시범 코스의 완주 가능성이나 교사 수동 검수는 별도로 평가한다.
 
 Maker 시험판에서 `조각 JSON 열기`는 파일명 순서로 조합하고, `맵을 조각으로 저장`은 현재 맵 전체를 저장한다. 단계별 결과와 실제 플레이 범위는 `verification/phase4e/FRAGMENTS.md`를 참조한다.
+`선택 구간 · 조각 저장`은 시작 X와 너비를 지정해 현재 맵에서 일부만 저장한다. `HOJA_FRAGMENT_SYSTEM.extractRegion(project,mapId,{x,w,name})`가 기존 프로젝트를 수정하지 않고 지형을 경계에 맞게 자르며 물체, 포털, 이벤트와 이동 경로를 검증한다. 구간 양끝의 지면이 필요하고, 경계에 걸친 물체나 구간 밖 참조는 거부한다. 브라우저의 `내 조각함`에 보관하거나 JSON으로 내려받아 다른 프로젝트에서 재사용할 수 있다.
 조합된 맵의 `hojaFragmentRegions`는 편집기용 원래 조합 영역이다. 게임 규칙에 사용하지 않는다. 개별 시험은 현재 영역의 편집 상태를 복사하며 영역 밖 참조와 경계에 걸친 오브젝트를 임의로 바꾸지 않는다.
