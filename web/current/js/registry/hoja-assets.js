@@ -28,7 +28,7 @@ window.HOJA_ASSETS = (() => {
   const DATA = {
     schema: "hoja-asset-meta-v1",
     profile: "runtime",
-    source: {"generator":"tools/registry/build_asset_meta.mjs","assetRepoCommit":"94965e2239d795288b61b40604389899942c0e32"},
+    source: {"generator":"tools/registry/build_asset_meta.mjs","assetRepoCommit":"ecee9f11af8805df847330f857c90d997257c436"},
     fields: ["id","pack","theme","themeSource","kind","variants","defaultVariant","frame","anchor","anchorUnit","loop","opacity","rotation","scale","flip","layer","emissive","quality","required","license"],
     vocab: {"kinds":["effect","effect-directional","particle","liquid","terrain","object","hazard","projectile","checkpoint","goal","light","background","actor","atlas","reference"],"layers":["background","ambient","terrain","liquid","object","actor","fx","overlay"],"qualities":["essential","gameplay","decor"],"flips":["mirror-x","none","directional16","rotate4"],"classes":["cc0","cc0-derived","hoja-original","third-party-restricted","unknown"],"distributions":["restricted_local","public_candidate","public_approved"]},
     themeAliases: {"forest":"grassland","grassland":"grassland","autumn":"autumn","tropics":"tropics","tropical":"tropics","winter":"winter","cave":"cave","underwater":"underwater"},

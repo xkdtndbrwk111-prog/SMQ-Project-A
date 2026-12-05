@@ -1,7 +1,7 @@
 {
  "schema": "hoja-restricted-inventory-v1",
  "generatedBy": "tools/registry/build_asset_meta.mjs",
- "assetRepoCommit": "94965e2239d795288b61b40604389899942c0e32",
+ "assetRepoCommit": "ecee9f11af8805df847330f857c90d997257c436",
  "purpose": "SHA-256 of every pack file that is not public_approved. Metadata only. Read by tools/restricted/guard.mjs and scan_history.mjs.",
  "packs": {
   "vfx": {

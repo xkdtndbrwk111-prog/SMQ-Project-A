@@ -1,0 +1,576 @@
+{
+ "assetRepo": {
+  "head": "ecee9f11af8805df847330f857c90d997257c436",
+  "folder": "restricted/themes/hoja_theme_recovery_20261205"
+ },
+ "counts": {
+  "assets": 57,
+  "approved_current": 39,
+  "surface_reference": 18,
+  "excluded": 27
+ },
+ "manifestOk": true,
+ "manifestProblems": [],
+ "countProblems": [],
+ "excludedPresent": [],
+ "unlistedPng": [],
+ "bannedNames": [],
+ "crossChecks": {
+  "total": 41,
+  "byteMatch": 33,
+  "pixelMatch": 41
+ },
+ "surface": [
+  {
+   "id": "sgSky",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/1 - Grassland/Background parts/5 - Sky_color.png"
+  },
+  {
+   "id": "sgCloud1",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/1 - Grassland/Background parts/3 - Cloud_cover_1.png"
+  },
+  {
+   "id": "sgCloud2",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/1 - Grassland/Background parts/4 - Cloud_cover_2.png"
+  },
+  {
+   "id": "sgHills",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/1 - Grassland/Background parts/2 - Hills.png"
+  },
+  {
+   "id": "sgForeground",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/1 - Grassland/Background parts/1 - Foreground_scenery.png"
+  },
+  {
+   "id": "thAutDistant",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/2 - Autumn Forest/Background parts/6 - Distant_trees.png"
+  },
+  {
+   "id": "thAutRow2",
+   "engine": "IDENTICAL",
+   "existing": null
+  },
+  {
+   "id": "thAutRow1",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/2 - Autumn Forest/Background parts/4 - Tree_row_BG_1.png"
+  },
+  {
+   "id": "thAutPiles",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/2 - Autumn Forest/Background parts/3 - Bottom_leaf_piles.png"
+  },
+  {
+   "id": "thAutTrees",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/2 - Autumn Forest/Background parts/2 - Trees.png"
+  },
+  {
+   "id": "thAutLeafTop",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/2 - Autumn Forest/Background parts/1 - Leaf_top.png"
+  },
+  {
+   "id": "thTroSky",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/3 - Tropics/Background parts/5 - Sky_color.png"
+  },
+  {
+   "id": "thTroCloudsBG",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/3 - Tropics/Background parts/4 - Background_clouds.png"
+  },
+  {
+   "id": "thTroClouds",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/3 - Tropics/Background parts/3 - Floating_clouds.png"
+  },
+  {
+   "id": "thTroWaters",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/3 - Tropics/Background parts/1 - Waters_version_1.png"
+  },
+  {
+   "id": "thWinMountain",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/4 - Winter World/Background parts/3 - Big_mountain_BG.png"
+  },
+  {
+   "id": "thWinHills",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/4 - Winter World/Background parts/2 - Smaller_mountains.png"
+  },
+  {
+   "id": "thWinFore",
+   "engine": "IDENTICAL",
+   "existing": "graphics/backgrounds/4 - Winter World/Background parts/1 - Snowy_foreground_area.png"
+  }
+ ],
+ "duplicates": [
+  {
+   "path": "T01_terrain_v0.2/forest_atlas.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T01_terrain_v0.2/autumn_atlas.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T01_terrain_v0.2/tropical_atlas.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T01_terrain_v0.2/winter_atlas.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T01_terrain_v0.2/cave_atlas.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T01_terrain_v0.2/underwater_atlas.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T02_cave_underwater_v0.4/cave_base.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T02_cave_underwater_v0.4/cave_far.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T02_cave_underwater_v0.4/cave_middle.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T02_cave_underwater_v0.4/cave_near.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T02_cave_underwater_v0.4/underwater_base.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T02_cave_underwater_v0.4/underwater_far.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T02_cave_underwater_v0.4/underwater_middle.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T02_cave_underwater_v0.4/underwater_near.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_cave_decoration_v0.5/rock-small.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_cave_decoration_v0.5/rock-pile.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_cave_decoration_v0.5/stalagmite-small.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_cave_decoration_v0.5/stalagmite-cluster.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_cave_decoration_v0.5/stalactite-small.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_cave_decoration_v0.5/stalactite-cluster.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_cave_decoration_v0.5/crystal-small.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_cave_decoration_v0.5/crystal-cluster.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_cave_decoration_v0.5/cave-mushrooms.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_cave_decoration_v0.5/drip-frames.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_cave_decoration_v0.5/drip-splash.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_underwater_decoration_v0.3/kelp-tall.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_underwater_decoration_v0.3/seaweed-broad.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_underwater_decoration_v0.3/sea-grass.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_underwater_decoration_v0.3/coral-branch.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_underwater_decoration_v0.3/coral-gold.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_underwater_decoration_v0.3/coral-plate.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_underwater_decoration_v0.3/shell-fan.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_underwater_decoration_v0.3/shell-spiral.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_underwater_decoration_v0.3/sea-rock.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_underwater_decoration_v0.3/sea-rock-pile.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_underwater_decoration_v0.3/starfish.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_underwater_decoration_v0.3/anchovy-small.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_underwater_decoration_v0.3/anchovy-medium.png",
+   "sameBytesElsewhere": []
+  },
+  {
+   "path": "T04_underwater_decoration_v0.3/anchovy-stream.png",
+   "sameBytesElsewhere": []
+  }
+ ],
+ "terrain": [
+  {
+   "theme": "forest",
+   "engineImage": "sgTerrain",
+   "bytes": "DIFFERENT",
+   "engineSize": [
+    272,
+    160
+   ],
+   "sameSize": true,
+   "pixels": 43520,
+   "differentPixels": 6488,
+   "differentTiles16": 36,
+   "differentTileList": [
+    "3,1",
+    "4,1",
+    "5,1",
+    "11,1",
+    "3,2",
+    "4,2",
+    "5,2",
+    "11,2",
+    "1,3",
+    "2,3",
+    "3,3",
+    "4,3",
+    "5,3",
+    "6,3",
+    "7,3",
+    "9,3",
+    "10,3",
+    "11,3",
+    "12,3",
+    "13,3",
+    "15,3",
+    "1,4",
+    "2,4",
+    "3,4",
+    "4,4",
+    "5,4",
+    "6,4",
+    "7,4",
+    "11,4",
+    "3,5",
+    "4,5",
+    "5,5",
+    "11,5",
+    "3,6",
+    "4,6",
+    "5,6"
+   ],
+   "tiles16": 170,
+   "opaqueOnlyInRecovered": 0,
+   "opaqueOnlyInEngine": 0
+  },
+  {
+   "theme": "autumn",
+   "engineImage": "thAutTerrain",
+   "bytes": "DIFFERENT",
+   "engineSize": [
+    272,
+    160
+   ],
+   "sameSize": true,
+   "pixels": 43520,
+   "differentPixels": 8782,
+   "differentTiles16": 37,
+   "differentTileList": [
+    "3,1",
+    "4,1",
+    "5,1",
+    "11,1",
+    "3,2",
+    "4,2",
+    "5,2",
+    "11,2",
+    "1,3",
+    "2,3",
+    "3,3",
+    "4,3",
+    "5,3",
+    "6,3",
+    "7,3",
+    "9,3",
+    "10,3",
+    "11,3",
+    "12,3",
+    "13,3",
+    "15,3",
+    "1,4",
+    "2,4",
+    "3,4",
+    "4,4",
+    "5,4",
+    "6,4",
+    "7,4",
+    "11,4",
+    "3,5",
+    "4,5",
+    "5,5",
+    "11,5",
+    "3,6",
+    "4,6",
+    "5,6",
+    "4,8"
+   ],
+   "tiles16": 170,
+   "opaqueOnlyInRecovered": 10,
+   "opaqueOnlyInEngine": 0
+  },
+  {
+   "theme": "tropical",
+   "engineImage": "thTroTerrain",
+   "bytes": "DIFFERENT",
+   "engineSize": [
+    272,
+    160
+   ],
+   "sameSize": true,
+   "pixels": 43520,
+   "differentPixels": 8782,
+   "differentTiles16": 37,
+   "differentTileList": [
+    "3,1",
+    "4,1",
+    "5,1",
+    "11,1",
+    "3,2",
+    "4,2",
+    "5,2",
+    "11,2",
+    "1,3",
+    "2,3",
+    "3,3",
+    "4,3",
+    "5,3",
+    "6,3",
+    "7,3",
+    "9,3",
+    "10,3",
+    "11,3",
+    "12,3",
+    "13,3",
+    "15,3",
+    "1,4",
+    "2,4",
+    "3,4",
+    "4,4",
+    "5,4",
+    "6,4",
+    "7,4",
+    "11,4",
+    "3,5",
+    "4,5",
+    "5,5",
+    "11,5",
+    "3,6",
+    "4,6",
+    "5,6",
+    "4,8"
+   ],
+   "tiles16": 170,
+   "opaqueOnlyInRecovered": 15,
+   "opaqueOnlyInEngine": 0
+  },
+  {
+   "theme": "winter",
+   "engineImage": "thWinTerrain",
+   "bytes": "DIFFERENT",
+   "engineSize": [
+    272,
+    160
+   ],
+   "sameSize": true,
+   "pixels": 43520,
+   "differentPixels": 8782,
+   "differentTiles16": 37,
+   "differentTileList": [
+    "3,1",
+    "4,1",
+    "5,1",
+    "11,1",
+    "3,2",
+    "4,2",
+    "5,2",
+    "11,2",
+    "1,3",
+    "2,3",
+    "3,3",
+    "4,3",
+    "5,3",
+    "6,3",
+    "7,3",
+    "9,3",
+    "10,3",
+    "11,3",
+    "12,3",
+    "13,3",
+    "15,3",
+    "1,4",
+    "2,4",
+    "3,4",
+    "4,4",
+    "5,4",
+    "6,4",
+    "7,4",
+    "11,4",
+    "3,5",
+    "4,5",
+    "5,5",
+    "11,5",
+    "3,6",
+    "4,6",
+    "5,6",
+    "4,8"
+   ],
+   "tiles16": 170,
+   "opaqueOnlyInRecovered": 10,
+   "opaqueOnlyInEngine": 0
+  },
+  {
+   "theme": "cave",
+   "engineImage": null,
+   "note": "no engine terrain atlas of this format for this theme"
+  },
+  {
+   "theme": "underwater",
+   "engineImage": null,
+   "note": "no engine terrain atlas of this format for this theme"
+  }
+ ],
+ "caveLayers": [
+  {
+   "file": "cave_base",
+   "size": [
+    288,
+    208
+   ],
+   "layer": "기본 배경"
+  },
+  {
+   "file": "cave_far",
+   "size": [
+    288,
+    208
+   ],
+   "layer": "원경"
+  },
+  {
+   "file": "cave_middle",
+   "size": [
+    288,
+    208
+   ],
+   "layer": "중경"
+  },
+  {
+   "file": "cave_near",
+   "size": [
+    288,
+    208
+   ],
+   "layer": "근경"
+  },
+  {
+   "file": "underwater_base",
+   "size": [
+    288,
+    208
+   ],
+   "layer": "기본 배경"
+  },
+  {
+   "file": "underwater_far",
+   "size": [
+    288,
+    208
+   ],
+   "layer": "원경"
+  },
+  {
+   "file": "underwater_middle",
+   "size": [
+    288,
+    208
+   ],
+   "layer": "중경"
+  },
+  {
+   "file": "underwater_near",
+   "size": [
+    288,
+    208
+   ],
+   "layer": "근경"
+  }
+ ],
+ "engineCaveBg": {
+  "size": [
+   288,
+   208
+  ]
+ }
+}

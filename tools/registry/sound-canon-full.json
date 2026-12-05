@@ -2,7 +2,7 @@
  "schema": "hoja-sound-canon-full-v1",
  "generatedBy": "tools/registry/build_sound_canon.mjs",
  "manifest": "registry/audio_manifest_20261204.json",
- "assetRepoCommit": "94965e2239d795288b61b40604389899942c0e32",
+ "assetRepoCommit": "ecee9f11af8805df847330f857c90d997257c436",
  "manifestDate": "2026-12-04",
  "notion": "https://app.notion.com/p/42cdb6acf1ea81bd8850d2915e9f1daa",
  "distribution": "restricted_local (manifest rule: private asset registration only; public distribution licensing review separate)",
