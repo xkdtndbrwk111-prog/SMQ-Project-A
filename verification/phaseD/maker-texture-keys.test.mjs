@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '../phase2/harness/node_modules/playwright/index.mjs';
+import { installGameHook, markScene, newScene } from './maker-scene-helpers.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('../../dist-current-test/', import.meta.url)));
 test('Q17: a second project with a different asset shows its own picture', async () => {
@@ -14,7 +15,8 @@ test('Q17: a second project with a different asset shows its own picture', async
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader'] });
   try {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }); page.on('dialog', (d) => d.accept());
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); await installGameHook(ctx); // D-2C: new-scene wait
+    const page = await ctx.newPage(); page.on('dialog', (d) => d.accept());
     await page.goto(`http://127.0.0.1:${server.address().port}/maker-compat.html`);
     await page.waitForFunction(() => typeof map === 'function' && document.querySelectorAll('#catalog .asset-card').length > 0);
     await page.locator('#newProject').click();
@@ -26,7 +28,9 @@ test('Q17: a second project with a different asset shows its own picture', async
     const a = await game.evaluate(() => window.HOJA_TEST_PROBE.makerAssetImages());
     assert.equal(a.length, 1); assert.equal(a[0].match, true, JSON.stringify(a));
     await setAsset('proj-B', 'Free/Background/Pink.png');
+    await markScene(game);
     await page.locator('#play').click();
+    await newScene(game, '(t) => window.HOJA_V061_STATUS().project === t', 'proj-B');
     await ready('proj-B');
     const b = await game.evaluate(() => window.HOJA_TEST_PROBE.makerAssetImages());
     assert.equal(b.length, 1);
@@ -43,7 +47,8 @@ test('Q17: repeated project loads show the right picture and do not accumulate t
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader'] });
   const results = {};
   try {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }); page.on('dialog', (d) => d.accept());
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); await installGameHook(ctx); // D-2C: new-scene wait
+    const page = await ctx.newPage(); page.on('dialog', (d) => d.accept());
     await page.goto(`http://127.0.0.1:${server.address().port}/maker-compat.html`);
     await page.waitForFunction(() => typeof map === 'function' && document.querySelectorAll('#catalog .asset-card').length > 0);
     await page.locator('#newProject').click();
@@ -54,11 +59,17 @@ test('Q17: repeated project loads show the right picture and do not accumulate t
     async function load(name) {
       const title = `proj-${name}-${++seq}`;
       await page.evaluate(([t, list]) => { project.title = t; const m = map(); m.objects = m.objects.filter((o) => o.type !== 'asset'); list.forEach(([a, fps], i) => m.objects.push({ id: 'art' + i, type: 'asset', assetPath: a, x: 10 + i * 4, y: 20, w: 2, h: 2, ...(fps ? { animationFps: fps } : {}) })); refresh(); }, [title, PROJ[name]]);
+      // D-2C: tag the running scene's objects and the Maker textures before loading.
+      await markScene(game);
+      if (game) await game.evaluate(() => { for (const k of window.__hojaGame.textures.getTextureKeys()) if (k.startsWith('v061MakerAsset:')) window.__hojaGame.textures.get(k).__hojaPrevLoad = true; });
       if (!game) { [game] = await Promise.all([page.waitForEvent('popup'), page.locator('#play').click()]); game.on('pageerror', (e) => errors.push(e.message)); }
       else await page.locator('#play').click();
-      // Wait for the NEW scene: the old one can still be live right after the status flips.
+      // Wait for the NEW scene: the old one can still be live right after the status flips
+      // (the game sets the new project before startStage() restarts the scene). Run 2's
+      // intermittent failure read the old scene here when two projects share an asset path.
+      await newScene(game, '(t) => window.HOJA_V061_STATUS().project === t', title);
       await game.waitForFunction(([t, want]) => window.HOJA_V061_STATUS?.().project === t && !!window.HOJA_TEST_PROBE?.state?.() && JSON.stringify(window.HOJA_TEST_PROBE.makerAssetImages().map((i) => i.path).sort()) === JSON.stringify(want), [title, PROJ[name].map(([a]) => a).sort()], { timeout: 60000 });
-      const r = await game.evaluate(() => ({ img: window.HOJA_TEST_PROBE.makerAssetImages(), tex: window.HOJA_TEST_PROBE.makerTextures() }));
+      const r = await game.evaluate(() => ({ img: window.HOJA_TEST_PROBE.makerAssetImages(), tex: window.HOJA_TEST_PROBE.makerTextures(), kept: window.__hojaGame.textures.getTextureKeys().filter((k) => k.startsWith('v061MakerAsset:') && window.__hojaGame.textures.get(k).__hojaPrevLoad).sort() }));
       const paths = PROJ[name].map(([a]) => a);
       for (const im of r.img) { assert.ok(im.match && im.same, `${title}: ${im.path} shows the project's picture ${JSON.stringify(im)}`); }
       assert.deepEqual(r.img.map((i) => i.path).sort(), [...paths].sort(), `${title}: asset objects`);
@@ -67,11 +78,16 @@ test('Q17: repeated project loads show the right picture and do not accumulate t
       return { title, ...r };
     }
     const seqs = { ABA: ['A', 'B', 'A'], AAB: ['A', 'A', 'B'] };
-    for (const [k, names] of Object.entries(seqs)) { results[k] = []; for (const n of names) { const r = await load(n); results[k].push({ title: r.title, keys: r.tex.keys, total: r.tex.total }); } }
+    for (const [k, names] of Object.entries(seqs)) { results[k] = []; for (const n of names) { const r = await load(n); results[k].push({ title: r.title, keys: r.tex.keys, total: r.tex.total, kept: r.kept }); } }
+    // D-2C: the same picture under the same path is not regenerated on reload (A -> A keeps
+    // the texture object); a different project's picture is (A -> B, B -> A: nothing kept).
+    assert.deepEqual(results.AAB[1].kept, ['v061MakerAsset:' + BOX], `A -> A keeps the texture: ${JSON.stringify(results.AAB[1])}`);
+    for (const r of [results.ABA[1], results.ABA[2], results.AAB[2]]) assert.deepEqual(r.kept, [], `${r.title}: another project's texture is not reused`);
     // Same path, new image (e.g. an asset pack reinstalled with a fixed picture).
     const before = (await load('B')).img[0];
     assert.ok(await game.evaluate(([p, q]) => window.HOJA_TEST_PROBE.setMakerAssetData(p, q), [PINK, 'Free/Background/Blue.png']));
-    const after = (await load('B')).img[0];
+    const afterLoad = await load('B'), after = afterLoad.img[0];
+    assert.deepEqual(afterLoad.kept, [], 'same path, changed image: the texture is replaced, not kept');
     assert.notEqual(after.srcTail, before.srcTail, 'same path, changed image: the new picture is shown');
     results.samePathChange = { before: before.srcTail, after: after.srcTail, match: after.match };
     // Same animated asset, different frame rate per project.

@@ -2201,7 +2201,19 @@ function hojaMakerToStage(m,i){
   };
 }
 async function hojaMakerPreload(p){
-  HOJA_MAKER_IMAGES.clear();
+  // D-2C: build the new image set aside and swap it in only when every image is
+  // decoded. An image whose source is unchanged keeps its decoded Image object, so
+  // syncMakerAssetTextures() keeps its texture (it compares Image identity): a same-
+  // path reload no longer deletes and re-creates every Maker texture and animation.
+  // A changed source still gets a new Image (Q17: the new picture is shown). The old
+  // map was cleared first and refilled across awaits, so it was half empty meanwhile.
+  const next=new Map();
+  const decoded=async(key,src)=>{
+    const prev=HOJA_MAKER_IMAGES.get(key);
+    if(prev&&prev.__hojaSrc===src){next.set(key,prev);return;}
+    const img=new Image();img.src=src;
+    await img.decode();img.__hojaSrc=src;next.set(key,img);
+  };
   const paths=new Set(['Free/Traps/Saw/On (38x38).png','Free/Traps/Fire/On (16x32).png','Free/Traps/Platforms/Brown On (32x8).png','Free/Traps/Platforms/Grey On (32x8).png','Free/Terrain/Terrain (16x16).png']);
   if(p.maps.some(m=>(m.objects||[]).some(o=>o?.type==='gimmick')))for(const path of ['Free/Traps/Spiked Ball/Chain.png','Free/Traps/Spiked Ball/Spiked Ball.png','Free/Traps/Fan/Off.png','Free/Traps/Fan/On (24x8).png','Free/Traps/Fire/Off.png','Free/Other/Dust Particle.png'])paths.add(path);
   if(p.maps.some(m=>(m.objects||[]).some(o=>o?.type==='sinking'||o?.type==='rising')))paths.add('Free/Traps/Falling Platforms/On (32x10).png');
@@ -2213,15 +2225,15 @@ async function hojaMakerPreload(p){
   for(const need of window.HOJA_REGISTRY.projectRestrictedFiles(p)){
     const url=window.HOJA_REGISTRY.textureUrl(need.id);
     if(!url)throw Error('제한 에셋이 설치되지 않았습니다: '+need.pack);
-    const img=new Image();img.src=url;
-    try{await img.decode();HOJA_MAKER_IMAGES.set(need.id,img)}catch(err){throw Error('제한 에셋을 불러오지 못했습니다: '+need.id)}
+    try{await decoded(need.id,url)}catch(err){throw Error('제한 에셋을 불러오지 못했습니다: '+need.id)}
   }
   for(const path of paths){
     if(window.HOJA_REGISTRY.textureFor(path))continue;
     const data=HOJA_V061_PA1_ASSETS[path];if(!data)continue;
-    const img=new Image();img.src=data;
-    try{await img.decode();HOJA_MAKER_IMAGES.set(path,img)}catch(err){console.warn('Asset decode failed',path,err)}
+    try{await decoded(path,data)}catch(err){console.warn('Asset decode failed',path,err)}
   }
+  HOJA_MAKER_IMAGES.clear();
+  for(const [key,img] of next)HOJA_MAKER_IMAGES.set(key,img);
 }
 // Render and collide only with the portion of authored terrain inside the
 // map. Work on a copy: the Maker project and its saved coordinates stay intact.
@@ -5398,14 +5410,27 @@ class HojaScene extends Phaser.Scene{
   // leak across loads nor show a stale picture. Re-added on demand below.
   syncMakerAssetTextures(){
     const P='v061MakerAsset:';
+    // D-2C: keep a texture only when this stage still uses its path AND the picture is
+    // the same decoded Image (hojaMakerPreload reuses it for an unchanged source).
+    // Everything else is dropped as before; a kept texture is not re-created.
+    const usedPaths=new Set(),usedAnims=new Set();
+    for(const o of STAGE.makerObjects||[]){
+      if(o.type!=='asset'||!o.assetPath)continue;
+      usedPaths.add(o.assetPath);
+      // Same animation key formula as createMakerExtraObjects().
+      if(o.animationFps>0)usedAnims.add(P+o.assetPath+'_frames_anim'+Math.max(1,Math.min(30,o.animationFps||12)));
+    }
     for(const key of this.textures.getTextureKeys()){
       if(!key.startsWith(P))continue;
       const path=key.slice(P.length).replace(/_frames$/,'');
       const want=HOJA_MAKER_IMAGES.get(path);
-      if(want&&this.textures.get(key).getSourceImage()===want)continue;
+      if(want&&usedPaths.has(path)&&this.textures.get(key).getSourceImage()===want)continue;
       for(const a of this.anims.toJSON().anims)if(a.key.startsWith(key+'_anim'))this.anims.remove(a.key);
       this.textures.remove(key);
     }
+    // A kept texture keeps its animations: drop the ones this stage does not use
+    // (another project's frame rate). An unused key is re-created on demand.
+    for(const a of this.anims.toJSON().anims)if(a.key.startsWith(P)&&!usedAnims.has(a.key))this.anims.remove(a.key);
   }
   createMakerExtraObjects(){
     this.makerHazards=[];

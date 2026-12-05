@@ -1,8 +1,9 @@
 // D-2 live sound tuning panel (supervisor decision 2026-12-05).
 // TEST and LOCAL RESTRICTED builds only: injected by current-test-probe.mjs,
 // never emitted to the release build (regression step 11 greps for it).
-// Top right: the existing test controls (#hojaTestControls) span the bottom edge,
-// the game's help button sits just below (top ~58 px).
+// Right side, below the HUD bar (top ~56 px) and the help button (y ~58-86): it used to
+// sit at the top right over the HUD remaining-time label (D-2 minor UI item, fixed in
+// D-2C). The existing test controls (#hojaTestControls) span the bottom edge.
 // Adjusts mixer settings only (HOJA_SOUND.setTuning); sound files are untouched.
 //   per sound: volume gain, minimum interval, simultaneous voices, temporary mute
 //   per channel: BGM / ambient / game SFX / UI volume
@@ -10,8 +11,8 @@
 // Settings persist in localStorage 'hoja.soundTuning.v1' so Maker Play Test
 // restarts and reloads keep them while the supervisor plays.
 export const soundTunerHtml = String.raw`
-<button id="hojaSoundTunerBtn" type="button" aria-expanded="false" style="position:fixed;right:8px;top:8px;z-index:2147483646;font:12px system-ui;padding:4px 8px;opacity:.85">🔊 사운드 조정</button>
-<div id="hojaSoundTuner" role="dialog" aria-label="사운드 실시간 조정 (시험·로컬 빌드 전용)" hidden style="position:fixed;right:8px;top:42px;z-index:2147483646;width:640px;max-height:calc(100vh - 160px);overflow:auto;background:#fff;color:#111;font:12px system-ui;border:1px solid #888;border-radius:6px;padding:8px;box-shadow:0 4px 18px #0006">
+<button id="hojaSoundTunerBtn" type="button" aria-expanded="false" style="position:fixed;right:8px;top:96px;z-index:2147483646;font:12px system-ui;padding:4px 8px;opacity:.85">🔊 사운드 조정</button>
+<div id="hojaSoundTuner" role="dialog" aria-label="사운드 실시간 조정 (시험·로컬 빌드 전용)" hidden style="position:fixed;right:8px;top:130px;z-index:2147483646;width:640px;max-height:calc(100vh - 250px);overflow:auto;background:#fff;color:#111;font:12px system-ui;border:1px solid #888;border-radius:6px;padding:8px;box-shadow:0 4px 18px #0006">
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
     <b>사운드 실시간 조정</b><span style="color:#666">(시험·로컬 빌드 전용 · 음원 파일 불변 · 믹서 설정만)</span>
   </div>

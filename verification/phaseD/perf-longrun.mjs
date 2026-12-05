@@ -13,6 +13,7 @@ import { chromium } from '../phase2/harness/node_modules/playwright/index.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 
 const root = path.resolve(process.argv[2]);
 const minutes = Number(process.argv[3] || 5);
@@ -37,6 +38,16 @@ await page.evaluate(() => {
 });
 const [game] = await Promise.all([page.waitForEvent('popup'), page.locator('#play').click()]);
 const errors = []; game.on('pageerror', (e) => errors.push(e.message));
+// D-2C: regression run 3's 30-minute run ended with only a Node crash line (cause lost).
+// Record browser/page lifecycle events and any harness exception, and always print a
+// result JSON; an aborted run is reported as ABORTED (never VALID).
+// Stack traces carry this checkout's absolute path and the home directory: masked, so a
+// committed result holds no account paths.
+const mask = (t) => t == null ? null : String(t).split(process.cwd()).join('<repo>').split(os.homedir()).join('<home>');
+const events = []; const ev = (type, detail) => events.push({ type, detail: mask(detail), at: new Date().toISOString() });
+game.on('crash', () => ev('game page crash')); game.on('close', () => ev('game page closed'));
+page.on('crash', () => ev('editor page crash')); browser.on('disconnected', () => ev('browser disconnected'));
+process.on('unhandledRejection', (e) => ev('unhandled rejection', String(e && e.stack || e)));
 await game.waitForFunction(() => window.HOJA_V061_STATUS?.().makerMode === true && !!window.HOJA_TEST_PROBE?.state?.(), null, { timeout: 60000 });
 await game.waitForTimeout(1500);
 // Continuous frame log, drained by each sample.
@@ -45,6 +56,7 @@ const cdp = await game.context().newCDPSession(game);
 const heap = async () => { await cdp.send('HeapProfiler.collectGarbage'); const h = await cdp.send('Runtime.getHeapUsage'); return +(h.usedSize / 1048576).toFixed(2); };
 // Play: run right/left in 3 s legs, jump every 0.7 s; keep the stage timer from ending the run.
 let dir = 'KeyD', stop = false, continues = 0;
+let playError = null;
 const play = (async () => {
   let leg = 0;
   while (!stop) {
@@ -55,7 +67,7 @@ const play = (async () => {
     // death dialog for the whole run (hero never moved; every frame excluded as 'death').
     if (await game.evaluate(() => document.getElementById('hojaDeathOverlay')?.classList.contains('is-open')).catch(() => false)) { await game.keyboard.press('Enter'); continues++; }
   }
-})();
+})().catch((e) => { playError = String(e && e.stack || e); ev('play loop error', playError); });
 const samples = [];
 const t0 = Date.now();
 // Validity limits: sample interval 30 s ± 3 s; wall vs monotonic (system sleep) ≤ 2 s;
@@ -66,7 +78,8 @@ let prev = await clocks();
 // Negative control (validation of the detector only): HOJA_LONGRUN_INJECT_GAP_MS blocks the
 // page once during the first interval, which must turn that sample INVALID.
 const injectGap = Number(process.env.HOJA_LONGRUN_INJECT_GAP_MS || 0);
-for (let k = 1; k <= minutes * 2; k++) {
+let abort = null;
+try { for (let k = 1; k <= minutes * 2; k++) {
   if (k === 1 && injectGap) { await game.waitForTimeout(10000); await game.evaluate((ms) => { const e = performance.now() + ms; while (performance.now() < e); }, injectGap); }
   await game.waitForTimeout(30000 - ((Date.now() - t0) % 30000));
   const s = await game.evaluate(() => {
@@ -93,16 +106,19 @@ for (let k = 1; k <= minutes * 2; k++) {
   s.minute = +(k / 2).toFixed(1); s.heapMb = await heap(); s.continues = continues;
   samples.push(s);
   console.error(`${label} ${s.minute}min fps=${s.fps} p99=${s.p99} heap=${s.heapMb} children=${s.children} tweens=${s.tweens}`);
-}
+  if (playError) throw Error('play loop stopped: ' + playError);
+} } catch (e) { abort = { atSample: samples.length + 1, error: mask(e && e.stack || e) }; ev('sampling aborted', abort.error); }
 stop = true; await play.catch(() => {});
-const first = samples[0], last = samples.at(-1);
+const first = samples[0] || {}, last = samples.at(-1) || {};
+const sv = (f) => samples.length ? f() : null;
 const out = { label, build: path.relative(process.cwd(), root), // relative: no local user paths in committed results
   quality: process.env.HOJA_PERF_QUALITY || null, minutes, limits: LIMIT,
-  validity: samples.some((s) => s.validity.status === 'INVALID') ? { status: 'INVALID', samples: samples.filter((s) => s.validity.status === 'INVALID').map((s) => ({ minute: s.minute, reasons: s.validity.reasons })) } : { status: 'VALID' },
-  caffeinated: process.env.HOJA_CAFFEINATED === '1', injectedGapMs: injectGap || undefined, samples,
-  summary: { fps: [Math.min(...samples.map((s) => s.fps)), Math.max(...samples.map((s) => s.fps))], p99Max: Math.max(...samples.map((s) => s.p99)), stalls100: samples.reduce((a, s) => a + s.stalls100, 0), stalls250: samples.reduce((a, s) => a + s.stalls250, 0),
+  validity: abort ? { status: 'ABORTED', completedSamples: samples.length, expectedSamples: minutes * 2, ...abort } : samples.some((s) => s.validity.status === 'INVALID') ? { status: 'INVALID', samples: samples.filter((s) => s.validity.status === 'INVALID').map((s) => ({ minute: s.minute, reasons: s.validity.reasons })) } : { status: 'VALID' },
+  caffeinated: process.env.HOJA_CAFFEINATED === '1', injectedGapMs: injectGap || undefined, events, samples,
+  summary: sv(() => ({ fps: [Math.min(...samples.map((s) => s.fps)), Math.max(...samples.map((s) => s.fps))], p99Max: Math.max(...samples.map((s) => s.p99)), stalls100: samples.reduce((a, s) => a + s.stalls100, 0), stalls250: samples.reduce((a, s) => a + s.stalls250, 0),
     heapFirstMb: first.heapMb, heapLastMb: last.heapMb, heapMaxMb: Math.max(...samples.map((s) => s.heapMb)), children: [Math.min(...samples.map((s) => s.children)), Math.max(...samples.map((s) => s.children))], tweens: [Math.min(...samples.map((s) => s.tweens)), Math.max(...samples.map((s) => s.tweens))],
     heroXDistinct: new Set(samples.map((s) => s.hero.x)).size, continues, // validity: 1 distinct x = the run did not play
-    poolReuseRatio: last.pool && (last.pool.created + last.pool.reused) ? +(last.pool.reused / (last.pool.created + last.pool.reused)).toFixed(3) : null }, errors };
+    poolReuseRatio: last.pool && (last.pool.created + last.pool.reused) ? +(last.pool.reused / (last.pool.created + last.pool.reused)).toFixed(3) : null })), errors };
 console.log(JSON.stringify(out));
-await browser.close(); server.closeAllConnections(); server.close();
+await browser.close().catch(() => {}); server.closeAllConnections(); server.close();
+if (abort) process.exitCode = 1;
