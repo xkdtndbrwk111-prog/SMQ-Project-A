@@ -29,9 +29,9 @@
  function bounds(o){const n=o.type==='pipe'?Math.max(0,(o.pipeLength??4)-4):0,d=o.orientation||'up';return {left:o.x-(d==='right'?n:0),right:o.x+o.w+(d==='left'?n:0),top:o.y-(d==='down'?n:0),bottom:o.y+o.h+(d==='up'?n:0)}}
  // Transform only the reviewed subset. Unknown fields can encode coordinates or
  // directional behavior; refusing them is safer than silently changing meaning.
- const itemKeys=new Set(['id','type','kind','x','y','w','h','collision','opacity','secret','hojaGroundStyle','speed','patrol','orientation','targetMapId','targetPortalId','pipeMode','enemyType','aiMode','active','animationFps','dialogue','assetPath','standable','platformSkin','visualAnchor']);
+ const itemKeys=new Set(['id','type','kind','x','y','w','h','collision','opacity','secret','hojaGroundStyle','speed','patrol','orientation','targetMapId','targetPortalId','pipeMode','enemyType','aiMode','active','animationFps','dialogue','assetPath','standable','platformSkin','visualAnchor','springStrength']);
  const mapKeys=new Set(['id','name','theme','width','height','spawn','terrain','objects','events','hojaGroundStyle','timeOfDay','industrialTerrainSet','parallaxAnchorY']);
- const allowedTypes=new Set(['moving','sinking','rising','brick','crumble','spring']);
+ const allowedTypes=new Set(['moving','sinking','rising','brick','crumble','spring','coin','fruit']);
  function exactKeys(value,allowed,where){for(const key of Object.keys(value))if(!allowed.has(key))fail(`${where}: 변환 규칙을 확인하지 못한 필드 ${key}`)}
  function assertTransformable(f){
   validate(f);const m=f.map;exactKeys(m,mapKeys,f.id+' 맵');
@@ -66,7 +66,7 @@
   return {fragments:out,adjustments};
  }
  function extractRegion(project,mapId,region,options={}){
-  if(!project||project.format!=='HOJA_MAKER_PROJECT'||project.schemaVersion!==6101||!Array.isArray(project.maps))fail('V0.61 프로젝트가 필요합니다');
+  if(!project||project.format!=='HOJA_MAKER_PROJECT'||(!Number.isInteger(project.schemaVersion)||project.schemaVersion<6101||project.schemaVersion>(root.HOJA_COMPAT?.SCHEMA_MAX||6103))||!Array.isArray(project.maps))fail('V0.61 프로젝트가 필요합니다');
   const m=project.maps.find(x=>x.id===mapId);if(!m)fail('선택한 맵을 찾을 수 없습니다');
   const x=region?.x,w=region?.w;if(!Number.isInteger(x)||!Number.isInteger(w)||w<4||x<0||x+w>m.width)fail('선택 구간은 맵 안의 4칸 이상이어야 합니다');
   const id=options.id||'fragment_'+String(m.id).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,28)+'_'+x+'_'+w;
@@ -95,7 +95,8 @@
   if(terrain.length>4000||objects.length>1200)fail('조합된 요소 수가 게임의 허용 한도를 초과합니다');
   const first=fragments[0].map,spawn=clone(first.spawn||{x:2,y:fragments[0].connectors.entry.y});if(!Number.isFinite(spawn.x)||!Number.isFinite(spawn.y)||spawn.x<0||spawn.x>=first.width||spawn.y<0||spawn.y>height)fail('시작 위치 오류');
   const visual=Object.fromEntries(['hojaGroundStyle','timeOfDay','industrialTerrainSet','parallaxAnchorY'].filter(key=>first[key]!==undefined).map(key=>[key,clone(first[key])]));
-  return {format:'HOJA_MAKER_PROJECT',schemaVersion:6101,title:options.title||'조각 연결 시험',maps:[{id,name:options.name||'조각 연결 맵',theme,...visual,width,height,spawn,terrain,objects,events,hojaFragmentRegions:entries.map((e,index)=>({index,fragmentId:e.f.id,name:e.f.name,x:e.offset,w:e.f.map.width}))}],fragmentSources:{schemaVersion:1,seed:options.seed??0,warnings,fragments:clone(fragments)}};
+  const result={format:'HOJA_MAKER_PROJECT',schemaVersion:6101,title:options.title||'조각 연결 시험',maps:[{id,name:options.name||'조각 연결 맵',theme,...visual,width,height,spawn,terrain,objects,events,hojaFragmentRegions:entries.map((e,index)=>({index,fragmentId:e.f.id,name:e.f.name,x:e.offset,w:e.f.map.width}))}],fragmentSources:{schemaVersion:1,seed:options.seed??0,warnings,fragments:clone(fragments)}};
+  if(root.HOJA_COMPAT)root.HOJA_COMPAT.stamp(result);else{const req=[];for(const o of objects){if(o.type==='coin')req.push('pickup:coin');if(o.type==='fruit')req.push('pickup:fruit');if(o.type==='spring'&&o.springStrength&&o.springStrength!=='normal')req.push('spring:strength');if(o.type==='asset'&&o.assetPath==='Free/Traps/Spikes/Idle.png'&&o.spikeDirection&&o.spikeDirection!=='up')req.push('prop:spike_direction')}if(req.length){result.schemaVersion=req.some(x=>x!=='prop:spike_direction')?6103:6102;result.requiredFeatures=[...new Set(req)].sort()}}return result;
  }
  root.HOJA_FRAGMENT_SYSTEM=Object.freeze({FORMAT,VERSION,validate,compile,extractRegion,mirror,alignFragments});
 })(globalThis);

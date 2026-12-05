@@ -237,6 +237,7 @@ window.HOJA_CREATE_AUDIO=function({activeScene,remainingMs}){
     waterSplash(){emit('env.water.splash')},
     spring(){emit('gimmick.spring')},
     collect(){emit('reward.collect')},
+    coin(){emit('reward.coin')},
     crumble(){emit('gimmick.crumble')},
     step(kind,loud=false){
       const name='player.step.'+kind;
