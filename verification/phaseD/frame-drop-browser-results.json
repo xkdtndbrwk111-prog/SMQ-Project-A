@@ -1,17 +1,17 @@
 {
  "full": {
-  "wallMs": 2002,
-  "fps": 47.4,
-  "game": 2017,
-  "physics": 2050,
-  "dx": 517,
+  "wallMs": 2001,
+  "fps": 46,
+  "game": 2000,
+  "physics": 2033,
+  "dx": 512,
   "iframeFocused": true,
-  "speedPxPerPhysicsS": 252.2,
+  "speedPxPerPhysicsS": 251.8,
   "physicsPerGame": 1.016
  },
  "burn25": {
-  "wallMs": 2047,
-  "fps": 39.6,
+  "wallMs": 2048,
+  "fps": 39.5,
   "game": 2050,
   "physics": 2033,
   "dx": 512,
@@ -23,24 +23,24 @@
   "wallMs": 2084,
   "fps": 22.1,
   "game": 2083,
-  "physics": 2083,
-  "dx": 525,
+  "physics": 2100,
+  "dx": 529,
   "iframeFocused": true,
-  "speedPxPerPhysicsS": 252,
-  "physicsPerGame": 1
+  "speedPxPerPhysicsS": 251.9,
+  "physicsPerGame": 1.008
  },
  "parent25": {
-  "wallMs": 2046,
-  "fps": 39.6,
-  "game": 2050,
+  "wallMs": 2013,
+  "fps": 35.8,
+  "game": 2017,
   "physics": 2033,
-  "dx": 512,
+  "dx": 513,
   "iframeFocused": false,
-  "speedPxPerPhysicsS": 251.8,
-  "physicsPerGame": 0.992
+  "speedPxPerPhysicsS": 252.3,
+  "physicsPerGame": 1.008
  },
  "legacyParent45": {
-  "wallMs": 2080,
+  "wallMs": 2084,
   "fps": 22.1,
   "game": 2083,
   "physics": 767,

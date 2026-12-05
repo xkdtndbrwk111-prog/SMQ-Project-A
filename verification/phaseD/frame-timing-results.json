@@ -127,15 +127,15 @@
    "air": 733
   },
   "hop": {
-   "peak": 74,
-   "air": 467
+   "peak": 87,
+   "air": 500
   },
   "fall": {
    "landPhysicsMs": 450,
    "dropPx": 225
   },
   "stall": {
-   "maxStepPx": 13,
+   "maxStepPx": 12,
    "maxPhysicsPerFrameMs": 50,
    "finalX": 942,
    "wallLeft": 960,
@@ -144,20 +144,20 @@
   },
   "blur": {
    "gameAtFocus": 1000,
-   "physicsAtFocus": 1000,
+   "physicsAtFocus": 983.3,
    "game": 1533,
    "physics": 1517,
-   "dx": 329
+   "dx": 334
   },
   "pqh": {
-   "timerUsed": 1667,
+   "timerUsed": 1700,
    "physics": 2100,
    "game": 7600,
    "pauseTimerDelta": 0,
    "pausePhysicsDelta": 0,
    "quizTimerDelta": 0,
    "maxStepPx": 13,
-   "dx": 485
+   "dx": 489
   },
   "errors": []
  },
@@ -208,8 +208,8 @@
    "air": 700
   },
   "hop": {
-   "peak": 80,
-   "air": 483
+   "peak": 74,
+   "air": 467
   },
   "fall": {
    "landPhysicsMs": 433,
@@ -228,17 +228,17 @@
    "physicsAtFocus": 1000,
    "game": 1511,
    "physics": 1500,
-   "dx": 331
+   "dx": 332
   },
   "pqh": {
-   "timerUsed": 1689,
-   "physics": 2083,
+   "timerUsed": 1711,
+   "physics": 2100,
    "game": 7600,
    "pauseTimerDelta": 0,
    "pausePhysicsDelta": 0,
    "quizTimerDelta": 0,
    "maxStepPx": 9,
-   "dx": 484
+   "dx": 489
   },
   "errors": []
  },
@@ -282,23 +282,23 @@
    "startMs": 50,
    "d500": 92,
    "d1000": 218,
-   "maxStepPx": 5
+   "maxStepPx": 9
   },
   "jump": {
    "peak": 134,
    "air": 700
   },
   "hop": {
-   "peak": 74,
-   "air": 467
+   "peak": 80,
+   "air": 483
   },
   "fall": {
-   "landPhysicsMs": 417,
+   "landPhysicsMs": 433,
    "dropPx": 225
   },
   "stall": {
-   "maxStepPx": 5,
-   "maxPhysicsPerFrameMs": 17,
+   "maxStepPx": 9,
+   "maxPhysicsPerFrameMs": 33,
    "finalX": 942,
    "wallLeft": 960,
    "game": 7017,
@@ -307,19 +307,19 @@
   "blur": {
    "gameAtFocus": 1000,
    "physicsAtFocus": 1000,
-   "game": 1517,
+   "game": 1500,
    "physics": 1500,
    "dx": 327
   },
   "pqh": {
-   "timerUsed": 1700,
+   "timerUsed": 1717,
    "physics": 2100,
-   "game": 7600,
+   "game": 7617,
    "pauseTimerDelta": 0,
    "pausePhysicsDelta": 0,
    "quizTimerDelta": 0,
-   "maxStepPx": 8,
-   "dx": 491
+   "maxStepPx": 5,
+   "dx": 487
   },
   "errors": []
  },

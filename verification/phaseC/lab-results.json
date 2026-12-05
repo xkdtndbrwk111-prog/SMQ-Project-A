@@ -1,7 +1,7 @@
 {
  "movement": {
   "A": {
-   "maxX": 558,
+   "maxX": 559.3,
    "alive": true,
    "grounded": true,
    "dir": -1
@@ -13,21 +13,21 @@
    "maxX": 1562.8
   },
   "H": {
-   "x": 1250.8,
+   "x": 1253.8,
    "maxBottom": 280,
    "gaps": [
     6,
-    52
+    54
    ]
   },
   "H2": {
    "maxX": 1807.3
   },
   "D": {
-   "minX": 1932,
-   "maxX": 2064.7,
-   "minY": 310,
-   "maxY": 327.9
+   "minX": 1932.7,
+   "maxX": 2066,
+   "minY": 310.1,
+   "maxY": 328
   }
  },
  "combat": {
@@ -46,10 +46,10 @@
      "weight": "heavy"
     },
     "recoilPx": 0,
-    "invulnUntil": 24716.8,
+    "invulnUntil": 24397.4,
     "attack": "melee"
    },
-   "dx": 11.25,
+   "dx": 12.5,
    "i": 0
   },
   "light": {
@@ -67,10 +67,10 @@
      "weight": "light"
     },
     "recoilPx": 0,
-    "invulnUntil": 25950.1,
+    "invulnUntil": 25614,
     "attack": "melee"
    },
-   "dx": 33.75,
+   "dx": 37.5,
    "i": 1
   },
   "inv": "invulnerable",
@@ -175,26 +175,26 @@
  "activation": {
   "before": {
    "hp": 1,
-   "x": 340.8,
+   "x": 340.3,
    "state": "IDLE"
   },
   "slept": {
    "hp": 1,
-   "x": 341.8,
+   "x": 341.3,
    "visible": false
   },
   "frozen": true,
   "sleepPos": {
-   "x": 341.75,
+   "x": 341.25,
    "y": 217
   },
   "wakePos": {
-   "x": 341.75,
+   "x": 341.25,
    "y": 217
   },
   "woke": {
    "hp": 1,
-   "x": 343.8,
+   "x": 343.3,
    "alive": true,
    "despawned": false
   },
@@ -208,7 +208,7 @@
  },
  "mass": {
   "r1": {
-   "fps": 25.400000000000002,
+   "fps": 29.43,
    "st": {
     "sleeps": 152,
     "wakes": 2,
@@ -218,7 +218,7 @@
    }
   },
   "r2": {
-   "fps": 20.409999999999997,
+   "fps": 21.06,
    "st": {
     "sleeps": 144,
     "wakes": 0,
@@ -228,7 +228,7 @@
    }
   },
   "r3": {
-   "fps": 19.21,
+   "fps": 18.64,
    "st": {
     "sleeps": 144,
     "wakes": 0,
@@ -238,8 +238,8 @@
    }
   },
   "heapMB": [
-   11.830520629882812,
-   12.30514907836914
+   12.365062713623047,
+   12.78851318359375
   ],
   "leftover": 0
  },
@@ -248,17 +248,17 @@
    "alive": false,
    "hits": [
     [
-     65165,
+     64946,
      "damaged",
      1
     ],
     [
-     65665,
+     65479,
      "killed",
      0
     ]
    ],
-   "invulnSeen": 20
+   "invulnSeen": 21
   },
   "w": {
    "alive": true,

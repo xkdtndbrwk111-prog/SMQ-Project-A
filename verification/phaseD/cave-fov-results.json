@@ -9,7 +9,7 @@
    "maskAlpha": 16384,
    "maskCanvas": 65536
   },
-  "heap": 70933281
+  "heap": 75209453
  },
  "corners512": {
   "topLeft": {
@@ -63,7 +63,7 @@
    "maskAlpha": 131072,
    "maskCanvas": 524288
   },
-  "heap": 84126709
+  "heap": 75508133
  },
  "tallEdges": {
   "top": [
@@ -87,12 +87,12 @@
    "maskAlpha": 8192,
    "maskCanvas": 32768
   },
-  "heap": 49060639
+  "heap": 84116545
  },
  "heapAfterReloads512": [
-  68229859,
-  67615251,
-  68267131,
-  67896547
+  115439019,
+  67099630,
+  68221306,
+  68361110
  ]
 }

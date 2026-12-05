@@ -1,13 +1,13 @@
 {
  "cycles": [
   {
-   "heap": 13.94,
+   "heap": 13.36,
    "scenes": 1,
    "children": 59,
    "timers": 1,
    "tweens": 5,
    "anims": 15,
-   "textures": 168,
+   "textures": 175,
    "gameListeners": 19,
    "sceneListeners": 64,
    "sceneListenersBy": {
@@ -26,13 +26,13 @@
    "inputListeners": 0,
    "keyboardListeners": 0,
    "soundVoices": 0,
-   "soundPlayed": 53,
+   "soundPlayed": 50,
    "sound": {
-    "played": 53,
+    "played": 50,
     "dropped": 0,
     "suspended": 0,
     "failed": 0,
-    "collapsed": 1,
+    "collapsed": 2,
     "offscreen": 0,
     "byId": 18
    },
@@ -62,13 +62,13 @@
    "cycle": 1
   },
   {
-   "heap": 14.7,
+   "heap": 14.31,
    "scenes": 1,
    "children": 59,
    "timers": 1,
    "tweens": 5,
    "anims": 15,
-   "textures": 168,
+   "textures": 177,
    "gameListeners": 19,
    "sceneListeners": 64,
    "sceneListenersBy": {
@@ -87,13 +87,13 @@
    "inputListeners": 0,
    "keyboardListeners": 0,
    "soundVoices": 0,
-   "soundPlayed": 107,
+   "soundPlayed": 99,
    "sound": {
-    "played": 107,
+    "played": 99,
     "dropped": 0,
     "suspended": 0,
     "failed": 0,
-    "collapsed": 1,
+    "collapsed": 4,
     "offscreen": 0,
     "byId": 18
    },
@@ -123,13 +123,13 @@
    "cycle": 2
   },
   {
-   "heap": 14.97,
+   "heap": 14.57,
    "scenes": 1,
-   "children": 61,
+   "children": 59,
    "timers": 1,
-   "tweens": 7,
+   "tweens": 5,
    "anims": 15,
-   "textures": 168,
+   "textures": 177,
    "gameListeners": 19,
    "sceneListeners": 64,
    "sceneListenersBy": {
@@ -147,16 +147,16 @@
    },
    "inputListeners": 0,
    "keyboardListeners": 0,
-   "soundVoices": 1,
-   "soundPlayed": 163,
+   "soundVoices": 0,
+   "soundPlayed": 147,
    "sound": {
-    "played": 163,
+    "played": 147,
     "dropped": 0,
     "suspended": 0,
     "failed": 0,
-    "collapsed": 3,
+    "collapsed": 7,
     "offscreen": 0,
-    "byId": 20
+    "byId": 18
    },
    "pool": {
     "created": 6,
@@ -184,13 +184,13 @@
    "cycle": 3
   },
   {
-   "heap": 15.04,
+   "heap": 14.67,
    "scenes": 1,
    "children": 59,
    "timers": 1,
    "tweens": 5,
    "anims": 15,
-   "textures": 168,
+   "textures": 177,
    "gameListeners": 19,
    "sceneListeners": 64,
    "sceneListenersBy": {
@@ -209,15 +209,15 @@
    "inputListeners": 0,
    "keyboardListeners": 0,
    "soundVoices": 0,
-   "soundPlayed": 213,
+   "soundPlayed": 198,
    "sound": {
-    "played": 213,
+    "played": 198,
     "dropped": 0,
     "suspended": 0,
     "failed": 0,
-    "collapsed": 6,
+    "collapsed": 9,
     "offscreen": 0,
-    "byId": 20
+    "byId": 18
    },
    "pool": {
     "created": 6,
@@ -245,13 +245,13 @@
    "cycle": 4
   },
   {
-   "heap": 15.12,
+   "heap": 14.78,
    "scenes": 1,
-   "children": 61,
+   "children": 59,
    "timers": 1,
-   "tweens": 7,
+   "tweens": 5,
    "anims": 15,
-   "textures": 168,
+   "textures": 177,
    "gameListeners": 19,
    "sceneListeners": 64,
    "sceneListenersBy": {
@@ -269,16 +269,16 @@
    },
    "inputListeners": 0,
    "keyboardListeners": 0,
-   "soundVoices": 1,
-   "soundPlayed": 267,
+   "soundVoices": 0,
+   "soundPlayed": 246,
    "sound": {
-    "played": 267,
+    "played": 246,
     "dropped": 0,
     "suspended": 0,
     "failed": 0,
-    "collapsed": 8,
+    "collapsed": 13,
     "offscreen": 0,
-    "byId": 20
+    "byId": 18
    },
    "pool": {
     "created": 6,
