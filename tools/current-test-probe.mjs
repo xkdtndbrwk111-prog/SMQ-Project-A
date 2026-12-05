@@ -9,6 +9,7 @@ import {caveRenderTestSource,caveRenderProductionSource} from './current-test-ca
 import {benchmarkSource,benchmarkHandlers} from './current-test-benchmarks.mjs';
 import {hojaLabMethods} from './current-test-hoja-lab.mjs';
 import {monsterLabMethods,monsterLabProbe} from './current-test-monster-lab.mjs';
+import {soundTunerHtml} from './current-test-sound-tuner.mjs';
 // Test-only instrumentation for the materialized Phase 2B source. Never emitted to a production build.
 export function instrumentArcade(input, {keepProductionCave=false}={}) {
   let arcade = input;
@@ -220,5 +221,7 @@ export function instrumentArcade(input, {keepProductionCave=false}={}) {
   document.getElementById('hojaTestQuiz').onclick=()=>window.HOJA_TEST_PROBE.quiz();
   document.getElementById('hojaTestTimeout').onclick=()=>window.HOJA_TEST_PROBE.setTime(2);
   </script>`);
+  // D-2: live sound tuning panel (test / local builds only).
+  A.beforeBodyEnd(soundTunerHtml);
   return arcade;
 }

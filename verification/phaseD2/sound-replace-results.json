@@ -1,0 +1,116 @@
+{
+ "restricted": {
+  "pipe": {
+   "canon": 1,
+   "hop": 0
+  },
+  "waterIn": {
+   "canon": 1,
+   "legacy": 0
+  },
+  "waterOut": {
+   "canon": 1,
+   "legacy": 0
+  },
+  "tuner": {
+   "button": true,
+   "api": true
+  },
+  "errors": []
+ },
+ "public": {
+  "pipe": {
+   "canon": 0,
+   "hop": 1
+  },
+  "waterIn": {
+   "canon": 0,
+   "legacy": 1
+  },
+  "waterOut": {
+   "canon": 0,
+   "legacy": 1
+  },
+  "tuner": {
+   "button": true,
+   "api": true
+  },
+  "errors": []
+ },
+ "tuner": {
+  "t1": {
+   "format": "HOJA_SOUND_TUNING",
+   "version": 1,
+   "channels": {
+    "ambient": 0.4
+   },
+   "sounds": {
+    "player.revive": {
+     "gain": 0.5,
+     "minIntervalMs": 300,
+     "maxVoices": 2,
+     "muted": true
+    }
+   }
+  },
+  "exported": {
+   "format": "HOJA_SOUND_TUNING",
+   "sounds": {
+    "player.revive": {
+     "gain": 0.5,
+     "minIntervalMs": 300,
+     "maxVoices": 2,
+     "muted": true
+    }
+   },
+   "channels": {
+    "ambient": 0.4
+   },
+   "base": {
+    "player.revive": {
+     "volume": 0.55,
+     "cooldownMs": 35,
+     "maxVoices": 1
+    }
+   }
+  },
+  "reset": {
+   "format": "HOJA_SOUND_TUNING",
+   "version": 1,
+   "channels": {},
+   "sounds": {}
+  },
+  "imported": {
+   "format": "HOJA_SOUND_TUNING",
+   "version": 1,
+   "channels": {
+    "ambient": 0.4
+   },
+   "sounds": {
+    "player.revive": {
+     "gain": 0.5,
+     "minIntervalMs": 300,
+     "maxVoices": 2,
+     "muted": true
+    }
+   }
+  },
+  "afterReload": {
+   "format": "HOJA_SOUND_TUNING",
+   "version": 1,
+   "channels": {
+    "ambient": 0.4
+   },
+   "sounds": {
+    "player.revive": {
+     "gain": 0.5,
+     "minIntervalMs": 300,
+     "maxVoices": 2,
+     "muted": true
+    }
+   }
+  },
+  "muted": 1,
+  "keysMovedHero": false
+ }
+}

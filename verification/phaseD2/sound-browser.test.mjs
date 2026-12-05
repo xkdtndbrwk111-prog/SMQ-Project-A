@@ -63,14 +63,17 @@ test('A. game: canonical sounds and the situation table in the real game', { ski
     results.canonical = { first: canon.r, byId: st.byId, unavailable: st.unavailable, failed: st.failed };
     assert.ok(st.byId['element.electric.impact'] >= 1 && st.byId['env.lava.loop'] >= 1 && st.byId['enemy.slime'] >= 1, JSON.stringify(st.byId));
     assert.equal(st.unavailable, 0, 'canonical files served by the restricted build');
-    // One blow, one impact (real game, decoded canonical files): a second canonical impact
-    // inside IMPACT_MS collapses; after the window it plays again.
+    // One blow, one impact (real game, decoded canonical files; supervisor 2026-12-05): a second
+    // canonical impact of the SAME attack (opts.blow) inside IMPACT_MS collapses; another attack
+    // at the same moment plays; the same attack after the window plays again.
     await game.waitForTimeout(150);
-    const blow = await S(async () => { const M = window.HOJA_SOUND, b0 = M.stats(); M.emit('combat.hit', { x: 0, y: 0 }); M.emit('element.electric.impact');
-      const mid = M.stats(); await new Promise((r) => setTimeout(r, 120)); M.emit('element.electric.impact'); const end = M.stats();
-      return { collapsed: mid.impactCollapsed - b0.impactCollapsed, electricMid: (mid.byId['element.electric.impact'] || 0) - (b0.byId['element.electric.impact'] || 0), electricEnd: (end.byId['element.electric.impact'] || 0) - (b0.byId['element.electric.impact'] || 0) }; });
+    const blow = await S(async () => { const M = window.HOJA_SOUND, b0 = M.stats(), e = (st) => (st.byId['element.electric.impact'] || 0) - (b0.byId['element.electric.impact'] || 0);
+      M.emit('combat.hit', { x: 0, y: 0, blow: 'atk1' }); M.emit('element.electric.impact', { blow: 'atk1' });
+      const same = M.stats(); M.emit('element.electric.impact', { blow: 'atk2' }); const other = M.stats();
+      await new Promise((r) => setTimeout(r, 120)); M.emit('element.electric.impact', { blow: 'atk1' }); const end = M.stats();
+      return { collapsed: same.impactCollapsed - b0.impactCollapsed, sameAttack: e(same), otherAttack: e(other), afterWindow: e(end), collapsedTotal: end.impactCollapsed - b0.impactCollapsed }; });
     results.impactGroup = blow;
-    assert.deepEqual(blow, { collapsed: 1, electricMid: 0, electricEnd: 1 });
+    assert.deepEqual(blow, { collapsed: 1, sameAttack: 0, otherAttack: 1, afterWindow: 2, collapsedTotal: 1 });
     assert.equal(st.channels.ambient.active, 1, 'one lava loop');
     for (let i = 0; i < 5; i++) await S(() => window.HOJA_SOUND.emit('env.lava'));
     assert.equal((await S(() => window.HOJA_SOUND.stats())).channels.ambient.active, 1, 'loop never duplicated');
@@ -123,7 +126,7 @@ test('A. game: canonical sounds and the situation table in the real game', { ski
 
 test('B. parent page: game BGM state pauses / ducks / stops the parent music; foreign messages ignored', { skip: fs.existsSync(path.join(repo, 'dist-current/play.html')) ? false : 'NOT RUN: build dist-current' }, async () => {
   // Stand-in game frame: relays what the test asks to the parent, like js/audio.js does.
-  const FAKE = '<!doctype html><script>addEventListener("message",e=>{if(e.data&&e.data.relay)parent.postMessage({type:"HOJA_GAME_AUDIO_STATE_V1",bgm:e.data.relay},"*")})</script>';
+  const FAKE = '<!doctype html><script>addEventListener("message",e=>{if(e.data&&e.data.relay)parent.postMessage(Object.assign({type:"HOJA_GAME_AUDIO_STATE_V1",bgm:e.data.relay},e.data.gain!=null?{bgmGain:e.data.gain}:{}),"*")})</script>';
   const server = await serve(path.join(repo, 'dist-current'), { '/__fake_game.html': FAKE }), browser = await launch();
   try {
     const page = await browser.newPage();
@@ -133,8 +136,11 @@ test('B. parent page: game BGM state pauses / ducks / stops the parent music; fo
     await page.evaluate(() => new Promise((r) => { const f = document.getElementById('hqArcadeFrame'); f.addEventListener('load', r, { once: true }); f.src = '/__fake_game.html'; }));
     await page.evaluate(() => window.HOJA_AUDIO_CONTROL.unlockFromGesture());
     await page.waitForFunction(() => !window.HOJA_AUDIO_CONTROL.bgm.paused, null, { timeout: 10000 });
-    const send = async (bgm) => { await page.evaluate((b) => document.getElementById('hqArcadeFrame').contentWindow.postMessage({ relay: b }, '*'), bgm); await page.waitForTimeout(150); return page.evaluate(() => ({ paused: window.HOJA_AUDIO_CONTROL.bgm.paused, volume: +window.HOJA_AUDIO_CONTROL.bgm.volume.toFixed(3), t: window.HOJA_AUDIO_CONTROL.bgm.currentTime })); };
+    const send = async (bgm, gain) => { await page.evaluate(([b, g]) => document.getElementById('hqArcadeFrame').contentWindow.postMessage({ relay: b, gain: g }, '*'), [bgm, gain ?? null]); await page.waitForTimeout(150); return page.evaluate(() => ({ paused: window.HOJA_AUDIO_CONTROL.bgm.paused, volume: +window.HOJA_AUDIO_CONTROL.bgm.volume.toFixed(3), t: window.HOJA_AUDIO_CONTROL.bgm.currentTime })); };
     const r = { duck: await send('duck'), play: await send('play'), pause: await send('pause'), resume: await send('play'), stop: await send('stop') };
+    // D-2 live tuning: the BGM channel volume (bgmGain, sent only by the test/local tuning panel)
+    // scales the parent's music; absent = unchanged; back to 1 restores it.
+    r.gain = await send('play', 0.5); r.gainDuck = await send('duck'); r.gainBack = await send('play', 1);
     // A message from the parent itself (not the game frame) is ignored.
     await send('play');
     await page.evaluate(() => window.postMessage({ type: 'HOJA_GAME_AUDIO_STATE_V1', bgm: 'pause' }, '*')); await page.waitForTimeout(150);
@@ -149,6 +155,7 @@ test('B. parent page: game BGM state pauses / ducks / stops the parent music; fo
     assert.deepEqual([r.duck.paused, r.duck.volume], [false, 0.096]);
     assert.deepEqual([r.play.paused, r.play.volume], [false, 0.24]);
     assert.equal(r.pause.paused, true); assert.equal(r.resume.paused, false);
+    assert.deepEqual([r.gain.volume, r.gainDuck.volume, r.gainBack.volume], [0.12, 0.048, 0.24], 'BGM channel volume from the tuning panel');
     assert.equal(r.stop.paused, true); assert.ok(r.stop.t < 0.05, 'stop rewinds');
     assert.equal(r.foreign.paused, false, 'foreign message ignored');
     assert.equal(r.hidden.paused, true); assert.equal(r.visible.paused, false);

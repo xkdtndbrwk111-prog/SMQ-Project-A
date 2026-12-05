@@ -720,17 +720,18 @@ window.HOJA_AUDIO_CONTROL=(()=>{
  // D-2A-1: the game reports what its sound situation wants from the music
  // ('play' | 'duck' quiz | 'pause' pause/hidden | 'stop' end/map switch).
  // Music on/off stays the student's choice; this only pauses or lowers it.
- const BGM_VOLUME=.24,BGM_DUCK=.4;let gameBgm='play';
+ const BGM_VOLUME=.24,BGM_DUCK=.4;let gameBgm='play',gameBgmGain=1; // gain: optional, set only by the test/local sound-tuning panel
  function applyGameBgm(){
   if(!bgm||!musicOn||!unlocked)return;
   if(gameBgm==='pause'||gameBgm==='stop'||document.hidden){bgm.pause();if(gameBgm==='stop')try{bgm.currentTime=0;}catch(_){}return;}
-  bgm.volume=BGM_VOLUME*(gameBgm==='duck'?BGM_DUCK:1);
+  bgm.volume=BGM_VOLUME*gameBgmGain*(gameBgm==='duck'?BGM_DUCK:1);
   if(bgm.paused)bgm.play().catch(()=>{});
  }
  window.addEventListener('message',e=>{
   const f=frame();
   if(!f||e.source!==f.contentWindow||e.data?.type!=='HOJA_GAME_AUDIO_STATE_V1')return;
   if(!['play','duck','pause','stop'].includes(e.data.bgm))return;
+  if(typeof e.data.bgmGain==='number'&&Number.isFinite(e.data.bgmGain))gameBgmGain=Math.max(0,Math.min(1,e.data.bgmGain));
   gameBgm=e.data.bgm;applyGameBgm();
  });
  document.addEventListener('visibilitychange',applyGameBgm);

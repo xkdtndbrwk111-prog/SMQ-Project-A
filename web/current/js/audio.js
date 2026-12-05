@@ -170,6 +170,11 @@ window.HOJA_CREATE_AUDIO=function({activeScene,remainingMs}){
   if(SOUND_MIX.onBgmState&&window.parent&&window.parent!==window)SOUND_MIX.onBgmState(bgm=>{
     try{window.parent.postMessage({type:'HOJA_GAME_AUDIO_STATE_V1',bgm},'*');}catch(_){}
   });
+  // D-2 live sound tuning (test / local builds only call setTuning): the BGM channel
+  // volume belongs to the parent's music, so forward it with the current state.
+  if(SOUND_MIX.onTuning&&window.parent&&window.parent!==window)SOUND_MIX.onTuning(t=>{
+    try{window.parent.postMessage({type:'HOJA_GAME_AUDIO_STATE_V1',bgm:SOUND_MIX.bgmState,bgmGain:t.channels.bgm??1},'*');}catch(_){}
+  });
   // Original direct sample API (arcade.html still calls it): exact values.
   function playSampleSfx(key,volume=.55,rate=1,minGapMs=35){
     return SOUND_MIX.playLegacy(key,{volume,rate,gapMs:minGapMs});

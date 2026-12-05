@@ -23,10 +23,13 @@
   const FRAME_MS=8;        // two requests closer than this are "the same frame"
   const DEFAULT_CAP=16;
   const DECOR_SHARE=.5;    // decor/ambient voices may use at most half the cap
-  // D-2 sound restraint (supervisor review): canonical hit / damage / impact
-  // sounds closer than IMPACT_MS to another impact of equal or higher priority
-  // (or to the legacy player hurt) collapse into it, so one blow is one sound.
-  // Legacy sounds are never collapsed by this rule (D-1 identity kept).
+  // D-2 sound restraint (supervisor decision 2026-12-05): one blow = one impact
+  // sound. A canonical hit / damage / impact sound collapses only into another
+  // impact of the SAME attack (same opts.blow key) that started less than
+  // IMPACT_MS ago. Different attacks (different or no key), boss sounds, hazard
+  // warnings and learning feedback (ui.*) are never collapsed by this rule.
+  // The legacy player hurt carries the key 'hurt:player' so a canonical damage
+  // sound of the same hit can pass that key. Legacy sounds are never collapsed.
   const IMPACT_MS=60;
   const IMPACT_RE=/^(combat\.(hit|damage)\.|combat\.block$|combat\.guard\.break$|element\.[a-z]+\.impact$|enemy\.armand\.shield\.hit$)/;
   const isCanon=s=>typeof s.src==='string'&&s.src.startsWith('canon:');
@@ -55,7 +58,7 @@
     let stats;
     function resetStats(){
       stats={played:0,peak:0,dropped:0,stolen:0,collapsed:0,offscreen:0,suspended:0,failed:0,channelBlocked:0,stateChanges:0,unavailable:0,
-        loopKept:0,impactCollapsed:0,loopUpdates:0,
+        loopKept:0,impactCollapsed:0,loopUpdates:0,tuningMuted:0,
         unregistered:Object.create(null),unknown:Object.create(null),byId:Object.create(null)};
       stats.peak=voices.length;
     }
@@ -168,9 +171,13 @@
       if(sound.loop){const live=voices.find(v=>v.id===sound.id&&!v.done);
         if(live){stats.loopKept++;if(typeof opts.x==='number'&&typeof opts.y==='number')live.pos={x:opts.x,y:opts.y};return true;}}
       // D-2 restraint: one blow, one impact sound (canonical impacts only).
-      if(isImpact(sound)){
-        for(const v of voices)if(!v.done&&t-v.startedAt<IMPACT_MS&&((v.sound&&isImpact(v.sound)&&v.priority>=sound.priority)||v.id==='player.hurt')){stats.impactCollapsed++;return true;}
+      if(isImpact(sound)&&opts.blow!=null){
+        for(const v of voices)if(!v.done&&v.blow===opts.blow&&t-v.startedAt<IMPACT_MS){stats.impactCollapsed++;return true;}
       }
+      // Live tuning (test / local builds only set it): muted, minimum interval per id.
+      const tu=tuning.sounds[sound.id];
+      if(tu&&tu.muted){stats.tuningMuted++;return false;}
+      if(tu&&tu.minIntervalMs!=null&&t-(lastIdAt[sound.id]===undefined?-1e9:lastIdAt[sound.id])<tu.minIntervalMs){stats.collapsed++;return true;}
       // Same logical id twice in one frame → collapse.
       if(t-(lastIdAt[sound.id]===undefined?-1e9:lastIdAt[sound.id])<FRAME_MS){stats.collapsed++;return true;}
       // Same source within its minimum gap → collapse (original behaviour).
@@ -189,7 +196,8 @@
       purge(t);
       // Voice limits.
       const f=decor?qualityFactor():1;
-      const idLimit=decor?Math.round(sound.maxVoices*f):sound.maxVoices;
+      const baseVoices=tu&&tu.maxVoices!=null?tu.maxVoices:sound.maxVoices;
+      const idLimit=decor?Math.round(baseVoices*f):baseVoices;
       if(idLimit<=0){stats.dropped++;return false;}
       const same=voices.filter(v=>v.id===sound.id);
       if(sound.exclusive)for(const v of same)stopVoice(v,55);
@@ -209,12 +217,13 @@
       }
       lastIdAt[sound.id]=t;
       lastSrcAt[srcKey]=t;
-      const vol=Math.max(0,Math.min(1,o.volume*atten*(busGain[sound.bus]??1)));
+      const vol=Math.max(0,Math.min(1,o.volume*(tu&&tu.gain!=null?tu.gain:1)*atten*(busGain[sound.bus]??1)));
       const voice=output(sound,srcKey,vol,o.rate,t,0);
       if(!voice){stats.failed++;return false;}
       voice.id=sound.id;voice.priority=sound.priority;voice.decor=decor;voice.startedAt=t;voice.label=label;
       voice.bus=sound.bus;voice.owner=opts.owner!==undefined?opts.owner:owner;voice.sound=sound;voice.vol=vol;voice.rate=o.rate;voice.srcKey=srcKey;
-      voice.baseVol=o.volume;if(sound.loop&&sound.spatial&&typeof opts.x==='number'&&typeof opts.y==='number')voice.pos={x:opts.x,y:opts.y};
+      voice.baseVol=o.volume*(tu&&tu.gain!=null?tu.gain:1);
+      voice.blow=opts.blow!=null?opts.blow:(sound.id==='player.hurt'?'hurt:player':null);if(sound.loop&&sound.spatial&&typeof opts.x==='number'&&typeof opts.y==='number')voice.pos={x:opts.x,y:opts.y};
       voices.push(voice);
       stats.played++;stats.byId[sound.id]=(stats.byId[sound.id]||0)+1;
       if(voices.length>stats.peak)stats.peak=voices.length;
@@ -291,6 +300,53 @@
         if(last)last.onended=()=>finish(voice);
         return voice;
       }catch(_){return null;}
+    }
+
+    // ----- Live tuning (supervisor 2026-12-05) -------------------------------
+    // Mixer settings only; sound files are never changed. Per sound id: gain
+    // (0..2 × registry volume), minIntervalMs (minimum gap between starts of
+    // that id), maxVoices (1..16), muted. Per channel: volume 0..1 (bgm is
+    // forwarded to the parent page, which owns the music). Nothing here reads
+    // or writes storage: only the test / local-build tuning panel calls it.
+    const TUNING_FORMAT='HOJA_SOUND_TUNING';
+    let tuning={sounds:{},channels:{}};
+    let tuningListener=null;
+    const num=(v,lo,hi)=>{v=Number(v);return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):null;};
+    function setTuning(t){
+      const out={sounds:{},channels:{}},ignored=[];
+      const src=t&&typeof t==='object'?t:{};
+      for(const [id,o] of Object.entries(src.sounds||{})){
+        if(!REG.sounds[id]||!o||typeof o!=='object'){ignored.push(id);continue;}
+        const e={};
+        if(o.gain!=null){const g=num(o.gain,0,2);if(g!=null)e.gain=g;}
+        if(o.minIntervalMs!=null){const g=num(o.minIntervalMs,0,5000);if(g!=null)e.minIntervalMs=Math.round(g);}
+        if(o.maxVoices!=null){const g=num(o.maxVoices,1,16);if(g!=null)e.maxVoices=Math.round(g);}
+        if(o.muted===true)e.muted=true;
+        if(Object.keys(e).length)out.sounds[id]=e;
+      }
+      for(const [ch,v] of Object.entries(src.channels||{})){
+        if(!CHANNELS.includes(ch)){ignored.push('channel:'+ch);continue;}
+        const g=num(v,0,1);if(g!=null)out.channels[ch]=g;
+      }
+      tuning=out;
+      for(const ch of CHANNELS)busGain[ch]=out.channels[ch]!=null?out.channels[ch]:1;
+      // Audible at once while playing: muted ids stop; running loops take the new gain.
+      for(const v of voices){
+        if(v.done||!v.sound)continue;
+        const e=out.sounds[v.id];
+        if(e&&e.muted){stopVoice(v,40);continue;}
+        if(v.sound.loop){v.baseVol=v.sound.volume*(e&&e.gain!=null?e.gain:1);
+          const vol=Math.max(0,Math.min(1,v.baseVol*(busGain[v.bus]??1)));v.vol=vol;
+          try{if(v.gain)v.gain.gain.setTargetAtTime(vol,v.ctx.currentTime,.05);else if(v.el)v.el.volume=vol*(backend&&backend.outputVolume?backend.outputVolume():1);}catch(_){}}
+      }
+      purgeDone();update();
+      if(tuningListener)try{tuningListener(getTuning());}catch(_){}
+      return {applied:Object.keys(out.sounds).length,channels:Object.keys(out.channels).length,ignored};
+    }
+    function getTuning(){return {format:TUNING_FORMAT,version:1,channels:Object.assign({},tuning.channels),sounds:JSON.parse(JSON.stringify(tuning.sounds))};}
+    function tuningDefaults(){
+      return {channels:Object.fromEntries(CHANNELS.map(ch=>[ch,1])),
+        sounds:Object.fromEntries(Object.values(REG.sounds).map(s=>[s.id,{bus:s.bus,volume:s.volume,cooldownMs:s.cooldownMs,maxVoices:s.maxVoices,src:s.src,status:s.status||null,loop:!!s.loop}]))};
     }
 
     /** D-2 restraint: distance attenuation of positioned ambient loops follows
@@ -423,7 +479,7 @@
       purge(now());
       const copy=o=>Object.assign({},o);
       return {active:voices.length,peak:stats.peak,played:stats.played,dropped:stats.dropped,stolen:stats.stolen,
-        collapsed:stats.collapsed,loopKept:stats.loopKept,impactCollapsed:stats.impactCollapsed,loopUpdates:stats.loopUpdates,offscreen:stats.offscreen,suspended:stats.suspended,failed:stats.failed,
+        collapsed:stats.collapsed,loopKept:stats.loopKept,impactCollapsed:stats.impactCollapsed,loopUpdates:stats.loopUpdates,tuningMuted:stats.tuningMuted,offscreen:stats.offscreen,suspended:stats.suspended,failed:stats.failed,
         voiceCap,qualityFactor:qualityFactor(),suspendedBy:[...suspendReasons],
         state:gameState,hidden,bgmState,channelBlocked:stats.channelBlocked,unavailable:stats.unavailable,stateChanges:stats.stateChanges,
         channels:Object.fromEntries(CHANNELS.map(ch=>[ch,{volume:busGain[ch],muted:chMuted[ch],paused:chPaused[ch],active:voices.filter(v=>v.bus===ch).length,parked:parked.filter(p=>p.bus===ch).length}])),
@@ -432,7 +488,10 @@
     }
 
     return {
-      registry:REG,emit,play,playLegacy,stopId,update,IMPACT_MS,stopAll,suspend,resume,
+      registry:REG,emit,play,playLegacy,stopId,update,IMPACT_MS,
+      setTuning,getTuning,resetTuning(){return setTuning(null);},tuningDefaults,TUNING_FORMAT,
+      onTuning(fn){tuningListener=typeof fn==='function'?fn:null;},
+      channelVolume(ch){chOk(ch);return busGain[ch];},stopAll,suspend,resume,
       CHANNELS,STATES,setState,setHidden,stopChannel,pauseChannel,resumeChannel,muteChannel,cleanupOwner,
       setOwner(tag){owner=tag==null?null:tag;},
       setChannelVolume(ch,v){chOk(ch);busGain[ch]=clamp01(Number(v));},

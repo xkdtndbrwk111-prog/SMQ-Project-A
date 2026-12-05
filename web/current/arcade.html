@@ -1452,6 +1452,10 @@ const HOJA_INTEGER_PIXEL_ZOOMS=Object.freeze([1,2,3]);
 // and pitch [1,1], so no gameplay randomness is consumed; silent where the
 // build does not serve the canonical audio pack.
 function hojaCanonCue(event){try{if(window.HOJA_SOUND)window.HOJA_SOUND.emit(event);}catch(_){}}
+// D-2 (supervisor decision 2026-12-05): pipe travel -> canonical PT002, entering/leaving
+// swim water -> canonical SP118B, REPLACING the old sound (never both). Where this build
+// does not serve the canonical file (public/test builds) the old sound plays as before.
+function hojaCanonOr(event,legacy){let ok=false;try{ok=!!(window.HOJA_SOUND&&window.HOJA_SOUND.emit(event));}catch(_){}if(!ok)legacy();}
 function hojaPixelZoom(value){return Phaser.Math.Clamp(Math.round(Number(value)||1),1,3);}
 let HOJA_PIXEL_EXPERIMENT_MODE='original'; // Legacy state; no longer changes actor sprites.
 let FPS_VISIBLE=true;   // F key toggles
@@ -4998,7 +5002,7 @@ class HojaScene extends Phaser.Scene{
       this.tweens.add({targets:h,x:near.x,duration:800,ease:'Linear',onUpdate:crop});
       this.time.delayedCall(610,()=>this.cameras.main.fadeOut(185,0,0,0));
       this.time.delayedCall(820,()=>startStage(target,false,spawn));
-      SFX.hop();
+      hojaCanonOr('gimmick.pipe',()=>SFX.hop());
       return true;
     }
     // Step 1: center the whole sprite over the 64px pipe.
@@ -5011,7 +5015,7 @@ class HojaScene extends Phaser.Scene{
         this.time.delayedCall(105,()=>this.cameras.main.fadeOut(185,0,0,0));
         this.time.delayedCall(290,()=>startStage(target,false,spawn));
       }});
-    SFX.hop();
+    hojaCanonOr('gimmick.pipe',()=>SFX.hop());
     return true;
   }
 
@@ -6203,7 +6207,7 @@ class HojaScene extends Phaser.Scene{
         this.tweens.add({targets:bubble,y:bubble.y-12-(i%4)*3,duration:riseMs,ease:'Sine.Out',yoyo:true});
         this.tweens.add({targets:bubble,x:bubble.x+(i-5.5)*2,alpha:0,duration:riseMs*2,onComplete:()=>bubble.destroy()});
       }
-      SFX.waterSplash();
+      hojaCanonOr('env.water.enter',()=>SFX.waterSplash()); // entering and leaving
     }
     const sitIntent=grounded&&downHeld&&!this.strongStomp&&!swimZone;
     const cameraPlatform=this._hojaCameraPlatform;
