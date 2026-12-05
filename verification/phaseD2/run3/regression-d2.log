@@ -1,0 +1,373 @@
+12:07  up 1 day,  4:43, 2 users, load averages: 8.09 8.58 8.46
+===== 12:07:21 1 builds
+빌드 완료 → dist-current, 게임 버전 fbb1b9a2cc, 시험 훅 없음
+빌드 완료 → dist-current-test, 게임 버전 6091cc7659, 시험 훅 포함
+빌드 완료 → dist-current-restricted, 게임 버전 c011fe11d6, 시험 훅 포함, 제한 에셋 723개 포함 (로컬 개발 전용 · 배포 금지; 팩 vfx 81, common 199, factory 301, audio 64)
+===== RESULT 1 builds: PASS (1 s)
+===== 12:07:22 2 module order
+PASS module order
+===== RESULT 2 module order: PASS (0 s)
+===== 12:07:22 3a asset registry --check
+PASS asset metadata is current (504 entries, 581 files)
+===== RESULT 3a asset registry --check: PASS (0 s)
+===== 12:07:22 3b sound canon --check
+PASS sound canon is current {"READY":57,"REVIEW":7,"REGISTER":0,"HISTORY":2}
+===== RESULT 3b sound canon --check: PASS (0 s)
+===== 12:07:22 4 existing regression (phase4e/A/B/C)
+maker saw status {"old":[{"id":"ob_ts3ni16z6","x":1173.1725999999992,"y":371,"path":2}],"modern":{"elapsed":2471.53,"states":[{"kind":"saw","x":463.21885,"y":352,"radius":28,"angle":317.7681428571429}],"config":[{"kind":"saw","x":320,"y":320,"w":64,"h":64,"axis":"x","distance":128,"speed":45,"radius":28,"embedded":true}],"warnings":[false],"dying":false,"visual":{"state":"hoja-idle","texture":"hoja_IDLE_0","rate":1,"wind":0},"player":{"x":112,"y":411,"vx":0,"vy":0,"enable":true}}}
+PASS: actual editor→game, repeat, changed project, validation, schema round trip, error/retry, legacy, version mismatch, wrong source, reopen
+✔ 실제 V0.61 편집기와 현재 게임의 반복 Play Test 및 응답 계약 (48150.137ms)
+✔ original five portrait sets retain all ten source files (13.276584ms)
+✔ Maker shorthand, legacy format and all seven portraits work in game (13453.191541ms)
+✔ drag placement sets pipe and paths; paste preserves paths but removes links (18133.328125ms)
+✔ all enemy sprites are selectable and authored initial facing reaches the game (12692.004959ms)
+✔ fragment regions are visible and individually playable without changing the editor (11170.772583ms)
+PASS: fragment preview, replay, induced pipe round trip, cave checkpoint and stepping bridge
+✔ Maker loads fragments, previews, plays and retransmits an edited fragment (17536.306375ms)
+키보드 자동 조작: 최대 x=543, 두 경계 통과
+✔ keyboard-only attempt crosses both fragment seams (15870.304625ms)
+✔ three original-based fragments compile deterministically without changing sources (4.536583ms)
+✔ reject invalid floors, incompatible levels and duplicate ids (1.680167ms)
+✔ IDs, local and cross-fragment pipe references, event refs and unknown fields survive (0.917375ms)
+✔ repeated fragment instances get independent ids and translated waypoints (0.40825ms)
+✔ warns when a moving gimmick extends past the fragment boundary (0.394292ms)
+✔ a short fragment previews in a 32-tile map without changing its terrain (0.635084ms)
+✔ real Maker moving platforms and monster sections keep their paths (1.06625ms)
+✔ verified gap and stepping-platform course connects to flat fragment (0.65225ms)
+✔ custom terrain visual anchor follows fragment translation (0.42225ms)
+✔ fragment compilation preserves mixed seasonal and legacy ground styles (0.793166ms)
+✔ jumping against either side of a long vertical pipe is unobstructed (20089.021542ms)
+✔ bottom-row terrain and water extend visually without changing collisions or empty gaps (39978.2505ms)
+✔ sample links are valid and Play Test opens the selected empty map without changing other maps (12488.527083ms)
+PASS Maker placement, graph, horizontal long pipe, cave link, checkpoint, W door return and goal
+✔ Maker palette, map nodes, pipe, checkpoint, goal and spike head in actual game (45334.692625ms)
+✔ new and existing Maker maps select themes and preserve connected seasonal and legacy terrain (18863.482833ms)
+✔ opaque swim water shows Hoja and bubbles while keyboard swimming works (64951.665083ms)
+✔ swim water joins adjacent banks and a surface jump reaches the bank (41946.3505ms)
+✔ water backing stays within one-tile banks and nose remains within water (10230.930833ms)
+✔ Maker water can be drawn, saved and rendered at its actual position and size (11406.108334ms)
+PASS max map background camera: grassland 512 256
+PASS max map background camera: autumn 512 256
+PASS max map background camera: tropics 512 256
+PASS max map background camera: winter 512 256
+PASS max map background camera: cave 256 128
+✔ maximum Maker maps keep initialized backgrounds when camera visits their edges (10987.28775ms)
+✔ graph minimaps locate portals, show themes and support connecting dots (9245.67625ms)
+✔ map graph opens the chosen existing map without changing the project (8740.701875ms)
+✔ idle rider stays on a looping platform and can jump and walk (44713.714083ms)
+✔ marquee selection moves, duplicates and deletes a mixed group with undo (11919.624042ms)
+✔ selected saw, waypoint and stepping block paths can be dragged (15651.279625ms)
+PASS: real pointer ghost, destination selection, moving platform and square canvas
+✔ preview follows pointer without placing, and two pipes connect in the same map (8295.551916ms)
+✔ step flame and occupied lifts in Maker runtime (72216.181292ms)
+editor sample {"maps":2,"sawType":"saw","pipeMode":"solid","pipeTarget":"room2","clientMap":"meadow"}
+current production imported exact editor JSON {"makerMode":true,"stage":0,"mapId":"meadow","project":"HOJA V0.61 샘플 프로젝트","compatWarnings":[]}
+current runtime sample pipe: solid => no target; linked => target map 1
+PASS linked copy: S key round-trip
+✔ V0.61 experimental editor: sample save, extension round trip and old client play test (206566.121625ms)
+✔ saw death keeps the water rendering aligned and respawns normally (9170.84325ms)
+✔ spawn marker moves the actual start and preserves the parallax anchor (11312.561458ms)
+✔ start marker is a reactivatable checkpoint independent of doors (8785.121125ms)
+✔ spiked face detects below, falls only to ground, waits and returns (1.38125ms)
+✔ spiked face ignores side position and detects a swept collision on a long frame (0.117958ms)
+✔ spiked face reacts to a nearby player before overlap and can reach deep ground (0.109375ms)
+✔ Maker spring uses original animation and sinking platform descends then returns (12720.701875ms)
+✔ terrain outside all map edges is clipped in Play Test without changing the project (9216.265167ms)
+✔ narrow peaks, junctions and bottom edges display in Maker and game (9882.385084ms)
+✔ A-4 general path: registry -> palette -> place -> save -> load -> play -> render (11892.267792ms)
+✔ A-4 underwater map: submerged floor, rock and walls use the shared autotile; swim water unchanged (9477.973625ms)
+✔ A-4 restricted pack absent: industrial project is reported, preserved, and refused by the game (12014.707209ms)
+✔ A-4 industrial path (local restricted build): pack -> registry -> Maker -> save/load -> play -> render (12756.288584ms)
+✔ A-5 no external requests from Maker or game pages (0.166333ms)
+✔ registry is consistent with model.js, enemy modules, game and Maker (14.52975ms)
+✔ invalid registry definitions are rejected (57.754125ms)
+✔ duplicated hardcoded definitions in consumers are detected (6.6255ms)
+✔ leak guard blocks restricted bytes, ZIPs and the local hook (9.996708ms)
+✔ production build refuses restricted mode and build fails if restricted bytes enter the source (264.659792ms)
+✔ repository guard: public repo holds no restricted bytes and ignores local-only folders (214.021083ms)
+✔ release output has no test probe, no restricted hook, no restricted files (60.778709ms)
+✔ swimming into either wall settles without bouncing back (40142.807334ms)
+dist-current atlas 512x776 pixels compared 221760 alpha values 0,255
+dist-current-test atlas 512x776 pixels compared 221760 alpha values 0,255
+✔ B-9 atlas: every region is pixel-identical to its hash-locked source; deterministic; only the atlas ships (312.092958ms)
+✔ Hoja lab page: every control drives the real in-game Hoja (20294.707917ms)
+✔ B-1 daylight: every motion x frame x expression equals the approved original exactly (15707.732583ms)
+B-2 pixels checked {
+  sunset: { checked: 27930, eyePx: 217 },
+  night: { checked: 27930, eyePx: 217 },
+  cave: { checked: 27930, eyePx: 217 }
+}
+✔ B-2 sunset, night, cave: body and eyes receive the identical palette transform (canvas level) (16949.756667ms)
+B-3 {"day/right":1781,"sunset/right":1781,"night/right":1781,"day/left":1781,"sunset/left":1781,"night/left":1781,"lamp":{"k":1,"n":1781},"lampMid":{"k":0.5037037037037037},"underwater/day":{"model":[[0.377,23.955],[0.376,61.644],[0.377,106.371]],"eyeWorst":0.64,"bodyP99":0.82},"underwater/night":{"model":[[0.29,50.715],[0.257,59.559],[0.284,89.168]],"eyeWorst":8.03,"bodyP99":19.19},"cave":1781}
+✔ B-3 real WebGL render: day/sunset/night/lamp/cave/underwater, both facings (69164.556708ms)
+B-4 frames 333 groups IDLE,SLEEP,SIT,JUMP,WALK,RUN
+✔ B-4 natural play: eye frame, facing, position and visibility follow the body every frame (46109.547708ms)
+✔ B-5 pipe emergence crop clips the eyes exactly like the body (9180.029083ms)
+✔ B-6 Maker time of day: UI, JSON round trip, game band, cave, unknown value (9697.654875ms)
+✔ B-7 retired cover method is gone; release build carries no lab code (38.178667ms)
+night: objects over Hoja on land (no ghost): hojaLamp_IDLE, hojaBankOcclusion_0_0, hojaStreetLampWarmGlowV39
+✔ swim ghost: hidden on land (natural play, day and night), shown in water, land render untouched (29519.545708ms)
+B-8 {"day/surface":{"outside":831,"outsideLeak":0,"inside":849,"ghostTexels":849,"surfaceStrip":0,"eyeWorst":0,"bodyP99":0.61,"fit":[[0.626,0.378,-0.218],[0.623,0.377,0.307],[0.629,0.377,-1.361]]},"day/surface-shifted":{"outside":544,"outsideLeak":0,"inside":1137,"ghostTexels":1137,"surfaceStrip":0,"eyeWorst":0,"bodyP99":0.63,"fit":[[0.625,0.378,-0.223],[0.622,0.377,0.357],[0.63,0.377,-1.473]]},"day/left-edge":{"outside":584,"outsideLeak":0,"inside":1135,"ghostTexels":1135,"surfaceStrip":0,"eyeWorst":0.81,"bodyP99":0.63,"fit":[[0,0.378,23.552],[0,0.378,61.195],[0,0.378,106.185]]},"night/surface":{"outside":831,"outsideLeak":0,"inside":849,"ghostTexels":849,"surfaceStrip":0,"eyeWorst":0,"bodyP99":7.79,"fit":[[0.921,0.272,-14.175],[0.876,0.245,-16.138],[0.647,0.274,1.468]]},"night/surface-shifted":{"outside":544,"outsideLeak":0,"inside":1137,"ghostTexels":1137,"surfaceStrip":0,"eyeWorst":0,"bodyP99":4.3,"fit":[[0.978,0.279,-20.476],[0.945,0.251,-24.428],[0.785,0.28,-20.727]]},"night/left-edge":{"outside":584,"outsideLeak":0,"inside":1135,"ghostTexels":1135,"surfaceStrip":0,"eyeWorst":0.32,"bodyP99":0.71,"fit":[[1,0.277,-21.793],[1.002,0.251,-29.587],[1,0.281,-51.022]]}}
+✔ B-8 swim ghost: clipped exactly at the water surface and pool edge; colour consistent; no mask warnings (21752.942709ms)
+✔ catalog: 41 general monsters, HP 28/8/5, weight 18/18/5, squished 10 (0.657709ms)
+✔ order: dead → invulnerable → immune → guard → damage (0.180292ms)
+✔ intrinsic immunity is not pierced by strong; active guard is (0.252166ms)
+✔ blocked: 0 damage, ~1px micro knockback, melee attacker recoil > monster (0.087375ms)
+✔ damage and strength independent; HP thresholds; skipping intermediate states (0.101291ms)
+✔ knockback scales with weight and approved state overrides (0.086833ms)
+✔ death presentation: squished only for listed types on final normal stomp (0.072417ms)
+✔ Maker: a click right after a selection change hits the facing handle (no stale canvas size) (6214.1515ms)
+✔ C-2 movement: A turns at a pit, B falls off, C leaps up a wall, hover descends but avoids water, swim stays in pool (23173.252083ms)
+✔ C-3 combat in game: HP, weight knockback, invulnerability, immunity vs guard, micro knockback ledge clamp (5363.903125ms)
+✔ C-3/C-5 real Hoja stomps: immune bounce, HP2 survives with bounce, squished / monitor / hurt deaths, single reward (8955.908708ms)
+✔ C-5 death is final: no attacks / collision, single reward, no respawn on return (4000.092542ms)
+✔ C-4 activation: far monsters stop with state preserved and resume on approach (3254.388375ms)
+✔ C-4 mass placement: 200 monsters, dormancy keeps active count bounded, no errors, no leak across clears (16652.604ms)
+✔ review screenshot: monsters on screen, hit result and log (1328.790583ms)
+✔ C-7 flame platform: fire damage 1 per hit, invulnerability respected, fire immunity, no per-frame repeats, single reward (6811.312458ms)
+✔ C-8 scale audit: Hoja 1x, monsters 2x, eye layer = body, camera zoom separate, feet on collision baseline (2296.682083ms)
+✔ C-7 Hermie shell: still moves and hits monsters, but Blankey physical immunity wins (1564.766167ms)
+✔ existing rule kept: side contact with a live monster still kills Hoja (protection off) (981.576958ms)
+ℹ tests 88
+ℹ suites 0
+ℹ pass 88
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 642106.22525
+===== RESULT 4 existing regression (phase4e/A/B/C): PASS (642 s)
+===== 12:18:04 5 D-1 tests (phaseD + phase2c changed)
+✔ parent mute, rate variation, sample gate and student volume (3.551333ms)
+✔ every frame goes to the common frame monitor; no automatic render-scale change (0.901459ms)
+✔ frames that must not judge performance carry an exclusion reason (1.309083ms)
+✔ generator --check: committed registry and inventory match the asset manifests (469.837833ms)
+✔ HOJA_ASSETS: deep-frozen, valid, every entry carries the full schema (46.540542ms)
+✔ canon: 39 approved VFX effect ids, retired/never-activated ids absent (1.254708ms)
+✔ canon: frame layouts of known items (0.189959ms)
+✔ theme normalisation and quality rules (0.088792ms)
+✔ licence table: per-file classes, nothing public_approved yet (14.976958ms)
+✔ retired asset paths: 11, each mapped to an existing replacement (0.298792ms)
+✔ leak guard: planted restricted bytes, hook text and retired paths are detected (128.667292ms)
+✔ local install: every installed file matches the registry hash (87.407375ms)
+✔ release and test builds: no restricted bytes, no hook, no restricted paths (97.990083ms)
+✔ restricted local build: packs copied under restricted/<pack>/ and announced by the hook (5.90825ms)
+✔ restricted local build without the new packs still builds and reports them missing (432.950959ms)
+✔ browser: restricted build serves restricted/vfx/P17_* and HOJA_ASSETS validates (5974.8625ms)
+✔ browser: release build loads HOJA_ASSETS as metadata only (no URLs, no restricted files) (1374.063625ms)
+✔ Q16: a wall past tile 128 hides what is behind it exactly like a wall before tile 128 (8559.420125ms)
+✔ Q16: 512x256 and tall caves, map edges, recompute time and memory (11519.541291ms)
+✔ Maker: unknown object type survives load → save unchanged, with a visible warning (6530.412292ms)
+✔ Maker refuses a project that needs a feature it does not know (no silent loss) (869.094541ms)
+✔ game: Play Test with an unknown object type plays and reports the warning; required features are refused (1840.626417ms)
+✔ this build: base schema 6101, every Phase C object type and gimmick kind is known (0.999209ms)
+✔ existing 6101 projects: stamping changes nothing (byte-identical save) (0.138625ms)
+✔ unknown, non-required object types are kept and only warned about (0.157375ms)
+✔ a project using a new essential feature is stamped; old clients refuse it with a notice (0.161625ms)
+✔ decorative-only new types keep 6101: old clients still play the map, skipping the decoration (0.076875ms)
+✔ new gimmick kinds: stamped by kind; unknown kinds are an error, never silently dropped (0.068625ms)
+✔ malformed input is refused (0.062667ms)
+✔ real frame drop: physics keeps game time and run speed at full, ~30 and ~20 FPS, in focus and with focus on the parent page (23927.117875ms)
+✔ measure 60/45/30/20 Hz (one page per rate, sequential) (112770.103917ms)
+✔ game time: physics and the stage timer follow game time at every rate (0.380417ms)
+✔ movement: distance over the same physics time equals 60 Hz within two frames of travel (0.145791ms)
+✔ jump height and air time; fall time (0.22625ms)
+✔ monster AI from the same start: same path and end position for the same game time (0.501625ms)
+✔ long stalls: no teleport, no physics burst, no tunnelling through the wall (0.200125ms)
+✔ blur/focus: an unfocused visible page keeps real-time physics (Phaser default does not) (0.130375ms)
+✔ pause, quiz and background: timer and physics stop, no jump on return, same result at every rate (0.2165ms)
+✔ Maker switching x15: no growth in listeners, timers, textures, objects, VFX pool, audio or heap (47822.077042ms)
+✔ Q17: a second project with a different asset shows its own picture (9313.265042ms)
+✔ Q17: repeated project loads show the right picture and do not accumulate textures (14651.395959ms)
+✔ D-1 runtime: controller, monitor, pool and VFX contract are live; frames are counted (13339.522708ms)
+✔ quality levels change decoration only: weather/lamp/dust scale, impact feedback does not (8330.995ms)
+✔ paused frames are excluded: no level change while paused, frames counted as excluded (15516.493ms)
+✔ pooling: repeated effects reuse objects; no live-object or tween growth (19719.4425ms)
+✔ render rate does not change game results: Phaser loop driven at 60 Hz vs 30 Hz (30778.930083ms)
+✔ static audit: HOJA_QUALITY is read only by decorative code (9.623167ms)
+✔ runtime: identical gameplay, hazards and HUD at high/medium/low/minimal (61040.117875ms)
+✔ steady 60 FPS keeps high; brief drops do not change level (3.04675ms)
+✔ below 50 FPS for 5 s steps down one level; not earlier (0.974375ms)
+✔ below 40 FPS for 3 s takes the fast path; below 25 for 2 s drops two levels (1.296833ms)
+✔ downgrade cooldown: after a step, the normal path waits 10 s (0.827333ms)
+✔ upgrade needs 30 s at >= 58 FPS (1.376125ms)
+✔ excluded frames (hidden, quiz, pause, loading) never cause a change and reset the window (0.7245ms)
+✔ flapping is prevented: failed upgrade is blocked with backoff; >3 changes/min locks (3.345625ms)
+✔ minimal and still under 60-profile thresholds switches to the 30 FPS profile; it can return (4.114333ms)
+✔ manual mode pins the level; auto resumes; stable level is stored and restored (1.67ms)
+✔ factors: essential classes do not exist; decor factors are monotonic and bounded (0.759084ms)
+✔ frame monitor feeds quality, excludes reasons and computes percentiles (0.662166ms)
+✔ animation clock: frame index is a pure function; decor rate 0 freezes decor loops only (0.425333ms)
+✔ registry validates, is deep-frozen and loads via node:vm (3.559334ms)
+✔ all 36 legacy samples are mapped and match the arcade <audio> tags (3.259791ms)
+✔ every SFX.* method in audio.js emits registered (non-silent) events (3.993875ms)
+✔ exact parity with the pre-registry audio.js: same samples, rates, volumes, gaps and randomness (7.799542ms)
+✔ unregistered events are silent and counted; unknown events too (1.088958ms)
+✔ mixer: global voice cap, per-id maxVoices, once per frame, cooldown (4.360125ms)
+✔ mixer: priority stealing (decor first, decor never steals), quality factor, distance, suspend, stopAll (2.922458ms)
+✔ browser: sound-lab.html plays every legacy sample from the test build, counts unregistered, caps a 50-event burst (1943.6555ms)
+✔ P17 melee hit plays from canon metadata (frame size, count, anchor, scale) and returns to the pool (10398.940292ms)
+✔ looping and ground-clipped effects: duration/fade end the loop; clip uses crop (B-8) (610.157625ms)
+✔ unknown id and unavailable texture are safe no-ops (counted, no error) (15.625708ms)
+ℹ tests 71
+ℹ suites 0
+ℹ pass 71
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 436039.942583
+===== RESULT 5 D-1 tests (phaseD + phase2c changed): PASS (436 s)
+===== 12:25:20 6 D-2 tests (phaseD2)
+✔ Maker switching x25 with D-2 assets: no growth in listeners, timers, textures, objects, VFX pool, audio or heap (65784.288666ms)
+✔ detector flags account paths and ignores placeholders / system paths (2.551958ms)
+✔ working tree (tracked + untracked, not ignored) has no account paths (157.892916ms)
+✔ D-0 perf-results.jsonl: paths generalised, numbers kept (0.28275ms)
+✔ runtime (restricted build, D-2 features): identical gameplay at high/medium/low/minimal (44455.468542ms)
+✔ 30 FPS for 5 minutes, dead after 1.5 s (D-1 long run): every later frame excluded as death, level stays high (2.312458ms)
+✔ same 30 FPS input with live gameplay frames: monitor and controller agree, downgrades (not a threshold issue) (2.285167ms)
+✔ respawn resumes judging: death 20 s then live play downgrades after the hold time (1.03975ms)
+✔ profiles, same API code outside the generated DATA block (14.977208ms)
+✔ every id, runtime field, variant path/size, frame rect and URL decision is identical (22.512583ms)
+✔ runtime profile carries no hashes, byte sizes, licence source/class, retired paths or canon notes (1.059333ms)
+✔ runtime file is smaller than the full file (0.407ms)
+✔ release/test builds ship the runtime profile only (5.584417ms)
+✔ A. game: canonical sounds and the situation table in the real game (11238.412959ms)
+✔ B. parent page: game BGM state pauses / ducks / stops the parent music; foreign messages ignored (3893.448833ms)
+✔ generator --check: committed canon files match the asset manifest (48.743458ms)
+✔ intake: 64 current = 57 READY + 7 REVIEW (legacy overlap), 2 history, nothing unassigned; 12-04 finals mapped (0.491625ms)
+✔ registry: every canonical src exists in the runtime list; approved status/licence; validate clean (1.088958ms)
+✔ runtime list: no hashes; URL only with the local audio pack (0.691375ms)
+✔ guard: canonical audio bytes are restricted outside restricted/audio/ (5.087458ms)
+✔ builds: release/test ship no canonical audio; restricted build ships all 64 and announces the pack (7.373542ms)
+✔ play: every channel plays; BGM wanted (2.262833ms)
+✔ pause: ambient parked, game SFX stopped and blocked, UI allowed, BGM pause; resume restarts the loop once at its position (0.819291ms)
+✔ quiz: BGM duck, ambient paused, game SFX stopped, UI allowed (0.882958ms)
+✔ hidden overrides the game state: UI also stopped; return restores the game state (0.572625ms)
+✔ transition (Maker map switch) and ended clear ambient + game SFX; UI allowed; next scene plays (0.869666ms)
+✔ owner cleanup removes one scene run only; channel volume, mute and stopAll (0.609875ms)
+✔ restricted build: pipe plays PT002 and water entry/exit SP118B, the old sounds do not play (14585.948792ms)
+✔ public test build: canonical files not served, the old pipe / water sounds play as before (no silence, no double) (12542.2405ms)
+✔ release build: no tuning panel or tuning storage code (13.867917ms)
+✔ tuning panel (local build): per-sound gain / interval / voices / mute, channel volume, keys stay in the panel, export, reset, import, kept after reload (9703.296917ms)
+✔ repeated loop request keeps the playing loop (no restart, no second voice) (2.247708ms)
+✔ positioned loop: starts attenuated inside maxDist, follows the camera, silent past maxDist (0.683125ms)
+✔ one blow, one impact: only impacts of the SAME attack (opts.blow) within IMPACT_MS collapse (1.429666ms)
+✔ live tuning: per-sound gain / min interval / voices / mute, channel volumes, reset, JSON round trip (0.951583ms)
+✔ new canonical cues (player.revive, reward.checkpoint) consume no randomness (1.954792ms)
+✔ contract: geometry is the 16x8 bottom-half hazard turned in 90-degree steps (6366.815334ms)
+✔ contract: up/no-field maps stay 6101 byte-identical; other directions require prop:spike_direction (6102) (0.505916ms)
+✔ Maker + game: four directions render rotated, hazards match the geometry and kill; up path unchanged (8202.098292ms)
+✔ restricted build: each theme gets its approved C07-3 house; geometry and frames unchanged (16077.361792ms)
+✔ restricted build: P29 plays once on checkpoint respawn and returns to the pool (7702.524167ms)
+✔ public test build: existing house and no VFX (counted misses), gameplay path unchanged (7139.91625ms)
+✔ underwater: not an engine theme (game refuses a JSON-loaded underwater map), so the C07-3 underwater house cannot be shown yet (6511.169083ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 222914.644958
+===== RESULT 6 D-2 tests (phaseD2): PASS (223 s)
+===== 12:29:03 7 Maker save/load/Play Test round trip
+✔ Maker: unknown object type survives load → save unchanged, with a visible warning (6617.455917ms)
+✔ Maker refuses a project that needs a feature it does not know (no silent loss) (826.083958ms)
+✔ game: Play Test with an unknown object type plays and reports the warning; required features are refused (1891.79725ms)
+✔ contract: geometry is the 16x8 bottom-half hazard turned in 90-degree steps (6389.376083ms)
+✔ contract: up/no-field maps stay 6101 byte-identical; other directions require prop:spike_direction (6102) (0.47225ms)
+✔ Maker + game: four directions render rotated, hazards match the geometry and kill; up path unchanged (7464.8595ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23854.461083
+===== RESULT 7 Maker save/load/Play Test round trip: PASS (24 s)
+===== 12:29:27 8 quality-level gameplay identity
+✔ static audit: HOJA_QUALITY is read only by decorative code (8.654042ms)
+✔ runtime: identical gameplay, hazards and HUD at high/medium/low/minimal (60037.807875ms)
+✔ runtime (restricted build, D-2 features): identical gameplay at high/medium/low/minimal (46327.858167ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106619.083208
+===== RESULT 8 quality-level gameplay identity: PASS (107 s)
+===== 12:31:14 9 decoration load perf (one run per level)
+high 46.9 33.4 0
+medium 47.3 33.4 0
+low 48.7 33.4 0
+minimal 50.9 33.4 0
+auto 51.5 33.4 0
+===== RESULT 9 decoration load perf (one run per level): PASS (775 s)
+===== 12:44:09 10a repeated switching leak (D-1 x15, D-2 x25)
+✔ Maker switching x15: no growth in listeners, timers, textures, objects, VFX pool, audio or heap (45284.937041ms)
+✔ Maker switching x25 with D-2 assets: no growth in listeners, timers, textures, objects, VFX pool, audio or heap (64896.341708ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110418.645875
+===== RESULT 10a repeated switching leak (D-1 x15, D-2 x25): PASS (111 s)
+===== 12:46:00 10b long run 5/15/30 min
+12:51:11 5min done: VALID
+13:06:21 15min done: VALID
+13:18:02 30min done: NO-RESULT
+LONGRUN-DONE
+===== RESULT 10b long run 5/15/30 min: FAIL (1922 s)
+===== 13:18:02 11 release build has no test code
+===== RESULT 11 release build has no test code: PASS (0 s)
+===== 13:18:02 12 restricted asset leak
+검사 <repo>/dist-current (restrictedLocal=false)
+PASS 제한 에셋 혼입 없음
+검사 <repo>/dist-current-test (restrictedLocal=false)
+PASS 제한 에셋 혼입 없음
+검사 1020개 파일 (추적·미추적 포함, 제외 규칙 적용)
+PASS 제한 에셋 혼입 없음
+===== RESULT 12 restricted asset leak: PASS (1 s)
+===== 13:18:03 13 tracked files + unpublished history
+{
+ "range": "origin/develop..HEAD",
+ "commits": 24,
+ "newOrChangedBlobs": 223,
+ "images": [
+  "verification/phaseA/screenshots/general-play.png",
+  "verification/phaseA/screenshots/underwater-terrain.png",
+  "verification/phaseB/screenshots/lab-cave.png",
+  "verification/phaseB/screenshots/lab-day.png",
+  "verification/phaseB/screenshots/lab-night-lamp.png",
+  "verification/phaseB/screenshots/lab-underwater-night.png",
+  "verification/phaseB/screenshots/maker-night.png",
+  "verification/phaseB/screenshots/render-cave.png",
+  "verification/phaseB/screenshots/render-day-left.png",
+  "verification/phaseB/screenshots/render-day-right.png",
+  "verification/phaseB/screenshots/render-night-lamp.png",
+  "verification/phaseB/screenshots/render-night-left.png",
+  "verification/phaseB/screenshots/render-night-right.png",
+  "verification/phaseB/screenshots/render-sunset-left.png",
+  "verification/phaseB/screenshots/render-sunset-right.png",
+  "verification/phaseB/screenshots/render-underwater-day.png",
+  "verification/phaseB/screenshots/render-underwater-night.png",
+  "verification/phaseC/screenshots/lab-hit.png",
+  "verification/phaseC/screenshots/lab-mass.png",
+  "verification/phaseC/screenshots/lab-scale.png"
+ ],
+ "problems": []
+}
+===== RESULT 13 tracked files + unpublished history: PASS (3 s)
+===== 13:18:06 14 personal data / credentials
+{
+ "scanned": 717,
+ "problems": []
+}
+===== RESULT 14 personal data / credentials: PASS (0 s)

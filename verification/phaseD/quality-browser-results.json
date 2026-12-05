@@ -1,30 +1,22 @@
 {
  "runtime": {
   "quality": {
-   "transitions": 1,
-   "downs": 1,
+   "transitions": 0,
+   "downs": 0,
    "ups": 0,
-   "excludedFrames": 31,
+   "excludedFrames": 28,
    "sampledFrames": 108,
    "profileSwitches": 0,
    "lockedAt": null,
-   "history": [
-    {
-     "t": 6082,
-     "from": "high",
-     "to": "medium",
-     "reason": "fps<40 3s",
-     "profile": 60
-    }
-   ],
-   "level": "medium",
+   "history": [],
+   "level": "high",
    "mode": "auto",
    "profile": 60,
    "locked": false,
-   "windowFps": null,
+   "windowFps": 33.1,
    "refresh": {
-    "intervalMs": 33.33,
-    "hz": 30
+    "intervalMs": 31.66,
+    "hz": 32
    },
    "upBlockedUntil": [
     0,
@@ -34,24 +26,24 @@
    ]
   },
   "monitor": {
-   "frames": 122,
-   "fps": 30.3,
-   "meanMs": 33,
-   "p50Ms": 33.3,
-   "p95Ms": 35,
-   "p99Ms": 36.7,
-   "maxMs": 40
+   "frames": 108,
+   "fps": 32.5,
+   "meanMs": 30.72,
+   "p50Ms": 30,
+   "p95Ms": 31.7,
+   "p99Ms": 31.7,
+   "maxMs": 31.7
   },
   "totals": {
-   "frames": 122,
-   "excluded": 17,
+   "frames": 108,
+   "excluded": 28,
    "excludedBy": {
-    "loading": 17
+    "loading": 28
    },
    "stalls50": 0,
    "stalls100": 0,
    "stalls250": 0,
-   "longestLowStreakMs": 4026,
+   "longestLowStreakMs": 3318,
    "lastExcluded": false
   },
   "pool": {
@@ -70,11 +62,11 @@
   },
   "weather": {
    "total": 26,
-   "visible": 18
+   "visible": 26
   },
-  "lampMode": 1,
+  "lampMode": 0,
   "children": 78,
-  "textures": 151,
+  "textures": 160,
   "tweens": 7
  },
  "levels": {
@@ -88,7 +80,7 @@
    "weatherVisible": 18,
    "lampMode": 1,
    "burstObjects": 30,
-   "dustObjects": 85
+   "dustObjects": 86
   },
   "low": {
    "weatherVisible": 10,
@@ -100,17 +92,17 @@
    "weatherVisible": 4,
    "lampMode": 2,
    "burstObjects": 30,
-   "dustObjects": 32
+   "dustObjects": 26
   }
  },
  "pause": {
   "before": "high",
   "after": "high",
   "excluded": {
-   "loading": 32,
-   "pause": 230
+   "loading": 30,
+   "pause": 227
   },
-  "wallMs": 8002,
+  "wallMs": 8012,
   "transitionsBefore": 0,
   "transitionsAfter": 0
  },
@@ -164,28 +156,28 @@
    "Sprite:hoja_SLEEP_1": 1,
    "Sprite:hoja_eyes_IDLE:hidden": 1,
    "Sprite:hojaLamp_IDLE:hidden": 1,
-   "Text:d84a05e6-5c66-4757-8af9-0e67fc82f319": 1,
-   "Text:1564a9bd-57c8-458f-b948-f55cbb0eaf9d": 1,
-   "Text:5eabd9bd-8d49-4dbf-bb85-2568e5a11f65": 1,
+   "Text:667a0969-02e1-4246-b4cf-8b862b84ea57": 1,
+   "Text:a5029a71-d114-4449-b155-ab71a106e556": 1,
+   "Text:8b48d055-e7bc-4b57-9270-793d700efaa1": 1,
    "Rectangle::pool:hidden": 120,
    "Image:hojaStreetLampWarmGlowV39:hidden": 7,
    "Image:hojaHintLight24": 7,
    "Rectangle::hidden": 2,
-   "Text:56739e51-d6d5-487e-a72e-cc06ca4c9737:hidden": 1,
-   "Text:4cc74042-fbd2-4a31-a64e-7a7ad1ae9c06:hidden": 1,
-   "Text:e39d5aa6-d2b3-46c5-b5fc-dd4291dbf8a8:hidden": 1,
-   "Text:1bc29fdc-e8be-468d-9f3b-77e471c3af7d:hidden": 1,
-   "Text:09c3a58b-87a0-4e96-8832-050499eefb8b:hidden": 1,
-   "Text:19638a15-0044-48a6-ba42-01840840dd9b:hidden": 1,
-   "Text:d59eada7-3a58-4ddb-930d-181c76c629b4:hidden": 1,
-   "Text:75981e10-e4a5-41f2-abbd-92c14bd1547f:hidden": 1,
-   "Text:497a602a-dfd1-42dd-a9cf-a2b26c6e5907:hidden": 1,
-   "Text:717d18dc-7b5d-4e6b-bcda-ac3afa8405ca:hidden": 1,
-   "Text:3b35a597-44a5-426b-b16d-4d40f3e1243d:hidden": 1,
-   "Text:4e092af1-ac35-4dd9-a2c2-208c176cb200": 1,
-   "Text:a7103953-a8f8-4f3f-84b6-00eaa2f65d01": 1,
-   "Text:69ba2a6a-4487-45a7-bd23-f75d0c25ce11": 1,
-   "Text:f0cf0683-e508-4d81-b4dd-4ff2b5925a7b": 1
+   "Text:206730f7-8686-44b2-ad2e-f53c9542a11a:hidden": 1,
+   "Text:03a02496-984e-4c5a-9450-d1147f8fefcd:hidden": 1,
+   "Text:c1d6807e-403b-4f4d-88f1-61e38d2cf421:hidden": 1,
+   "Text:3f175a56-93af-40fb-ad3c-60f73789df8a:hidden": 1,
+   "Text:3985988b-c0fe-40d9-8063-687f41b5dddd:hidden": 1,
+   "Text:5c4e0639-9fd6-4fc4-834d-ee47bcd8e07c:hidden": 1,
+   "Text:a17d307b-27cd-4fb5-833f-a082da25a574:hidden": 1,
+   "Text:c72f8681-7935-45ca-97b7-437235f675d5:hidden": 1,
+   "Text:176c0d74-cb45-4d6d-bcfd-f29d620ec3ea:hidden": 1,
+   "Text:21476696-13b9-497d-afd8-176341e1448a:hidden": 1,
+   "Text:b8e8c94e-96e9-41d0-9526-c15344a688be:hidden": 1,
+   "Text:55929f85-63b1-452e-8043-3b70b40fb330": 1,
+   "Text:6d578775-d94b-4736-a181-3809de31e25f": 1,
+   "Text:e1c9c30d-be8f-4291-ae8d-2fc5edb9179e": 1,
+   "Text:340987f2-b48c-4d1b-9a28-67bc23a31d58": 1
   }
  },
  "renderRate": {
@@ -203,9 +195,9 @@
    "frames": 51,
    "game": 1700,
    "physics": 1700,
-   "dx": 428,
+   "dx": 429,
    "physicsAt1000": 1000,
-   "xAt1000": 244,
+   "xAt1000": 243,
    "firstMoveGameMs": 67,
    "errors": []
   },

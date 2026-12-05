@@ -109,7 +109,7 @@ Log: `verification/phaseD2/run1/regression-d2.log` (account paths replaced by pl
 
 ### 3.2 Run 2 (all fixes applied)
 
-2026-12-05 09:12 → 10:36 (local time), single run under `caffeinate`, nothing else heavy alongside. Log: `verification/phaseD2/regression-d2.log` (written through the path scrubber).
+2026-12-05 09:12 → 10:36 (local time), single run under `caffeinate`, nothing else heavy alongside. Log: `verification/phaseD2/run2/regression-d2.log` (written through the path scrubber; moved there unchanged before run 3, together with run 2's long-run and decoration-perf results).
 
 | Step | Result | Detail |
 |---|---|---|
@@ -144,6 +144,32 @@ Log: `verification/phaseD2/run1/regression-d2.log` (account paths replaced by pl
 - **Follow-up (not done in this scope):** root-cause both and make the tests deterministic **without weakening the assertions**, then re-run the full regression.
 - A bisect build (run 1 code + new mixer + tuner, without the arcade.html sound call sites) also failed once in 3, with textures 170 vs 169 at cycle 5.
 - Diagnostic logs are kept outside the repository (`.local-evidence/`, git-ignored).
+
+### 3.3 Run 3 — after the D-2C stabilization fix (2026-12-05 12:07 → 13:18)
+
+Single run under `caffeinate`, nothing else heavy alongside. Log: `verification/phaseD2/run3/regression-d2.log` (also `verification/phaseD2/regression-d2.log`). Root causes and fixes of run 2's step 5 failures: `verification/phaseD2/STABILIZATION_D2C.md`.
+
+| Step | Result | Detail |
+|---|---|---|
+| 1, 2, 3a, 3b | PASS | |
+| 4 existing regression | PASS | 88/88 |
+| **5 D-1 tests** | **PASS** | 71/71 (run 2: 69/71) |
+| 6 D-2 tests | PASS | 43/43 |
+| 7, 8, 9 | PASS | 8: 6/6 |
+| 10a switching leak (D-1 ×15, D-2 ×25) | PASS | 2/2 |
+| **10b long runs 5/15/30 min** | **FAIL** | 5 min **VALID** (FPS 32.8–36.8, heap 12.86 → 13.43 MB, display objects 107, 0 errors). 15 min **VALID** (FPS 30.9–36.2, heap 12.83 → 13.60 MB, display objects 108–110, 0 errors). **30 min: no result.** The harness process ended after about 11 min 40 s; the only kept line was the Node crash footer `Node.js v24.21.0`, because the script kept only the last output line. Cause **not established** |
+| 11, 12, 13, 14 | PASS | |
+
+**Run 3 = 15 of 16 steps PASS, step 10b FAIL.** This is not changed by the diagnostic below.
+
+**30-minute failure, diagnostic only (not combined with run 3):**
+- One 30-minute run on the same build with the harness unchanged and the full output kept (`.local-evidence/stab/longrun30-diag/`, git-ignored): **VALID**, 60 of 60 samples, FPS 29.9–35.0, heap 12.82 → 13.79 MB, display objects 108–110, 153 continues after death, 0 page errors. The failure **did not reproduce**, so its cause stays open.
+- What the code shows: the harness's play loop (key presses) had no error handler. If the game page or browser closed or crashed, the rejected key press would end Node with an unhandled rejection, exactly the footer-only output. A failed sample read is the other path. Which one happened, and whether the browser or the game caused it, is unknown.
+- Harness change so a future failure leaves its cause (no pass criterion changed):
+  - `perf-longrun.mjs` records page crash, page close, browser disconnect, play-loop error and unhandled rejection as `events`, and always prints a result. A run that stops early is **ABORTED** (never VALID) with the error, and exits 1. Paths in the error text are masked as `<repo>` and `<home>`.
+  - `longrun-d2.sh` keeps each run's full output in `.local-evidence/longrun/` (git-ignored).
+  - Checked: a normal 1-minute run is VALID, and a run whose browser is killed is ABORTED with "game page closed → browser disconnected → sampling aborted".
+- Long runs with the new harness: **not run yet**.
 
 ## 4. Performance and stability (software GL, relative only)
 
@@ -231,10 +257,12 @@ Survey: `verification/phaseD2/THEMES_SURVEY.md`; Notion "수중·공장 테마 �
 - `phaseD/asset-registry.test.mjs`: 4 missing packs with the R5 audio pack (run 1 step 5).
 - `phaseD2/theme-decor.test.mjs`: every Maker Play Test builds a grassland scene before the map's theme, so each house request is checked against its own scene's theme (a double-wrapped counter fixed).
 - `phaseD2/sound-browser.test.mjs`: impacts collapse only for the same blow, so the check emits with blow keys.
+- `phaseD/maker-leak.test.mjs`, `phaseD/maker-texture-keys.test.mjs` (D-2C): the tests wait for the new scene and drive the hero by map position. Display objects and textures are checked per lifecycle: objects outside the pool are exactly equal from cycle 2 on, and the pool and the lit-hero cache each have their own exact check. Q17 gained the "same picture keeps its texture" assertion. Reasons, and why this is not a widened tolerance: `verification/phaseD2/STABILIZATION_D2C.md` §3.2.
 - None weakened. Details: `SOUND_PLAYBACK.md` §5.
 
 ## 9. Records
 - Notion, Phase D page: https://app.notion.com/p/42ddb6acf1ea81c68042c9a8a367ce0b
 - Notion, underwater and factory survey: https://app.notion.com/p/42ddb6acf1ea812581ccea1c61b509a5
 - Notion, "01. 현재 개발 상태 및 다음 작업": Phase D section added (2026-12-05).
+- D-2C stabilization: `verification/phaseD2/STABILIZATION_D2C.md`; Notion defect page (Maker cave lights from the random cave): https://app.notion.com/p/42ddb6acf1ea818a9c16ced640317979
 - Supervisor tuning build: `dist-supervisor-sound/` (local, git-ignored), kept separately from the regression builds. Guide: `verification/phaseD2/SOUND_TUNER_GUIDE.md`.

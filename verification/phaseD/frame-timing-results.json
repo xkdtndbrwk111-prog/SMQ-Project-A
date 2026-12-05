@@ -33,9 +33,9 @@
    ]
   },
   "run": {
-   "game": 1500,
-   "physics": 1483,
-   "timer": 1500,
+   "game": 1550,
+   "physics": 1533,
+   "timer": 1545,
    "startMs": 100,
    "d500": 75,
    "d1000": 201,
@@ -282,7 +282,7 @@
    "startMs": 50,
    "d500": 92,
    "d1000": 218,
-   "maxStepPx": 9
+   "maxStepPx": 5
   },
   "jump": {
    "peak": 134,
@@ -293,12 +293,12 @@
    "air": 483
   },
   "fall": {
-   "landPhysicsMs": 433,
+   "landPhysicsMs": 417,
    "dropPx": 225
   },
   "stall": {
-   "maxStepPx": 9,
-   "maxPhysicsPerFrameMs": 33,
+   "maxStepPx": 5,
+   "maxPhysicsPerFrameMs": 17,
    "finalX": 942,
    "wallLeft": 960,
    "game": 7017,
@@ -306,20 +306,20 @@
   },
   "blur": {
    "gameAtFocus": 1000,
-   "physicsAtFocus": 1000,
-   "game": 1500,
+   "physicsAtFocus": 983.3,
+   "game": 1517,
    "physics": 1500,
-   "dx": 327
+   "dx": 332
   },
   "pqh": {
-   "timerUsed": 1717,
+   "timerUsed": 1700,
    "physics": 2100,
-   "game": 7617,
+   "game": 7600,
    "pauseTimerDelta": 0,
    "pausePhysicsDelta": 0,
    "quizTimerDelta": 0,
-   "maxStepPx": 5,
-   "dx": 487
+   "maxStepPx": 8,
+   "dx": 491
   },
   "errors": []
  },

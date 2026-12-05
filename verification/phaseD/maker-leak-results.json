@@ -1,19 +1,19 @@
 {
  "cycles": [
   {
-   "heap": 13.23,
+   "heap": 12.76,
    "scenes": 1,
-   "children": 59,
+   "children": 63,
    "timers": 1,
    "tweens": 5,
    "anims": 12,
-   "textures": 161,
+   "textures": 165,
    "gameListeners": 19,
-   "sceneListeners": 62,
+   "sceneListeners": 64,
    "sceneListenersBy": {
     "start": 12,
-    "destroy": 17,
-    "shutdown": 18,
+    "destroy": 18,
+    "shutdown": 19,
     "update": 5,
     "preupdate": 3,
     "transitionstart": 1,
@@ -26,19 +26,19 @@
    "inputListeners": 0,
    "keyboardListeners": 0,
    "soundVoices": 0,
-   "soundPlayed": 28,
+   "soundPlayed": 34,
    "sound": {
-    "played": 28,
+    "played": 34,
     "dropped": 0,
     "suspended": 0,
     "failed": 0,
     "collapsed": 0,
     "offscreen": 0,
-    "byId": 13
+    "byId": 14
    },
    "pool": {
-    "created": 6,
-    "reused": 14,
+    "created": 10,
+    "reused": 10,
     "released": 20,
     "live": 0
    },
@@ -55,6 +55,38 @@
     "intervals": 1
    },
    "makerTextures": 0,
+   "hero": {
+    "x": 461,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 897,
+    "found": 0,
+    "stage": 0
+   },
+   "nonPooled": 53,
+   "pooledFree": 10,
+   "poolFree": 10,
+   "poolCap": 384,
+   "litCache": [
+    "hoja_IDLE_0__caveDay",
+    "hoja_IDLE_1__caveDay",
+    "hoja_JUMP_0__caveDay",
+    "hoja_JUMP_1__caveDay",
+    "hoja_JUMP_2__caveDay",
+    "hoja_JUMP_3__caveDay",
+    "hoja_WALK_0__caveDay",
+    "hoja_WALK_1__caveDay",
+    "hoja_WALK_2__caveDay"
+   ],
+   "heroFrames": 27,
+   "texturesExceptLitCache": 156,
    "listeners": {
     "window": 48,
     "document": 21
@@ -62,19 +94,19 @@
    "cycle": 1
   },
   {
-   "heap": 13.68,
+   "heap": 13.34,
    "scenes": 1,
-   "children": 59,
+   "children": 61,
    "timers": 1,
    "tweens": 5,
    "anims": 12,
-   "textures": 161,
+   "textures": 166,
    "gameListeners": 19,
-   "sceneListeners": 62,
+   "sceneListeners": 64,
    "sceneListenersBy": {
     "start": 12,
-    "destroy": 17,
-    "shutdown": 18,
+    "destroy": 18,
+    "shutdown": 19,
     "update": 5,
     "preupdate": 3,
     "transitionstart": 1,
@@ -87,19 +119,19 @@
    "inputListeners": 0,
    "keyboardListeners": 0,
    "soundVoices": 0,
-   "soundPlayed": 55,
+   "soundPlayed": 64,
    "sound": {
-    "played": 55,
+    "played": 64,
     "dropped": 0,
     "suspended": 0,
     "failed": 0,
-    "collapsed": 0,
+    "collapsed": 2,
     "offscreen": 0,
-    "byId": 13
+    "byId": 14
    },
    "pool": {
-    "created": 6,
-    "reused": 14,
+    "created": 8,
+    "reused": 12,
     "released": 20,
     "live": 0
    },
@@ -116,6 +148,39 @@
     "intervals": 1
    },
    "makerTextures": 0,
+   "hero": {
+    "x": 457,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 898,
+    "found": 0,
+    "stage": 0
+   },
+   "nonPooled": 53,
+   "pooledFree": 8,
+   "poolFree": 8,
+   "poolCap": 384,
+   "litCache": [
+    "hoja_IDLE_0__caveDay",
+    "hoja_IDLE_1__caveDay",
+    "hoja_JUMP_0__caveDay",
+    "hoja_JUMP_1__caveDay",
+    "hoja_JUMP_2__caveDay",
+    "hoja_JUMP_3__caveDay",
+    "hoja_WALK_0__caveDay",
+    "hoja_WALK_1__caveDay",
+    "hoja_WALK_2__caveDay",
+    "hoja_WALK_3__caveDay"
+   ],
+   "heroFrames": 27,
+   "texturesExceptLitCache": 156,
    "listeners": {
     "window": 48,
     "document": 21
@@ -123,19 +188,19 @@
    "cycle": 2
   },
   {
-   "heap": 14.34,
+   "heap": 13.97,
    "scenes": 1,
-   "children": 59,
+   "children": 63,
    "timers": 1,
    "tweens": 5,
    "anims": 12,
-   "textures": 161,
+   "textures": 166,
    "gameListeners": 19,
-   "sceneListeners": 62,
+   "sceneListeners": 64,
    "sceneListenersBy": {
     "start": 12,
-    "destroy": 17,
-    "shutdown": 18,
+    "destroy": 18,
+    "shutdown": 19,
     "update": 5,
     "preupdate": 3,
     "transitionstart": 1,
@@ -148,19 +213,19 @@
    "inputListeners": 0,
    "keyboardListeners": 0,
    "soundVoices": 0,
-   "soundPlayed": 83,
+   "soundPlayed": 94,
    "sound": {
-    "played": 83,
+    "played": 94,
     "dropped": 0,
     "suspended": 0,
     "failed": 0,
-    "collapsed": 1,
+    "collapsed": 4,
     "offscreen": 0,
-    "byId": 13
+    "byId": 14
    },
    "pool": {
-    "created": 6,
-    "reused": 14,
+    "created": 10,
+    "reused": 10,
     "released": 20,
     "live": 0
    },
@@ -177,6 +242,39 @@
     "intervals": 1
    },
    "makerTextures": 0,
+   "hero": {
+    "x": 463,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 897,
+    "found": 0,
+    "stage": 0
+   },
+   "nonPooled": 53,
+   "pooledFree": 10,
+   "poolFree": 10,
+   "poolCap": 384,
+   "litCache": [
+    "hoja_IDLE_0__caveDay",
+    "hoja_IDLE_1__caveDay",
+    "hoja_JUMP_0__caveDay",
+    "hoja_JUMP_1__caveDay",
+    "hoja_JUMP_2__caveDay",
+    "hoja_JUMP_3__caveDay",
+    "hoja_WALK_0__caveDay",
+    "hoja_WALK_1__caveDay",
+    "hoja_WALK_2__caveDay",
+    "hoja_WALK_3__caveDay"
+   ],
+   "heroFrames": 27,
+   "texturesExceptLitCache": 156,
    "listeners": {
     "window": 48,
     "document": 21
@@ -184,80 +282,19 @@
    "cycle": 3
   },
   {
-   "heap": 14.57,
+   "heap": 14.09,
    "scenes": 1,
-   "children": 60,
-   "timers": 1,
-   "tweens": 6,
-   "anims": 12,
-   "textures": 161,
-   "gameListeners": 19,
-   "sceneListeners": 62,
-   "sceneListenersBy": {
-    "start": 12,
-    "destroy": 17,
-    "shutdown": 18,
-    "update": 5,
-    "preupdate": 3,
-    "transitionstart": 1,
-    "transitionout": 1,
-    "transitioncomplete": 1,
-    "pause": 1,
-    "sleep": 1,
-    "postupdate": 2
-   },
-   "inputListeners": 0,
-   "keyboardListeners": 0,
-   "soundVoices": 1,
-   "soundPlayed": 113,
-   "sound": {
-    "played": 113,
-    "dropped": 0,
-    "suspended": 0,
-    "failed": 0,
-    "collapsed": 2,
-    "offscreen": 0,
-    "byId": 16
-   },
-   "pool": {
-    "created": 6,
-    "reused": 14,
-    "released": 20,
-    "live": 0
-   },
-   "vfx": {
-    "played": 0,
-    "missingMeta": 0,
-    "missingTexture": 0,
-    "loading": 0,
-    "released": 0
-   },
-   "audioContexts": 2,
-   "pending": {
-    "timeouts": 0,
-    "intervals": 1
-   },
-   "makerTextures": 0,
-   "listeners": {
-    "window": 48,
-    "document": 21
-   },
-   "cycle": 4
-  },
-  {
-   "heap": 14.64,
-   "scenes": 1,
-   "children": 59,
+   "children": 63,
    "timers": 1,
    "tweens": 5,
    "anims": 12,
-   "textures": 161,
+   "textures": 166,
    "gameListeners": 19,
-   "sceneListeners": 62,
+   "sceneListeners": 64,
    "sceneListenersBy": {
     "start": 12,
-    "destroy": 17,
-    "shutdown": 18,
+    "destroy": 18,
+    "shutdown": 19,
     "update": 5,
     "preupdate": 3,
     "transitionstart": 1,
@@ -270,19 +307,19 @@
    "inputListeners": 0,
    "keyboardListeners": 0,
    "soundVoices": 0,
-   "soundPlayed": 142,
+   "soundPlayed": 124,
    "sound": {
-    "played": 142,
+    "played": 124,
     "dropped": 0,
     "suspended": 0,
     "failed": 0,
-    "collapsed": 3,
+    "collapsed": 5,
     "offscreen": 0,
-    "byId": 16
+    "byId": 14
    },
    "pool": {
-    "created": 6,
-    "reused": 14,
+    "created": 10,
+    "reused": 10,
     "released": 20,
     "live": 0
    },
@@ -299,11 +336,470 @@
     "intervals": 1
    },
    "makerTextures": 0,
+   "hero": {
+    "x": 458,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 897,
+    "found": 0,
+    "stage": 0
+   },
+   "nonPooled": 53,
+   "pooledFree": 10,
+   "poolFree": 10,
+   "poolCap": 384,
+   "litCache": [
+    "hoja_IDLE_0__caveDay",
+    "hoja_IDLE_1__caveDay",
+    "hoja_JUMP_0__caveDay",
+    "hoja_JUMP_1__caveDay",
+    "hoja_JUMP_2__caveDay",
+    "hoja_JUMP_3__caveDay",
+    "hoja_WALK_0__caveDay",
+    "hoja_WALK_1__caveDay",
+    "hoja_WALK_2__caveDay",
+    "hoja_WALK_3__caveDay"
+   ],
+   "heroFrames": 27,
+   "texturesExceptLitCache": 156,
+   "listeners": {
+    "window": 48,
+    "document": 21
+   },
+   "cycle": 4
+  },
+  {
+   "heap": 14.16,
+   "scenes": 1,
+   "children": 61,
+   "timers": 1,
+   "tweens": 5,
+   "anims": 12,
+   "textures": 166,
+   "gameListeners": 19,
+   "sceneListeners": 64,
+   "sceneListenersBy": {
+    "start": 12,
+    "destroy": 18,
+    "shutdown": 19,
+    "update": 5,
+    "preupdate": 3,
+    "transitionstart": 1,
+    "transitionout": 1,
+    "transitioncomplete": 1,
+    "pause": 1,
+    "sleep": 1,
+    "postupdate": 2
+   },
+   "inputListeners": 0,
+   "keyboardListeners": 0,
+   "soundVoices": 0,
+   "soundPlayed": 153,
+   "sound": {
+    "played": 153,
+    "dropped": 0,
+    "suspended": 0,
+    "failed": 0,
+    "collapsed": 6,
+    "offscreen": 0,
+    "byId": 14
+   },
+   "pool": {
+    "created": 8,
+    "reused": 12,
+    "released": 20,
+    "live": 0
+   },
+   "vfx": {
+    "played": 0,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 0,
+    "released": 0
+   },
+   "audioContexts": 2,
+   "pending": {
+    "timeouts": 0,
+    "intervals": 1
+   },
+   "makerTextures": 0,
+   "hero": {
+    "x": 464,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 898,
+    "found": 0,
+    "stage": 0
+   },
+   "nonPooled": 53,
+   "pooledFree": 8,
+   "poolFree": 8,
+   "poolCap": 384,
+   "litCache": [
+    "hoja_IDLE_0__caveDay",
+    "hoja_IDLE_1__caveDay",
+    "hoja_JUMP_0__caveDay",
+    "hoja_JUMP_1__caveDay",
+    "hoja_JUMP_2__caveDay",
+    "hoja_JUMP_3__caveDay",
+    "hoja_WALK_0__caveDay",
+    "hoja_WALK_1__caveDay",
+    "hoja_WALK_2__caveDay",
+    "hoja_WALK_3__caveDay"
+   ],
+   "heroFrames": 27,
+   "texturesExceptLitCache": 156,
    "listeners": {
     "window": 48,
     "document": 21
    },
    "cycle": 5
+  }
+ ],
+ "stops": [
+  {
+   "name": "surface",
+   "reached": [
+    333,
+    421
+   ],
+   "stopped": {
+    "x": 464,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 898,
+    "found": 0,
+    "stage": 0
+   }
+  },
+  {
+   "name": "cave",
+   "reached": [
+    330,
+    423
+   ],
+   "stopped": {
+    "x": 458,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 899,
+    "found": 0,
+    "stage": 0
+   }
+  },
+  {
+   "name": "water",
+   "reached": [
+    330,
+    423
+   ],
+   "stopped": {
+    "x": 461,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 899,
+    "found": 0,
+    "stage": 0
+   }
+  },
+  {
+   "name": "surface",
+   "reached": [
+    337,
+    421
+   ],
+   "stopped": {
+    "x": 459,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 899,
+    "found": 0,
+    "stage": 0
+   }
+  },
+  {
+   "name": "cave",
+   "reached": [
+    331,
+    423
+   ],
+   "stopped": {
+    "x": 458,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 899,
+    "found": 0,
+    "stage": 0
+   }
+  },
+  {
+   "name": "water",
+   "reached": [
+    334,
+    422
+   ],
+   "stopped": {
+    "x": 457,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 899,
+    "found": 0,
+    "stage": 0
+   }
+  },
+  {
+   "name": "surface",
+   "reached": [
+    332,
+    420
+   ],
+   "stopped": {
+    "x": 455,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 899,
+    "found": 0,
+    "stage": 0
+   }
+  },
+  {
+   "name": "cave",
+   "reached": [
+    332,
+    420
+   ],
+   "stopped": {
+    "x": 456,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 899,
+    "found": 0,
+    "stage": 0
+   }
+  },
+  {
+   "name": "water",
+   "reached": [
+    334,
+    426
+   ],
+   "stopped": {
+    "x": 463,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 899,
+    "found": 0,
+    "stage": 0
+   }
+  },
+  {
+   "name": "surface",
+   "reached": [
+    334,
+    426
+   ],
+   "stopped": {
+    "x": 462,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 899,
+    "found": 0,
+    "stage": 0
+   }
+  },
+  {
+   "name": "cave",
+   "reached": [
+    331,
+    423
+   ],
+   "stopped": {
+    "x": 459,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 899,
+    "found": 0,
+    "stage": 0
+   }
+  },
+  {
+   "name": "water",
+   "reached": [
+    337,
+    421
+   ],
+   "stopped": {
+    "x": 458,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 899,
+    "found": 0,
+    "stage": 0
+   }
+  },
+  {
+   "name": "surface",
+   "reached": [
+    333,
+    422
+   ],
+   "stopped": {
+    "x": 458,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 899,
+    "found": 0,
+    "stage": 0
+   }
+  },
+  {
+   "name": "cave",
+   "reached": [
+    331,
+    420
+   ],
+   "stopped": {
+    "x": 455,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 899,
+    "found": 0,
+    "stage": 0
+   }
+  },
+  {
+   "name": "water",
+   "reached": [
+    330,
+    427
+   ],
+   "stopped": {
+    "x": 464,
+    "y": 459,
+    "vx": 0,
+    "vy": 0,
+    "grounded": true,
+    "sitting": false,
+    "quiz": false,
+    "paused": false,
+    "timeUp": false,
+    "clear": false,
+    "sec": 899,
+    "found": 0,
+    "stage": 0
+   }
   }
  ]
 }

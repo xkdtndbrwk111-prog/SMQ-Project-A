@@ -171,22 +171,22 @@
   "duck": {
    "paused": false,
    "volume": 0.096,
-   "t": 0
+   "t": 0.11233
   },
   "play": {
    "paused": false,
    "volume": 0.24,
-   "t": 0.103995
+   "t": 0.266913
   },
   "pause": {
    "paused": true,
    "volume": 0.24,
-   "t": 0.106906
+   "t": 0.267529
   },
   "resume": {
    "paused": false,
    "volume": 0.24,
-   "t": 0.275156
+   "t": 0.42124
   },
   "stop": {
    "paused": true,
@@ -196,17 +196,17 @@
   "gain": {
    "paused": false,
    "volume": 0.12,
-   "t": 0.090392
+   "t": 0.096671
   },
   "gainDuck": {
    "paused": false,
    "volume": 0.048,
-   "t": 0.234191
+   "t": 0.257247
   },
   "gainBack": {
    "paused": false,
    "volume": 0.24,
-   "t": 0.388746
+   "t": 0.411891
   },
   "foreign": {
    "paused": false
@@ -220,7 +220,7 @@
   "musicOff": {
    "paused": true,
    "volume": 0.24,
-   "t": 0.870925
+   "t": 0.897842
   }
  }
 }

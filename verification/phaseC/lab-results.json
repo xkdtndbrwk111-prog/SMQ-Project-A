@@ -1,7 +1,7 @@
 {
  "movement": {
   "A": {
-   "maxX": 559.3,
+   "maxX": 560,
    "alive": true,
    "grounded": true,
    "dir": -1
@@ -10,10 +10,10 @@
   "C": {
    "leaps": 1,
    "minGroundedBottom": 240,
-   "maxX": 1562.8
+   "maxX": 1561.4
   },
   "H": {
-   "x": 1253.8,
+   "x": 1253,
    "maxBottom": 280,
    "gaps": [
     6,
@@ -21,13 +21,13 @@
    ]
   },
   "H2": {
-   "maxX": 1807.3
+   "maxX": 1808
   },
   "D": {
-   "minX": 1932.7,
-   "maxX": 2066,
+   "minX": 1934,
+   "maxX": 2065.3,
    "minY": 310.1,
-   "maxY": 328
+   "maxY": 327.9
   }
  },
  "combat": {
@@ -46,10 +46,10 @@
      "weight": "heavy"
     },
     "recoilPx": 0,
-    "invulnUntil": 24397.4,
+    "invulnUntil": 24083.7,
     "attack": "melee"
    },
-   "dx": 12.5,
+   "dx": 11.25,
    "i": 0
   },
   "light": {
@@ -67,10 +67,10 @@
      "weight": "light"
     },
     "recoilPx": 0,
-    "invulnUntil": 25614,
+    "invulnUntil": 25267,
     "attack": "melee"
    },
-   "dx": 37.5,
+   "dx": 30,
    "i": 1
   },
   "inv": "invulnerable",
@@ -175,26 +175,26 @@
  "activation": {
   "before": {
    "hp": 1,
-   "x": 340.3,
+   "x": 341,
    "state": "IDLE"
   },
   "slept": {
    "hp": 1,
-   "x": 341.3,
+   "x": 342,
    "visible": false
   },
   "frozen": true,
   "sleepPos": {
-   "x": 341.25,
+   "x": 342,
    "y": 217
   },
   "wakePos": {
-   "x": 341.25,
+   "x": 342,
    "y": 217
   },
   "woke": {
    "hp": 1,
-   "x": 343.3,
+   "x": 343,
    "alive": true,
    "despawned": false
   },
@@ -208,17 +208,17 @@
  },
  "mass": {
   "r1": {
-   "fps": 29.43,
+   "fps": 18.28,
    "st": {
-    "sleeps": 152,
-    "wakes": 2,
-    "total": 197,
-    "active": 47,
-    "dormant": 150
+    "sleeps": 145,
+    "wakes": 1,
+    "total": 198,
+    "active": 54,
+    "dormant": 144
    }
   },
   "r2": {
-   "fps": 21.06,
+   "fps": 15.600000000000003,
    "st": {
     "sleeps": 144,
     "wakes": 0,
@@ -228,7 +228,7 @@
    }
   },
   "r3": {
-   "fps": 18.64,
+   "fps": 27.01,
    "st": {
     "sleeps": 144,
     "wakes": 0,
@@ -238,8 +238,8 @@
    }
   },
   "heapMB": [
-   12.365062713623047,
-   12.78851318359375
+   12.345062255859375,
+   12.67354965209961
   ],
   "leftover": 0
  },
@@ -248,17 +248,17 @@
    "alive": false,
    "hits": [
     [
-     64946,
+     65515,
      "damaged",
      1
     ],
     [
-     65479,
+     66049,
      "killed",
      0
     ]
    ],
-   "invulnSeen": 21
+   "invulnSeen": 19
   },
   "w": {
    "alive": true,
@@ -602,8 +602,7 @@
    "hp": 1,
    "damaged": 1,
    "outcomes": [
-    "damaged",
-    "invulnerable"
+    "damaged"
    ]
   }
  },
