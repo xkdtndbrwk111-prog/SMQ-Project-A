@@ -2171,7 +2171,20 @@ function hojaMakerCustomTerrain(t){
  const defaultCollision=t.kind==='platform'?'oneway':'solid';
  return !!t.visualAnchor||(t.collision&&t.collision!==defaultCollision)||(t.opacity!==undefined&&Number(t.opacity)!==1)||!!t.secret;
 }
-function hojaMakerToStage(m,i){
+function hojaMakerToStage(source,i){
+  // The authored project remains intact; enforce the lower boundary on the
+  // runtime copy using the same surface rule shown in Maker's floor guide.
+  const m=structuredClone(source),authoredHeight=m.height,spawn=m.spawn;
+  const supports=t=>{const mode=t.collision||(t.kind==='platform'?'oneway':'solid');return (mode==='solid'||mode==='oneway')&&Number.isFinite(t.x)&&Number.isFinite(t.y)&&Number.isFinite(t.w)&&t.w>0&&Number.isFinite(t.h)&&t.h>0};
+  const candidates=m.terrain.filter(t=>supports(t)&&spawn&&Number.isFinite(spawn.x)&&Number.isFinite(spawn.y)&&spawn.x>=t.x&&spawn.x<t.x+t.w&&t.y>=spawn.y&&t.y<m.height);
+  if(!candidates.length)throw Error(`${m.name||m.id}: 바닥 앵커 확인 필요 (시작점 아래 충돌 지형이 없습니다)`);
+  const anchor=Math.min(...candidates.map(t=>t.y)),bottom=Math.min(m.height,anchor+2);
+  for(const o of m.objects||[]){
+    const extra=o.type==='pipe'&&(o.orientation||'up')==='up'?Math.max(0,(o.pipeLength??4)-4):0;
+    if(o.y+o.h+extra>bottom||o.patrol?.waypoints?.some(p=>p.y+o.h>bottom))throw Error(`${m.name||m.id}: ${o.id} 요소 또는 경로가 최저 맵 경계 Y ${bottom}을 넘습니다`);
+  }
+  m.height=bottom;
+  m.terrain=m.terrain.flatMap(t=>{const h=Math.min(t.h,bottom-t.y);return h>0?[{...t,h}]:[]});
   const tx=v=>Math.round(Number(v)*TILE);
   // Common registry: the wire theme id may be a visual skin over an engine theme.
   const themeInfo=window.HOJA_REGISTRY.resolveMapTheme(m.theme);
@@ -2194,7 +2207,7 @@ function hojaMakerToStage(m,i){
       x:tx(o.x+1),y:tx(o.y+2),min:0,max:tx(m.width),makerMode:'native',makerSpeed:Number(o.speed)||80,makerFacing:['left','right'].includes(o.facing)?o.facing:null})),
     water:objects.filter(o=>o.type==='water').map(o=>[o.x,o.x+o.w,o.y,o.h,o.waterType==='swim'?'swim':'opaque']),decor:[],crumbles:objects.filter(o=>o.type==='crumble').map(o=>({x:tx(o.x),y:tx(o.y),w:tx(o.w),h:tx(o.h)})),
     rafts:[],springs:objects.filter(o=>o.type==='spring').map(o=>({x:tx(o.x),y:tx(o.y+1)})),flowers:[],secrets:[],caves:[],
-    makerTerrainCustom:m.terrain.filter(hojaMakerCustomTerrain),makerId:m.id,makerName:m.name,makerHeight:tx(m.height),makerSpawnY:tx(m.spawn?.y??(m.height-5)),makerParallaxAnchorY:Number.isFinite(m.parallaxAnchorY)?tx(m.parallaxAnchorY):null,makerObjects:objects,makerCave:m.theme==='cave',
+    makerTerrainCustom:m.terrain.filter(hojaMakerCustomTerrain),makerId:m.id,makerName:m.name,makerHeight:tx(m.height),makerAuthoredHeight:tx(authoredHeight),makerFloorAnchorY:tx(anchor),makerSpawnY:tx(m.spawn?.y??(m.height-5)),makerParallaxAnchorY:Number.isFinite(m.parallaxAnchorY)?tx(m.parallaxAnchorY):null,makerObjects:objects,makerCave:m.theme==='cave',
     gimmicks:objects.filter(o=>o.type==='gimmick').map(hojaMakerGimmick),
     makerEvents:objects.filter(o=>o.type==='trigger'),
     makerThemeId:themeInfo.id,makerTimeOfDay:window.HOJA_REGISTRY.resolveTimeOfDay(m.timeOfDay),makerSkin:themeInfo.skin?{...themeInfo.skin,terrainSet:themeInfo.skin.terrainSets.includes(m.industrialTerrainSet)?m.industrialTerrainSet:themeInfo.skin.defaultTerrainSet}:null
@@ -2255,6 +2268,7 @@ async function hojaMakerImport(p,previewEventId=null,startMapId=null){
   hojaMakerValidateProject(p);
   const startIndex=startMapId==null?0:p.maps.findIndex(m=>m.id===startMapId);
   if(startIndex<0)throw Error('선택한 시작 맵을 찾을 수 없습니다.');
+  const nextStages=p.maps.map(hojaMakerToStage);
   HOJA_MAKER_LAST_KEY=null;
   HOJA_MAKER_LAST_REQUEST=null;
   await hojaMakerPreload(p);
@@ -2262,7 +2276,7 @@ async function hojaMakerImport(p,previewEventId=null,startMapId=null){
   HOJA_MAKER_MODE=true;
   HOJA_MAKER_ARRIVAL=null;
   HOJA_MAKER_EVENT_PREVIEW=previewEventId||null;
-  RUN_STAGES=p.maps.map(hojaMakerToStage);
+  RUN_STAGES=nextStages;
   const status=document.getElementById('v061Status');
   if(status)status.textContent=`✓ ${p.maps.length}개 맵 불러옴 · ${p.title||'Maker V0.61'}`;
   startStage(startIndex,true,'start');
@@ -2870,8 +2884,9 @@ function hojaCameraSafeView(o){
   // Stage boundaries win over the actor safe box near level ends.
   const worldMinX=0;
   const worldMaxX=Math.max(0,Math.floor(o.worldW-w));
-  const worldMinY=-HOJA_SAFE_CAMERA_PAD_TOP;
-  const worldMaxY=Math.max(worldMinY,o.worldBottom+HOJA_SAFE_CAMERA_PAD_BOTTOM-h);
+  const bottomPad=o.strictBottom?0:HOJA_SAFE_CAMERA_PAD_BOTTOM;
+  const worldMinY=o.strictBottom?Math.min(-HOJA_SAFE_CAMERA_PAD_TOP,o.worldBottom-h):-HOJA_SAFE_CAMERA_PAD_TOP;
+  const worldMaxY=Math.max(worldMinY,o.worldBottom+bottomPad-h);
   // Respect existing horizontal C1 look-ahead, or calmer centered tracking.
   const desiredLeft=clamp(o.manual?o.playerX-w*.35:o.playerX-w*.50,
     0,Math.max(0,o.worldW-w));
@@ -2963,7 +2978,7 @@ class HojaScene extends Phaser.Scene{
     this._resetHeldSince=undefined;
 
     // Solid left/right only. Keep ceiling and floor open for jumps and pit deaths.
-    this.physics.world.setBounds(0,0,WORLD_W,(HOJA_MAKER_MODE?STAGE.makerHeight:(STAGE.theme==='cave'?CAVE_SIDE:WORLD_H))+160,true,true,false,false);
+    this.physics.world.setBounds(0,0,WORLD_W,HOJA_MAKER_MODE?STAGE.makerHeight:(STAGE.theme==='cave'?CAVE_SIDE:WORLD_H)+160,true,true,false,false);
     if(this.physics.world.debugGraphic)this.physics.world.debugGraphic.setVisible(false);
 
     this.registerHojaTextures();
@@ -3088,7 +3103,7 @@ class HojaScene extends Phaser.Scene{
     this.physics.add.collider(this.playerBody,this.crumbleGroup,null,this.playerOneWayProcess,this);
 
     const cam=this.cameras.main;
-    this.camBottom=HOJA_MAKER_MODE?Math.max(VIEW_H+16,STAGE.makerHeight):(STAGE.theme==='cave'?CAVE_SIDE:SURFACE_VIEW_BOTTOM);
+    this.camBottom=HOJA_MAKER_MODE?STAGE.makerHeight:(STAGE.theme==='cave'?CAVE_SIDE:SURFACE_VIEW_BOTTOM);
     this.hojaSetSafeCameraBounds(cam);
     const initialY=Math.max(0,Math.min(this.camBottom-VIEW_H,(HOJA_MAKER_MODE?this.playerBody.y:(STAGE.theme==='cave'?this.playerBody.y:F-VIEW_H*0.68))-VIEW_H/2));
     // V0.6.6-R1: 2× on gameplay entry. Only 2↔3 uses fractional easing.
@@ -3372,7 +3387,7 @@ class HojaScene extends Phaser.Scene{
     this.bgLayerScale=this.bgCoverHeight/srcH;
     this.bgBaseY=VIEW_H/2;
     this.bgParallaxLimit=Math.max(42,Math.min(72,(this.bgCoverHeight-VIEW_H)*0.28));
-    this.bgInitialScrollY=HOJA_MAKER_MODE?Math.max(0,(STAGE.makerParallaxAnchorY===null?STAGE.makerSpawnY:STAGE.makerParallaxAnchorY)-VIEW_H*.68):Math.max(0,Math.min(Math.max(0,SURFACE_VIEW_BOTTOM-VIEW_H),F-VIEW_H*0.68));
+    this.bgInitialScrollY=HOJA_MAKER_MODE?Math.max(0,STAGE.makerFloorAnchorY-VIEW_H*.68):Math.max(0,Math.min(Math.max(0,SURFACE_VIEW_BOTTOM-VIEW_H),F-VIEW_H*0.68));
 
     const specs=THEME.bg.map((l,i)=>({...l,depth:-50+i*4}));
 
@@ -3542,11 +3557,9 @@ class HojaScene extends Phaser.Scene{
     this.hojaStep135ExtraSet=new Set(this.hojaStep135Extras);
   }
 
-  // The camera can reveal a short strip below a Maker map. Extend only
-  // visual terrain touching its bottom edge; keep SOLIDS and bodies intact.
+  // Terrain ends at the runtime boundary; no visual-only bottom extension.
   hojaMakerVisualSolid(s){
-    if(!HOJA_MAKER_MODE||Math.abs(s.y+s.h-STAGE.makerHeight)>.01)return s;
-    return {...s,h:s.h+160};
+    return s;
   }
   // HOJA V2: new terrain renderer. Physics and SOLIDS remain EXACTLY unchanged.
   // Tile art comes from Pixel Adventure 1, 16x16 cells, no source atlas scaling.
@@ -4248,8 +4261,7 @@ class HojaScene extends Phaser.Scene{
       // retain their original water position and timing.
       visual.surfaceY+=TILE;
       const gameplayHeight=g.visualHeight??WORLD_H-visual.surfaceY+64;
-      const extendsBottom=HOJA_MAKER_MODE&&Number.isFinite(sp[2])&&Number.isFinite(sp[3])&&Math.abs((sp[2]+sp[3])*TILE-STAGE.makerHeight)<.01;
-      const visualHeight=gameplayHeight+(extendsBottom?160:0);
+      const visualHeight=HOJA_MAKER_MODE?Math.max(0,Math.min(gameplayHeight,STAGE.makerHeight-visual.surfaceY)):gameplayHeight;
       if(g.visualHeight!==undefined){
         const beside=(edge,side)=>SOLIDS.some(s=>s.kind==='ground'&&Math.abs((side==='left'?s.x+s.w:s.x)-edge)<.01&&s.y<visual.surfaceY+visualHeight&&s.y+s.h>visual.surfaceY);
         if(beside(g.leftX,'left'))visual.left-=TILE/2;
@@ -5370,7 +5382,7 @@ class HojaScene extends Phaser.Scene{
       const alpha=Phaser.Math.Clamp(Number(t.opacity??1),0,1);
       const startCol=6,startRow=0;const anchor=t.visualAnchor||{x:t.x,y:t.y,w:t.w,h:t.h};
       const extendsBottom=Math.abs((t.y+t.h)*TILE-STAGE.makerHeight)<.01;
-      const visualRows=t.h+(extendsBottom?10:0);
+      const visualRows=t.h;
       if(alpha>0){
         for(let cy=0;cy<visualRows;cy+=16)for(let cx=0;cx<t.w;cx+=32){
           const cw=Math.min(32,t.w-cx),ch=Math.min(16,visualRows-cy);
@@ -5485,10 +5497,6 @@ class HojaScene extends Phaser.Scene{
             this.physics.add.overlap(this.playerBody,art,()=>this.startDeath('enemy'));
           }
           this.makerGeneric.push(art);
-          if(Math.abs(y+TILE-STAGE.makerHeight)<.01){
-            const extension=this.add.tileSprite(x,y+TILE,TILE,160,tileKey).setOrigin(0,0).setDepth(3).setAlpha(Number(o.opacity??1));
-            this.makerGeneric.push(extension);
-          }
           continue;
         }
         // D-1 Q17: key by asset path. The old list-index key survived in the
@@ -6739,7 +6747,7 @@ class HojaScene extends Phaser.Scene{
     if(Math.abs(this._hojaSwimCameraSmooth-swimCameraTarget)<.002)this._hojaSwimCameraSmooth=swimCameraTarget;
     const safe=hojaCameraSafeView({
       viewW:w,viewH:h,worldW:WORLD_W,
-      worldBottom:this.camBottom||SURFACE_VIEW_BOTTOM,
+      worldBottom:this.camBottom||SURFACE_VIEW_BOTTOM,strictBottom:HOJA_MAKER_MODE,
       playerX:this.playerBody.x,footY:this.playerBody.body.bottom,
       initialLift:!HOJA_MAKER_MODE&&STAGE_INDEX===0&&STAGE.theme!=='cave'?20:0,
       sleeping:this.visualState==='hoja-sleep',
@@ -6764,7 +6772,7 @@ class HojaScene extends Phaser.Scene{
   updateCamera(time){
     // V0.24: open the camera floor while Hoja is inside a cave; close it
     // smoothly when he springs back out.
-    const wantBottom=HOJA_MAKER_MODE?Math.max(VIEW_H+16,STAGE.makerHeight):(STAGE.theme==='cave'?CAVE_SIDE:((!this.dying&&this.inCave())?WORLD_H:SURFACE_VIEW_BOTTOM));
+    const wantBottom=HOJA_MAKER_MODE?STAGE.makerHeight:(STAGE.theme==='cave'?CAVE_SIDE:((!this.dying&&this.inCave())?WORLD_H:SURFACE_VIEW_BOTTOM));
     if(this.camBottom!==wantBottom){
       const d=wantBottom-this.camBottom;
       this.camBottom+=Math.max(-12,Math.min(28,d));
@@ -6872,7 +6880,11 @@ class HojaScene extends Phaser.Scene{
         const climb=Math.max(0,-dy);
         // Top-anchored art (autumn canopy / tall trunks) stays put.
         if(layer.yFactor>0&&!layer.anchorTop)y+=Math.min(climb*layer.yFactor*4.2,VIEW_H*1.1);
-        layer.sprite.y=VIEW_H*RS/2+(y-this.bgBaseY);
+        // Re-anchor the nearest scenery to the shallower visible ground.
+        // Translate the existing layer only; do not resize its artwork.
+        const groundShift=HOJA_MAKER_MODE&&STAGE.theme==='tropics'&&layer===this.bgLayers[this.bgLayers.length-1]
+          ?Math.min(Math.max(0,STAGE.makerAuthoredHeight+HOJA_SAFE_CAMERA_PAD_BOTTOM-STAGE.makerHeight)*.8,VIEW_H*.35):0;
+        layer.sprite.y=VIEW_H*RS/2+(y-this.bgBaseY)+groundShift;
         layer.sprite.x=VIEW_W*RS/2;
 
         // Do not fully cancel gameplay camera zoom.
@@ -7753,7 +7765,7 @@ class HojaScene extends Phaser.Scene{
 
     // Dry pit / off-world fallback follows the same disappear-first rule.
     if(!HOJA_MAKER_MODE&&STAGE.theme==='cave'&&b.bottom>CAVE_SIDE+24){this.startDeath('pit');return;}
-    if(wy===null&&fullyBelowScreen&&b.bottom>(HOJA_MAKER_MODE?STAGE.makerHeight:WORLD_H)+24){
+    if(wy===null&&fullyBelowScreen&&b.bottom>(HOJA_MAKER_MODE?STAGE.makerAuthoredHeight:WORLD_H)+24){
       this.startDeath('pit');
     }
   }
