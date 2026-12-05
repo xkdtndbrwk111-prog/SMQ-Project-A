@@ -27,6 +27,44 @@
   return true;
  }
  function bounds(o){const n=o.type==='pipe'?Math.max(0,(o.pipeLength??4)-4):0,d=o.orientation||'up';return {left:o.x-(d==='right'?n:0),right:o.x+o.w+(d==='left'?n:0),top:o.y-(d==='down'?n:0),bottom:o.y+o.h+(d==='up'?n:0)}}
+ // Transform only the reviewed subset. Unknown fields can encode coordinates or
+ // directional behavior; refusing them is safer than silently changing meaning.
+ const itemKeys=new Set(['id','type','kind','x','y','w','h','collision','opacity','secret','hojaGroundStyle','speed','patrol','orientation','targetMapId','targetPortalId','pipeMode','enemyType','aiMode','active','animationFps','dialogue','assetPath','standable','platformSkin','visualAnchor']);
+ const mapKeys=new Set(['id','name','theme','width','height','spawn','terrain','objects','events','hojaGroundStyle','timeOfDay','industrialTerrainSet','parallaxAnchorY']);
+ const allowedTypes=new Set(['moving','sinking','rising','brick','crumble','spring']);
+ function exactKeys(value,allowed,where){for(const key of Object.keys(value))if(!allowed.has(key))fail(`${where}: 변환 규칙을 확인하지 못한 필드 ${key}`)}
+ function assertTransformable(f){
+  validate(f);const m=f.map;exactKeys(m,mapKeys,f.id+' 맵');
+  exactKeys(f.connectors,new Set(['entry','exit']),f.id+' 연결점');for(const c of [f.connectors.entry,f.connectors.exit])exactKeys(c,new Set(['kind','y']),f.id+' 연결점');
+  if(m.events.length)fail(f.id+': 이벤트 변환 규칙 확인 필요');
+  if(m.spawn)exactKeys(m.spawn,new Set(['x','y']),f.id+' 시작점');
+  for(const o of [...m.terrain,...m.objects]){
+   exactKeys(o,itemKeys,o.id);if(m.terrain.includes(o)&&!['ground','platform'].includes(o.kind))fail(o.id+': 지형 변환 규칙 확인 필요');if(m.objects.includes(o)&&!allowedTypes.has(o.type))fail(o.id+': '+o.type+' 변환 규칙 확인 필요');
+   if(o.targetMapId||o.targetPortalId)fail(o.id+': 포털 연결 변환 규칙 확인 필요');
+   if(o.visualAnchor){exactKeys(o.visualAnchor,new Set(['x','y','w','h']),o.id+' 시각 기준점');if(![o.visualAnchor.x,o.visualAnchor.y,o.visualAnchor.w,o.visualAnchor.h].every(Number.isFinite)||o.visualAnchor.w<=0||o.visualAnchor.h<=0)fail(o.id+': 시각 기준점 오류')}
+   if(o.patrol){exactKeys(o.patrol,new Set(['mode','waypoints','speed']),o.id+' 경로');if(!Array.isArray(o.patrol.waypoints))fail(o.id+': 경로 오류');for(const p of o.patrol.waypoints)exactKeys(p,new Set(['x','y']),o.id+' 경유점')}
+  }
+ }
+ function mirror(fragment){
+  assertTransformable(fragment);const f=clone(fragment),m=f.map,W=m.width;
+  for(const o of [...m.terrain,...m.objects]){o.x=W-o.x-o.w;if(o.visualAnchor)o.visualAnchor.x=W-o.visualAnchor.x-o.visualAnchor.w;if(o.patrol?.waypoints)for(const p of o.patrol.waypoints)p.x=W-p.x-o.w}
+  if(m.spawn)m.spawn.x=W-m.spawn.x;
+  [f.connectors.entry,f.connectors.exit]=[f.connectors.exit,f.connectors.entry];
+  if(m.spawn&&(!Number.isFinite(m.spawn.x)||m.spawn.x<0||m.spawn.x>=W))fail(f.id+': 반전된 시작점이 범위 밖입니다');validate(f);return f;
+ }
+ function alignFragments(fragments){
+  if(!Array.isArray(fragments)||!fragments.length)fail('조각을 하나 이상 지정하세요');
+  const out=fragments.map(clone),adjustments=[];
+  for(let i=0;i<out.length;i++){
+   const f=out[i];validate(f);const dy=i?out[i-1].connectors.exit.y-f.connectors.entry.y:0;adjustments.push(dy);if(!dy)continue;
+   assertTransformable(f);const m=f.map;
+   for(const o of [...m.terrain,...m.objects]){o.y+=dy;if(o.visualAnchor)o.visualAnchor.y+=dy;if(o.patrol?.waypoints)for(const p of o.patrol.waypoints)p.y+=dy}
+   if(m.spawn)m.spawn.y+=dy;if(Number.isFinite(m.parallaxAnchorY))m.parallaxAnchorY+=dy;f.connectors.entry.y+=dy;f.connectors.exit.y+=dy;
+   m.height=Math.max(24,m.height+dy);if(m.height>256)fail(f.id+': 보정 후 맵 높이가 256칸을 넘습니다');
+   if(m.spawn&&(!Number.isFinite(m.spawn.y)||m.spawn.y<0||m.spawn.y>m.height))fail(f.id+': 보정된 시작점이 범위 밖입니다');validate(f);
+  }
+  return {fragments:out,adjustments};
+ }
  function extractRegion(project,mapId,region,options={}){
   if(!project||project.format!=='HOJA_MAKER_PROJECT'||project.schemaVersion!==6101||!Array.isArray(project.maps))fail('V0.61 프로젝트가 필요합니다');
   const m=project.maps.find(x=>x.id===mapId);if(!m)fail('선택한 맵을 찾을 수 없습니다');
@@ -59,5 +97,5 @@
   const visual=Object.fromEntries(['hojaGroundStyle','timeOfDay','industrialTerrainSet','parallaxAnchorY'].filter(key=>first[key]!==undefined).map(key=>[key,clone(first[key])]));
   return {format:'HOJA_MAKER_PROJECT',schemaVersion:6101,title:options.title||'조각 연결 시험',maps:[{id,name:options.name||'조각 연결 맵',theme,...visual,width,height,spawn,terrain,objects,events,hojaFragmentRegions:entries.map((e,index)=>({index,fragmentId:e.f.id,name:e.f.name,x:e.offset,w:e.f.map.width}))}],fragmentSources:{schemaVersion:1,seed:options.seed??0,warnings,fragments:clone(fragments)}};
  }
- root.HOJA_FRAGMENT_SYSTEM=Object.freeze({FORMAT,VERSION,validate,compile,extractRegion});
+ root.HOJA_FRAGMENT_SYSTEM=Object.freeze({FORMAT,VERSION,validate,compile,extractRegion,mirror,alignFragments});
 })(globalThis);
