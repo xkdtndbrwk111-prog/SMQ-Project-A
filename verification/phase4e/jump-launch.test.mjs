@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+globalThis.window=globalThis;await import('../../web/current/js/physics.js');
+const api=HOJA_CREATE_PHYSICS(16);
+function launch(vx){const b={velocity:{x:vx,y:0},bottom:0,setVelocityY(y){this.velocity.y=y},setAccelerationY(){},setMaxVelocity(){}};const scene={playerBody:{body:b},time:{now:1000},keys:{jump:{isDown:true}},coyoteMs:100,emitDust(){},squash(){}};api.applyVerticalMotion(scene,true,false,true,{jump(){}});return {b,scene}}
+test('launch uses actual speed at jump and preserves gravity settings',()=>{const stand=launch(0).b.velocity.y,walk=launch(252).b.velocity.y,mid=launch(342).b.velocity.y,run=launch(432).b.velocity.y;assert.equal(stand,walk);assert.ok(Math.abs(mid)>Math.abs(walk)&&Math.abs(mid)<Math.abs(run));assert.equal(run,-Math.sqrt(2*api.P_CFG.gravityUp*140*1.12));assert.equal(launch(-342).b.velocity.y,mid);assert.equal(api.P_CFG.gravityUp,1750);assert.equal(api.P_CFG.jumpHeight,140)});
+test('airborne input cannot change the selected launch velocity',()=>{const {b,scene}=launch(0),initial=b.velocity.y;scene.keys.run={isDown:true};b.velocity.x=432;api.applyVerticalMotion(scene,false,false,false,{jump(){}});assert.equal(b.velocity.y,initial)});
