@@ -42,3 +42,13 @@ D-2C 최종 안정화의 결과를 승인해 주기 바란다.
 ## 5. 기록
 - GitHub(작업 브랜치): `verification/phaseD2/STABILIZATION_D2C.md`, `verification/phaseD/D2_REPORT.md` §3.3, `verification/phaseD2/d2c-longrun/`, `verification/phaseD2/stab/repeat-results.jsonl`
 - Notion: Phase D 페이지 https://app.notion.com/p/42ddb6acf1ea81c68042c9a8a367ce0b · 동굴 조명 결함 https://app.notion.com/p/42ddb6acf1ea818a9c16ced640317979
+
+## 6. 감독 결정 (2026-12-05) — **D-2C 최종 승인**
+- D-2C 안정화 단계를 최종 승인함.
+- 종합 회귀 3차의 FAIL 기록과 원인 미확인 사항(30분 중단)은 그대로 보존함. 이후 장시간 보완 검증 결과를 근거로 현 개발 단계의 안정화를 완료로 판단함.
+- 추가 장시간 시험은 시행하지 않음. 실제 저사양 기기 성능 검증은 **출시 전 검증 항목**으로 이관함.
+- 향후 시험은 개별 기능 집중 검증을 기본으로 함. 소규모 수정마다 전체 종합 회귀와 장시간 시험을 반복하지 않음.
+- 다음 작업:
+  1. 복구 그래픽 57개 인수 및 기존 정본과의 대조.
+  2. 후속 개발 작업 계획(랜덤 맵 생성 코드 분리, 기존 테마 그래픽 교체, 수중·공장 테마 구현). 독립 작업은 병렬 진행을 고려함.
+- develop/main 병합과 운영 배포는 별도 승인 전까지 보류함.

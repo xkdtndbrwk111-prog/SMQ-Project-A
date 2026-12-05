@@ -1,6 +1,12 @@
 # HOJA 2.0 Phase D — D-2 최종 보고 (2026-12-05)
 
 Branch `hoja2/phase-d` (on D-1 `5809122`…`1928462`). **Work-branch commits and push only. No develop/main merge or production deploy: on hold until separate supervisor approval.**
+**Supervisor decision 2026-12-05: D-2C stabilization finally approved** (`verification/phaseD2/D2C_APPROVAL_REQUEST.md` §6).
+- Run 3's FAIL record and the unresolved 30-minute stop stay preserved.
+- No further long runs.
+- Real low-end device verification moves to pre-release verification.
+- Future testing is focused per feature, not a full regression and long runs for every small change.
+
 Figures are headless Chrome + SwiftShader (software GL) measurements: **not student-device FPS**, for before/after comparison only. Real low-end Chromebook and tablet: **NOT RUN** (no device available).
 
 Status labels (supervisor mid-review §6):
