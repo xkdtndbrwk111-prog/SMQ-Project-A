@@ -290,12 +290,15 @@ test('restricted local build without the new packs still builds and reports them
     for (const d of ['web', 'tools', 'verification/phaseA', 'verification/phase4d', 'verification/phase4e/fragments', '.local-restricted/industrial']) fs.cpSync(path.join(repo, d), path.join(tmp, d), { recursive: true });
     const b = spawnSync(process.execPath, ['tools/build_current.mjs'], { cwd: tmp, encoding: 'utf8', env: { ...process.env, HOJA_TEST_PROBE: '1', HOJA_RESTRICTED_LOCAL: '1' } });
     assert.equal(b.status, 0, b.stderr);
-    assert.match(b.stderr, /제한 에셋 팩 미설치.*vfx.*common.*factory/);
+    // D-2A-2 (R5) added the restricted 'audio' pack (64 canonical sounds): four packs, all
+    // reported missing here. Same assertions, one more pack (expectation change, not weakened).
+    assert.match(b.stderr, /제한 에셋 팩 미설치.*vfx.*common.*factory.*audio/);
     const info = JSON.parse(fs.readFileSync(path.join(tmp, 'dist-current-restricted/BUILD.json'), 'utf8'));
-    deq(Object.values(info.restrictedPacks).map((s) => s.installed), [false, false, false]);
-    assert.ok(!Object.keys(info.files).some((f) => /^restricted\/(vfx|common|factory)\//.test(f)));
+    deq(Object.keys(info.restrictedPacks), ['vfx', 'common', 'factory', 'audio']);
+    deq(Object.values(info.restrictedPacks).map((s) => s.installed), [false, false, false, false]);
+    assert.ok(!Object.keys(info.files).some((f) => /^restricted\/(vfx|common|factory|audio)\//.test(f)));
     const hook = fs.readFileSync(path.join(tmp, 'dist-current-restricted/restricted/industrial-local.js'), 'utf8');
-    assert.match(hook, /packs:Object\.freeze\(\{\}\),missingPacks:Object\.freeze\(\["vfx","common","factory"\]\)/);
+    assert.match(hook, /packs:Object\.freeze\(\{\}\),missingPacks:Object\.freeze\(\["vfx","common","factory","audio"\]\)/);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 

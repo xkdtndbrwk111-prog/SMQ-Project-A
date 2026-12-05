@@ -1,0 +1,406 @@
+{
+ "cycles": [
+  {
+   "heap": 13.94,
+   "scenes": 1,
+   "children": 59,
+   "timers": 1,
+   "tweens": 5,
+   "anims": 15,
+   "textures": 168,
+   "gameListeners": 19,
+   "sceneListeners": 64,
+   "sceneListenersBy": {
+    "start": 12,
+    "destroy": 18,
+    "shutdown": 19,
+    "update": 5,
+    "preupdate": 3,
+    "transitionstart": 1,
+    "transitionout": 1,
+    "transitioncomplete": 1,
+    "pause": 1,
+    "sleep": 1,
+    "postupdate": 2
+   },
+   "inputListeners": 0,
+   "keyboardListeners": 0,
+   "soundVoices": 0,
+   "soundPlayed": 53,
+   "sound": {
+    "played": 53,
+    "dropped": 0,
+    "suspended": 0,
+    "failed": 0,
+    "collapsed": 1,
+    "offscreen": 0,
+    "byId": 18
+   },
+   "pool": {
+    "created": 6,
+    "reused": 14,
+    "released": 20,
+    "live": 0
+   },
+   "vfx": {
+    "played": 3,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 3,
+    "released": 2
+   },
+   "audioContexts": 2,
+   "pending": {
+    "timeouts": 0,
+    "intervals": 1
+   },
+   "makerTextures": 0,
+   "listeners": {
+    "window": 48,
+    "document": 21
+   },
+   "cycle": 1
+  },
+  {
+   "heap": 14.7,
+   "scenes": 1,
+   "children": 59,
+   "timers": 1,
+   "tweens": 5,
+   "anims": 15,
+   "textures": 168,
+   "gameListeners": 19,
+   "sceneListeners": 64,
+   "sceneListenersBy": {
+    "start": 12,
+    "destroy": 18,
+    "shutdown": 19,
+    "update": 5,
+    "preupdate": 3,
+    "transitionstart": 1,
+    "transitionout": 1,
+    "transitioncomplete": 1,
+    "pause": 1,
+    "sleep": 1,
+    "postupdate": 2
+   },
+   "inputListeners": 0,
+   "keyboardListeners": 0,
+   "soundVoices": 0,
+   "soundPlayed": 107,
+   "sound": {
+    "played": 107,
+    "dropped": 0,
+    "suspended": 0,
+    "failed": 0,
+    "collapsed": 1,
+    "offscreen": 0,
+    "byId": 18
+   },
+   "pool": {
+    "created": 6,
+    "reused": 14,
+    "released": 20,
+    "live": 0
+   },
+   "vfx": {
+    "played": 6,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 3,
+    "released": 4
+   },
+   "audioContexts": 2,
+   "pending": {
+    "timeouts": 0,
+    "intervals": 1
+   },
+   "makerTextures": 0,
+   "listeners": {
+    "window": 48,
+    "document": 21
+   },
+   "cycle": 2
+  },
+  {
+   "heap": 14.97,
+   "scenes": 1,
+   "children": 61,
+   "timers": 1,
+   "tweens": 7,
+   "anims": 15,
+   "textures": 168,
+   "gameListeners": 19,
+   "sceneListeners": 64,
+   "sceneListenersBy": {
+    "start": 12,
+    "destroy": 18,
+    "shutdown": 19,
+    "update": 5,
+    "preupdate": 3,
+    "transitionstart": 1,
+    "transitionout": 1,
+    "transitioncomplete": 1,
+    "pause": 1,
+    "sleep": 1,
+    "postupdate": 2
+   },
+   "inputListeners": 0,
+   "keyboardListeners": 0,
+   "soundVoices": 1,
+   "soundPlayed": 163,
+   "sound": {
+    "played": 163,
+    "dropped": 0,
+    "suspended": 0,
+    "failed": 0,
+    "collapsed": 3,
+    "offscreen": 0,
+    "byId": 20
+   },
+   "pool": {
+    "created": 6,
+    "reused": 14,
+    "released": 20,
+    "live": 0
+   },
+   "vfx": {
+    "played": 9,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 3,
+    "released": 6
+   },
+   "audioContexts": 2,
+   "pending": {
+    "timeouts": 0,
+    "intervals": 1
+   },
+   "makerTextures": 0,
+   "listeners": {
+    "window": 48,
+    "document": 21
+   },
+   "cycle": 3
+  },
+  {
+   "heap": 15.04,
+   "scenes": 1,
+   "children": 59,
+   "timers": 1,
+   "tweens": 5,
+   "anims": 15,
+   "textures": 168,
+   "gameListeners": 19,
+   "sceneListeners": 64,
+   "sceneListenersBy": {
+    "start": 12,
+    "destroy": 18,
+    "shutdown": 19,
+    "update": 5,
+    "preupdate": 3,
+    "transitionstart": 1,
+    "transitionout": 1,
+    "transitioncomplete": 1,
+    "pause": 1,
+    "sleep": 1,
+    "postupdate": 2
+   },
+   "inputListeners": 0,
+   "keyboardListeners": 0,
+   "soundVoices": 0,
+   "soundPlayed": 213,
+   "sound": {
+    "played": 213,
+    "dropped": 0,
+    "suspended": 0,
+    "failed": 0,
+    "collapsed": 6,
+    "offscreen": 0,
+    "byId": 20
+   },
+   "pool": {
+    "created": 6,
+    "reused": 14,
+    "released": 20,
+    "live": 0
+   },
+   "vfx": {
+    "played": 12,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 3,
+    "released": 8
+   },
+   "audioContexts": 2,
+   "pending": {
+    "timeouts": 0,
+    "intervals": 1
+   },
+   "makerTextures": 0,
+   "listeners": {
+    "window": 48,
+    "document": 21
+   },
+   "cycle": 4
+  },
+  {
+   "heap": 15.12,
+   "scenes": 1,
+   "children": 61,
+   "timers": 1,
+   "tweens": 7,
+   "anims": 15,
+   "textures": 168,
+   "gameListeners": 19,
+   "sceneListeners": 64,
+   "sceneListenersBy": {
+    "start": 12,
+    "destroy": 18,
+    "shutdown": 19,
+    "update": 5,
+    "preupdate": 3,
+    "transitionstart": 1,
+    "transitionout": 1,
+    "transitioncomplete": 1,
+    "pause": 1,
+    "sleep": 1,
+    "postupdate": 2
+   },
+   "inputListeners": 0,
+   "keyboardListeners": 0,
+   "soundVoices": 1,
+   "soundPlayed": 267,
+   "sound": {
+    "played": 267,
+    "dropped": 0,
+    "suspended": 0,
+    "failed": 0,
+    "collapsed": 8,
+    "offscreen": 0,
+    "byId": 20
+   },
+   "pool": {
+    "created": 6,
+    "reused": 14,
+    "released": 20,
+    "live": 0
+   },
+   "vfx": {
+    "played": 15,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 3,
+    "released": 10
+   },
+   "audioContexts": 2,
+   "pending": {
+    "timeouts": 0,
+    "intervals": 1
+   },
+   "makerTextures": 0,
+   "listeners": {
+    "window": 48,
+    "document": 21
+   },
+   "cycle": 5
+  }
+ ],
+ "newgim": [
+  {
+   "house": [
+    "common:c07/house/autumn"
+   ],
+   "zones": 3,
+   "vfx": {
+    "played": 2,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 3,
+    "released": 0
+   },
+   "ambient": {
+    "waterfallVoices": 1,
+    "loopKept": 1,
+    "revive": 0
+   },
+   "reviveAfter": 1
+  },
+  {
+   "house": [
+    "common:c07/house/autumn"
+   ],
+   "zones": 3,
+   "vfx": {
+    "played": 6,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 3,
+    "released": 2
+   },
+   "ambient": {
+    "waterfallVoices": 1,
+    "loopKept": 2,
+    "revive": 1
+   },
+   "reviveAfter": 2
+  },
+  {
+   "house": [
+    "common:c07/house/autumn"
+   ],
+   "zones": 3,
+   "vfx": {
+    "played": 9,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 3,
+    "released": 4
+   },
+   "ambient": {
+    "waterfallVoices": 1,
+    "loopKept": 3,
+    "revive": 2
+   },
+   "reviveAfter": 3
+  },
+  {
+   "house": [
+    "common:c07/house/autumn"
+   ],
+   "zones": 3,
+   "vfx": {
+    "played": 12,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 3,
+    "released": 6
+   },
+   "ambient": {
+    "waterfallVoices": 1,
+    "loopKept": 4,
+    "revive": 3
+   },
+   "reviveAfter": 4
+  },
+  {
+   "house": [
+    "common:c07/house/autumn"
+   ],
+   "zones": 3,
+   "vfx": {
+    "played": 15,
+    "missingMeta": 0,
+    "missingTexture": 0,
+    "loading": 3,
+    "released": 8
+   },
+   "ambient": {
+    "waterfallVoices": 1,
+    "loopKept": 5,
+    "revive": 4
+   },
+   "reviveAfter": 5
+  }
+ ]
+}

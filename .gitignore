@@ -16,3 +16,6 @@ __pycache__/
 # Restricted third-party packs: local development only (public repository).
 /.local-restricted/
 /dist-current-restricted/
+# Supervisor sound-tuning snapshot of the restricted local build (never commit)
+/dist-supervisor-sound/
+/.local-evidence/
