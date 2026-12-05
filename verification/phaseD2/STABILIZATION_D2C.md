@@ -166,3 +166,18 @@ So the two D-2C defects are fixed and verified (20/20 each, related 23/23, step 
 
 ### 4.4 Long-run decision
 The supervisor directive leaves re-running the 5/15/30-minute runs to the fix's effect on resource lifecycles. The long run plays one Maker map and continues after each death; each continue restarts the scene, and each scene start calls the changed `syncMakerAssetTextures()`. Because the fix changes the texture lifecycle on that path, the long runs were **re-run** inside regression run 3 (supervisor approved this decision, 2026-12-05).
+
+### 4.5 Long-run supplementary verification (separate record)
+By supervisor directive, the 5/15/30-minute runs were re-run once with the hardened harness. Pass criteria and conditions are unchanged, and the other 15 regression steps were not repeated. Result: **all three VALID**, 0 harness events, 0 page errors. Records: `verification/phaseD2/d2c-longrun/`. Run 3's step 10b stays recorded as FAIL; the cause of that 30-minute stop is still not established (no events could be recorded then, and it did not recur in 2 further 30-minute runs).
+
+| Run | Validity | Samples | FPS (min–max) | p99 max | Stalls > 100 ms / > 250 ms | Heap first → last (max) MB | Display objects | Continues | Harness events | Page errors |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 5 min | **VALID** | 10/10 | 31.4–37.5 | 66.7 ms | 6 / 0 | 12.99 → 13.63 (13.63) | 108–110 | 28 | 0 | 0 |
+| 15 min | **VALID** | 30/30 | 23.3–36.0 | 116.7 ms | 24 / 0 | 12.71 → 13.59 (13.59) | 108–110 | 95 | 0 | 0 |
+| 30 min | **VALID** | 60/60 | 32.3–36.8 | 83.4 ms | 6 / 0 | 12.85 → 13.76 (13.81) | 106–108 | 171 | 0 | 0 |
+
+- Sample intervals were 29,989–30,015 ms in every run. The largest clock difference (wall vs monotonic vs page) was 12.1 ms, against a 2,000 ms limit.
+- Quality level: minimal (30 min: low and minimal).
+- The hero moved in every sample (distinct x positions 10 / 29 / 54).
+- 15 min: only the **first sample** (0–30 s) was low: FPS 23.3, p99 116.7 ms, 9 stalls over 100 ms. From 1 minute on it was 29.2–36.0. The cause was not investigated; it is recorded as observed, not interpreted.
+- Software GL (SwiftShader): **not student-device FPS**. Real low-end devices: NOT RUN.

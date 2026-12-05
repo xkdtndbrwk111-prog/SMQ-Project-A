@@ -169,7 +169,21 @@ Single run under `caffeinate`, nothing else heavy alongside. Log: `verification/
   - `perf-longrun.mjs` records page crash, page close, browser disconnect, play-loop error and unhandled rejection as `events`, and always prints a result. A run that stops early is **ABORTED** (never VALID) with the error, and exits 1. Paths in the error text are masked as `<repo>` and `<home>`.
   - `longrun-d2.sh` keeps each run's full output in `.local-evidence/longrun/` (git-ignored).
   - Checked: a normal 1-minute run is VALID, and a run whose browser is killed is ABORTED with "game page closed → browser disconnected → sampling aborted".
-- Long runs with the new harness: **not run yet**.
+- Long runs with the new harness: see the supplementary verification below.
+
+**D-2C long-run supplementary verification (supervisor directive, separate record; 2026-12-05 13:58 → 14:49).** The 5/15/30-minute runs were re-run once, in sequence, with the hardened harness at `15da49d`. Pass criteria and measurement conditions are unchanged. The other 15 regression steps were not repeated, and nothing else ran alongside. Records: `verification/phaseD2/d2c-longrun/` (results and full output). **This does not change run 3's step 10b FAIL.**
+
+| Run | Validity | Samples | FPS (min–max) | p99 max | Stalls > 100 ms / > 250 ms | Heap first → last (max) MB | Display objects | Continues | Harness events | Page errors |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 5 min | **VALID** | 10/10 | 31.4–37.5 | 66.7 ms | 6 / 0 | 12.99 → 13.63 (13.63) | 108–110 | 28 | 0 | 0 |
+| 15 min | **VALID** | 30/30 | 23.3–36.0 | 116.7 ms | 24 / 0 | 12.71 → 13.59 (13.59) | 108–110 | 95 | 0 | 0 |
+| 30 min | **VALID** | 60/60 | 32.3–36.8 | 83.4 ms | 6 / 0 | 12.85 → 13.76 (13.81) | 106–108 | 171 | 0 | 0 |
+
+- Sample intervals were 29,989–30,015 ms in every run. The largest clock difference (wall vs monotonic vs page) was 12.1 ms, against a 2,000 ms limit.
+- Quality level: minimal (30 min: low and minimal).
+- The hero moved in every sample (distinct x positions 10 / 29 / 54).
+- 15 min: only the **first sample** (0–30 s) was low: FPS 23.3, p99 116.7 ms, 9 stalls over 100 ms. From 1 minute on it was 29.2–36.0. The cause was not investigated; it is recorded as observed, not interpreted.
+- Software GL (SwiftShader): **not student-device FPS**. Real low-end devices: NOT RUN.
 
 ## 4. Performance and stability (software GL, relative only)
 

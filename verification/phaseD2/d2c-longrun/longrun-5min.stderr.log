@@ -1,0 +1,10 @@
+longrun-5min 0.5min fps=36.6 p99=66.7 heap=12.99 children=108 tweens=7
+longrun-5min 1min fps=37.5 p99=33.4 heap=13.3 children=110 tweens=6
+longrun-5min 1.5min fps=37.5 p99=33.4 heap=13.43 children=108 tweens=5
+longrun-5min 2min fps=34.5 p99=50 heap=13.48 children=108 tweens=7
+longrun-5min 2.5min fps=35.5 p99=33.5 heap=13.55 children=108 tweens=6
+longrun-5min 3min fps=35.5 p99=33.5 heap=13.54 children=108 tweens=9
+longrun-5min 3.5min fps=34.2 p99=50 heap=13.56 children=108 tweens=6
+longrun-5min 4min fps=33.7 p99=50 heap=13.58 children=108 tweens=7
+longrun-5min 4.5min fps=34.1 p99=50 heap=13.58 children=108 tweens=5
+longrun-5min 5min fps=31.4 p99=50.1 heap=13.63 children=108 tweens=6
