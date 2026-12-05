@@ -64,7 +64,7 @@ export function isAlreadyPublic(hash, name, table = alreadyPublic()) {
   return !!paths && (paths.has(name) || paths.has('web/current/' + name));
 }
 
-const HOOK_PATTERNS = [/window\.HOJA_RESTRICTED_LOCAL\s*=/, /industrial-local\.js/, /restricted\/industrial\//, /restricted\/(?:vfx|common|factory|audio)\//];
+const HOOK_PATTERNS = [/window\.HOJA_RESTRICTED_LOCAL\s*=/, /industrial-local\.js/, /restricted\/industrial\//, /restricted\/(?:vfx|common|factory|recovery|audio)\//];
 
 /** entries: [name, Buffer][]; returns a list of problems (empty = clean). */
 export function checkNoRestricted(entries, { allowRestricted = false } = {}) {

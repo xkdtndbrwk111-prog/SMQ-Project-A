@@ -2,7 +2,7 @@
 // Phase D-1A: explicit local install of the restricted HOJA packs used by the
 // asset metadata registry (full profile: tools/registry/hoja-assets-full.js).
 //
-//   node tools/restricted/assets-local.mjs install <HOJA-GAME-ASSETS> [vfx,common,factory]
+//   node tools/restricted/assets-local.mjs install <HOJA-GAME-ASSETS> [vfx,common,factory,recovery]
 //   node tools/restricted/assets-local.mjs status
 //
 // Copies every file referenced by HOJA_ASSETS for the pack into
@@ -96,5 +96,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const st = status();
     console.log(JSON.stringify(Object.fromEntries(Object.entries(st).map(([p, s]) => [p, s.installed ? { installed: true, files: Object.keys(s.files).length, assetRepoHead: s.assetRepoHead } : s])), null, 1));
     if (!Object.values(st).every((s) => s.installed)) process.exitCode = 1;
-  } else { console.error('usage: assets-local.mjs install <HOJA-GAME-ASSETS> [vfx,common,factory] | status'); process.exit(2); }
+  } else { console.error('usage: assets-local.mjs install <HOJA-GAME-ASSETS> [vfx,common,factory,recovery] | status'); process.exit(2); }
 }

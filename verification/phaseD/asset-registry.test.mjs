@@ -64,7 +64,8 @@ test('HOJA_ASSETS: deep-frozen, valid, every entry carries the full schema', () 
   for (const id of ids) {
     const e = A.get(id);
     for (const k of A.fields) assert.ok(k in e, `${id}: ${k}`);
-    assert.ok(['vfx', 'common', 'factory'].includes(e.pack));
+    // Track A (2026-12-05) added the restricted 'recovery' pack (39 recovered environment graphics).
+    assert.ok(['vfx', 'common', 'factory', 'recovery'].includes(e.pack));
     assert.ok(e.theme === null || A.engineThemes.includes(e.theme), id);
     for (const v of Object.values(e.variants)) {
       assert.match(v.sha256, /^[0-9a-f]{64}$/);
@@ -74,11 +75,13 @@ test('HOJA_ASSETS: deep-frozen, valid, every entry carries the full schema', () 
     assert.ok(['class', 'source', 'distribution'].every((k) => typeof e.license[k] === 'string'), id);
     assert.equal(e.required, e.quality !== 'decor' && !['atlas', 'reference'].includes(e.kind), id);
   }
-  // Every PNG of the three packs is reachable from the registry.
+  // Every PNG of the four packs is reachable from the registry (recovery: 39 approved_current only).
   const srcs = new Set(ids.flatMap((id) => Object.values(A.get(id).variants).map((v) => v.src)));
   assert.equal([...srcs].filter((s) => s.startsWith('vfx/')).length, 81);
   assert.equal([...srcs].filter((s) => s.startsWith('common/')).length, 199);
   assert.equal([...srcs].filter((s) => s.startsWith('factory/')).length, 301);
+  assert.equal([...srcs].filter((s) => s.startsWith('recovery/')).length, 39);
+  assert.equal(srcs.size, 81 + 199 + 301 + 39);
   // A broken registry is rejected by validate() (full profile; runtime below).
   const src = fs.readFileSync(path.join(repo, 'tools/registry/hoja-assets-full.js'), 'utf8');
   const bad = (from, to) => { assert.ok(src.includes(from), from); return loadAssetRegistry(src.replace(from, to)).validate(); };
@@ -174,7 +177,8 @@ test('licence table: per-file classes, nothing public_approved yet', () => {
   assert.equal(B.url('vfx:move/dust/forest'), null);
   assert.equal(B.isPublic('common:c06/saw/forest'), false);
   // Inventory: 90 VFX + 224 common + 301 factory files are all guarded.
-  deq(Object.fromEntries(Object.entries(inventory.packs).map(([p, v]) => [p, [v.total, v.guarded]])), { vfx: [90, 90], common: [224, 224], factory: [301, 301] });
+  // Track A (2026-12-05): + 39 recovery files (approved_current), all guarded (expectation change).
+  deq(Object.fromEntries(Object.entries(inventory.packs).map(([p, v]) => [p, [v.total, v.guarded]])), { vfx: [90, 90], common: [224, 224], factory: [301, 301], recovery: [39, 39] });
   const h = restrictedHashes();
   for (const p of Object.values(inventory.packs)) for (const f of p.files) assert.ok(h.has(f.sha256), f.path);
 });
@@ -241,7 +245,8 @@ test('local install: every installed file matches the registry hash', { skip: al
       n++;
     }
   }
-  assert.equal(n, 81 + 199 + 301);
+  // Track A: + 39 recovery files when that pack is installed (expectation change, not weakened).
+  assert.equal(n, 81 + 199 + 301 + 39);
   // .local-restricted is never tracked.
   const ign = spawnSync('git', ['check-ignore', '-q', '.local-restricted/vfx/P17_melee_hit_strict.png'], { cwd: repo });
   assert.equal(ign.status, 0);
@@ -260,7 +265,7 @@ test('release and test builds: no restricted bytes, no hook, no restricted paths
       assert.ok(!f.startsWith('restricted/'), f);
       const s = sha256(b), hit = h.get(s);
       if (hit) assert.ok(inventory.alreadyPublic.some((a) => a.sha256 === s && a.public.includes('web/current/' + f)), `${d}/${f}: ${hit.label}`);
-      if (/\.(html|js|json)$/.test(f)) assert.ok(!/window\.HOJA_RESTRICTED_LOCAL\s*=|industrial-local\.js|restricted\/(vfx|common|factory|industrial)\//.test(b.toString('utf8')), `${d}/${f}: hook text`);
+      if (/\.(html|js|json)$/.test(f)) assert.ok(!/window\.HOJA_RESTRICTED_LOCAL\s*=|industrial-local\.js|restricted\/(vfx|common|factory|recovery|industrial)\//.test(b.toString('utf8')), `${d}/${f}: hook text`);
     }
   }
 });
@@ -292,13 +297,15 @@ test('restricted local build without the new packs still builds and reports them
     assert.equal(b.status, 0, b.stderr);
     // D-2A-2 (R5) added the restricted 'audio' pack (64 canonical sounds): four packs, all
     // reported missing here. Same assertions, one more pack (expectation change, not weakened).
-    assert.match(b.stderr, /제한 에셋 팩 미설치.*vfx.*common.*factory.*audio/);
+    // Track A (2026-12-05) added the restricted 'recovery' pack: five packs, all reported
+    // missing here. Same assertions, one more pack (expectation change, not weakened).
+    assert.match(b.stderr, /제한 에셋 팩 미설치.*vfx.*common.*factory.*recovery.*audio/);
     const info = JSON.parse(fs.readFileSync(path.join(tmp, 'dist-current-restricted/BUILD.json'), 'utf8'));
-    deq(Object.keys(info.restrictedPacks), ['vfx', 'common', 'factory', 'audio']);
-    deq(Object.values(info.restrictedPacks).map((s) => s.installed), [false, false, false, false]);
-    assert.ok(!Object.keys(info.files).some((f) => /^restricted\/(vfx|common|factory|audio)\//.test(f)));
+    deq(Object.keys(info.restrictedPacks), ['vfx', 'common', 'factory', 'recovery', 'audio']);
+    deq(Object.values(info.restrictedPacks).map((s) => s.installed), [false, false, false, false, false]);
+    assert.ok(!Object.keys(info.files).some((f) => /^restricted\/(vfx|common|factory|recovery|audio)\//.test(f)));
     const hook = fs.readFileSync(path.join(tmp, 'dist-current-restricted/restricted/industrial-local.js'), 'utf8');
-    assert.match(hook, /packs:Object\.freeze\(\{\}\),missingPacks:Object\.freeze\(\["vfx","common","factory","audio"\]\)/);
+    assert.match(hook, /packs:Object\.freeze\(\{\}\),missingPacks:Object\.freeze\(\["vfx","common","factory","recovery","audio"\]\)/);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
