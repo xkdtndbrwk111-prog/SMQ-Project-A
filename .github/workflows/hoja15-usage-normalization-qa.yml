@@ -23,3 +23,5 @@ jobs:
       - name: GAS mock regression
         run: |
           node --test experimental/usage-v4-unified/UNIFIED_GAS_U1.test.mjs experimental/usage-v4-unified/UNIFIED_GAS_U2.test.mjs experimental/usage-v4-unified/UNIFIED_GAS_U3.test.mjs experimental/usage-v4-unified/UNIFIED_GAS_D.test.mjs experimental/usage-v4-unified/UNIFIED_GAS_F1.test.mjs experimental/usage-v4-unified/UNIFIED_GAS_R7.test.mjs experimental/usage-v4-unified/UNIFIED_GAS_AUTOSEAL.test.mjs
+      - name: Separate teacher statistics app
+        run: node --test experimental/hoja15-stats-app/hoja15_stats.test.mjs
