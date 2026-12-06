@@ -1,0 +1,25 @@
+name: HOJA15 usage normalization candidate QA
+on:
+  push:
+    branches: [fix/hoja15-usage-a1-normalization-20261206]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax
+        run: |
+          for f in UsageRollupU3S.gs experimental/usage-v4-unified/gas/*.gs; do
+            cp "$f" "$RUNNER_TEMP/$(basename "$f").js"
+            node --check "$RUNNER_TEMP/$(basename "$f").js"
+          done
+      - name: GAS mock regression
+        run: |
+          node --test experimental/usage-v4-unified/UNIFIED_GAS_U1.test.mjs experimental/usage-v4-unified/UNIFIED_GAS_U2.test.mjs experimental/usage-v4-unified/UNIFIED_GAS_U3.test.mjs experimental/usage-v4-unified/UNIFIED_GAS_D.test.mjs experimental/usage-v4-unified/UNIFIED_GAS_F1.test.mjs experimental/usage-v4-unified/UNIFIED_GAS_R7.test.mjs experimental/usage-v4-unified/UNIFIED_GAS_AUTOSEAL.test.mjs
