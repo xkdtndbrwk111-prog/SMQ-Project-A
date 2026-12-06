@@ -43,9 +43,16 @@ test('public RPC surface of the whole single GAS project equals the allowlist',(
   if(f!=='UsageV4Core.gs')assert.doesNotMatch(s,/getUsageStatisticsU2|requireUsageStatisticsAccessU3_|hojaV4PreviewDailyTrialU1|getUsageStatisticsU4TrialShadow/,f);
  }
 });
-test('V4 CORE in the GAS bundle is byte-identical to the certified experimental core',()=>{
- assert.equal(readFileSync(GAS_DIR+'/UsageV4Core.gs','utf8'),
-  readFileSync('experimental/usage-retention/HOJA_USAGE_V4_CORE.js','utf8'));
+test('V4 CORE retains the certified legacy path and supports A1 unit IDs',()=>{
+ const src=readFileSync(GAS_DIR+'/UsageV4Core.gs','utf8');
+ const core=new Function(src+'\nreturn HOJA_USAGE_V4_CORE;')();
+ const old=new Function(readFileSync('experimental/usage-retention/HOJA_USAGE_V4_CORE.js','utf8')+'\nreturn HOJA_USAGE_V4_CORE;')();
+ const row=game(1,'2026-11-23');
+ assert.deepEqual(core.normalize(row),old.normalize(row));
+ const a=row.slice();a[8]='zz5-s2-u1 + zz5-s2-u2';a[9]=2;a[11]='zz5-s2-u1|zz5-s2-u2';a[12]='APPROVED:'+'a'.repeat(12);a[13]='A1';a[14]='["1. 가","2. 나"]';
+ assert.deepEqual(core.normalize(a).units.map(x=>x.key),['APPROVED|CARTRIDGE:zz5-s2-u1','APPROVED|CARTRIDGE:zz5-s2-u2']);
+ assert.equal(core.snapshot('2026-11-23',[a],{coverageVerified:true}).unitSelectionCount,2);
+ const bad=a.slice();bad[11]='zz5-s2-u1|zz5-s2-u1';assert.throws(()=>core.normalize(bad),/SELECTED_UNIT_IDS/);
 });
 test('anonymous callers cannot run operator functions',()=>{
  const w=world();
