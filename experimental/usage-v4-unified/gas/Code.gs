@@ -564,147 +564,20 @@ function hojaUsageText_(x,max){
 // Approved card display overrides mirrored from the existing client, guarded by source title.
 // Future entries use catalog unit/subunit + title; keep the canonical title clean.
 // Do not use this label as a LIST/GET identifier, cache pin or ranking key.
-const HOJA_USAGE_DISPLAY_OVERRIDES_=Object.freeze({
- "eng5-ham-u10": {
-  "sourceTitle": "초등학교 영어 5 (천재·함순애) Lesson 10 What Time Do You Get Up?",
-  "number": "10",
-  "title": "What Time Do You Get Up?"
- },
- "eng5-ham-u11": {
-  "sourceTitle": "초등학교 영어 5 (천재·함순애) Lesson 11 My Favorite Subject Is Math",
-  "number": "11",
-  "title": "My Favorite Subject Is Math"
- },
- "eng5-ham-u12": {
-  "sourceTitle": "초등학교 영어 5 (천재·함순애) Lesson 12 What Do You Want to Be?",
-  "number": "12",
-  "title": "What Do You Want to Be?"
- },
- "eng5-ybm-kim-u10": {
-  "sourceTitle": "What’s Wrong?",
-  "number": "10",
-  "title": "What’s Wrong?"
- },
- "eng5-ybm-kim-u11": {
-  "sourceTitle": "Where Is the Library?",
-  "number": "11",
-  "title": "Where Is the Library?"
- },
- "eng5-ybm-kim-u12": {
-  "sourceTitle": "What Will You Do This Winter?",
-  "number": "12",
-  "title": "What Will You Do This Winter?"
- },
- "eng6-ham-u10": {
-  "sourceTitle": "초등학교 영어 6 (천재·함순애) Lesson 10 How Often Do You Eat Vegetables?",
-  "number": "10",
-  "title": "How Often Do You Eat Vegetables?"
- },
- "eng6-ham-u11": {
-  "sourceTitle": "초등학교 영어 6 (천재·함순애) Lesson 11 Do You Know Anything About Tuho?",
-  "number": "11",
-  "title": "Do You Know Anything About Tuho?"
- },
- "eng6-ham-u12": {
-  "sourceTitle": "초등학교 영어 6 (천재·함순애) Lesson 12 We Made a Class Album",
-  "number": "12",
-  "title": "We Made a Class Album"
- },
- "eng6-ybm-kim-u10": {
-  "sourceTitle": "What Season Do You Like?",
-  "number": "10",
-  "title": "What Season Do You Like?"
- },
- "eng6-ybm-kim-u11": {
-  "sourceTitle": "I Think It Looks Bright",
-  "number": "11",
-  "title": "I Think It Looks Bright"
- },
- "eng6-ybm-kim-u12": {
-  "sourceTitle": "Do You Know Anything About Jige?",
-  "number": "12",
-  "title": "Do You Know Anything About Jige?"
- },
- "math5-s2-u4": {
-  "sourceTitle": "초등 수학 5-2 4단원. 소수의 곱셈",
-  "number": "4",
-  "title": "소수의 곱셈"
- },
- "math5-s2-u5": {
-  "sourceTitle": "초등 수학 5-2 5단원. 직육면체",
-  "number": "5",
-  "title": "직육면체"
- },
- "math5-s2-u6": {
-  "sourceTitle": "초등 수학 5-2 6단원. 평균과 가능성",
-  "number": "6",
-  "title": "평균과 가능성"
- },
- "math6-s2-u4": {
-  "sourceTitle": "초등 수학 6-2 4단원. 비례식과 비례배분",
-  "number": "4",
-  "title": "비례식과 비례배분"
- },
- "math6-s2-u5": {
-  "sourceTitle": "초등 수학 6-2 5단원. 원의 둘레와 넓이",
-  "number": "5",
-  "title": "원의 둘레와 넓이"
- },
- "math6-s2-u6": {
-  "sourceTitle": "초등 수학 6-2 6단원. 원기둥, 원뿔, 구",
-  "number": "6",
-  "title": "원기둥, 원뿔, 구"
- },
- "soc5-s2-u2-2-common": {
-  "sourceTitle": "초등학교 사회 5-2 (출판사 공통) 2. 달라지는 시대, 변화하는 생활 모습 - 조선 후기 사회 변화와 개항기 생활 모습",
-  "number": "2-2",
-  "title": "조선 후기 사회 변화와 개항기 생활"
- },
- "soc5-s2-u3-1-common": {
-  "sourceTitle": "초등 사회 5-2 3-1. 일제 식민 통치와 우리 민족의 저항 (3종 공통)",
-  "number": "3-1",
-  "title": "일제 식민 통치와 우리 민족의 저항"
- },
- "soc5-s2-u3-2-common": {
-  "sourceTitle": "초등 사회 5-2 3-2. 8·15 광복과 6·25 전쟁 (3종 공통)",
-  "number": "3-2",
-  "title": "8·15 광복과 6·25 전쟁"
- },
- "soc6-s2-u3-1-common": {
-  "sourceTitle": "초등 사회 6-2 3-1. 세계의 인구 분포 (3종 공통)",
-  "number": "3-1",
-  "title": "세계의 인구 분포"
- },
- "soc6-s2-u3-2-common": {
-  "sourceTitle": "초등 사회 6-2 3-2. 지속가능한 지구촌 (3종 공통)",
-  "number": "3-2",
-  "title": "지속가능한 지구촌"
- },
- "kor5-s2-u5-sara": {
-  "sourceTitle": "5. 추론하며 읽어요(사라, 버스를 타다)",
-  "number": "5",
-  "title": "추론하며 읽어요(사라, 버스를 타다)"
- },
- "kor5-s2-u6-mom": {
-  "sourceTitle": "6. 작품을 감상해요(엄마에게)",
-  "number": "6",
-  "title": "작품을 감상해요(엄마에게)"
- },
- "kor5-s2-u6-nabi": {
-  "sourceTitle": "6. 작품을 감상해요(나비를 잡는 아버지)",
-  "number": "6",
-  "title": "작품을 감상해요(나비를 잡는 아버지)"
- },
- "kor5-s2-u6-charlotte": {
-  "sourceTitle": "6. 작품을 감상해요(샬럿의 거미줄)",
-  "number": "6",
-  "title": "작품을 감상해요(샬럿의 거미줄)"
- }
-});
 function hojaUsageApprovedDisplay_(e){
-  const k=HOJA_USAGE_DISPLAY_OVERRIDES_[e.cartridgeId];
-  if(k&&k.sourceTitle===e.title)return k;
-  return {sourceTitle:e.title,number:String(e.unit)+(e.subunit==null?'':'-'+e.subunit),title:e.title};
+  const number=String(e.unit)+(e.subunit==null?'':'-'+e.subunit);
+  const sourceTitle=String(e.title);
+  let title=sourceTitle;
+  if(e.subject==='english')title=title.replace(/^초등학교 영어 \d+ \([^)]*\) Lesson \d+\s+/u,'');
+  else if(e.subject==='math')title=title.replace(/^초등 수학 \d+-\d+ \d+단원\.\s*/u,'');
+  else if(e.subject==='korean')title=title.replace(/^\d+\.\s*/u,'');
+  else if(e.subject==='social'){
+    if(/^초등학교 사회 \d+-\d+ \(출판사 공통\)/u.test(title)){
+      const i=title.lastIndexOf(' - ');
+      if(i>=0)title=title.slice(i+3).replace(/ 생활 모습$/u,' 생활');
+    }else title=title.replace(/^초등 사회 \d+-\d+ \d+-\d+\.\s*/u,'').replace(/\s*\(3종 공통\)$/u,'');
+  }
+  return {sourceTitle,number,title};
 }
 function hojaUsageApprovedTitle_(e){
   const d=hojaUsageApprovedDisplay_(e);
@@ -829,15 +702,15 @@ function recordUsageStartU1(payload){
       // Do the exact ID lookup and append under the same ScriptLock.
       if(fields.schema==='A1'&&sh.getLastRow()>1){
         const hits=sh.getRange(2,1,sh.getLastRow()-1,1).createTextFinder(eventId)
-          .matchEntireCell(true).matchCase(true).findAll();
+          .matchEntireCell(true).findAll();
         if(hits.length){
           const same=hits.every(hit=>{
             const old=sh.getRange(hit.getRow(),1,1,SMQ_USAGE_HEADERS_U1.length).getDisplayValues()[0];
-            return old[3]===mode&&old[4]==='PUBLIC'&&Number(old[9])===fields.n&&
+            return old[0]===eventId&&old[3]===mode&&old[4]==='PUBLIC'&&Number(old[9])===fields.n&&
               Number(old[10])===teams&&old[11]===fields.ids&&old[13]==='A1';
           });
           if(!same)throw Error('USAGE_DUPLICATE_EVENT_ID_CONFLICT');
-          return {ok:true,duplicate:true,repositoryKind:'PUBLIC',cartridgeCount:fields.n,usageSchemaVersion:fields.schema};
+          return {ok:true,duplicateIgnored:true,repositoryKind:'PUBLIC',cartridgeCount:fields.n,usageSchemaVersion:fields.schema};
         }
       }
       sh.appendRow(usageRow);
