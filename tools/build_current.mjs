@@ -74,6 +74,7 @@ if(test){
  reviewFiles['teacher-review.js']=fs.readFileSync(path.join(reviewPath,'client.js'),'utf8');
  reviewFiles['maker-compat.html']=fs.readFileSync(path.join(root,'tools/maker_compat/maker.html'),'utf8');
  reviewFiles['maker-fragment-system.js']=fs.readFileSync(path.join(root,'tools/maker_fragments/fragment-system.js'),'utf8');
+ for(const file of ['stage-management.js','stage-diagnostics.js'])reviewFiles[file]=fs.readFileSync(path.join(root,'tools/maker_compat',file),'utf8');
  reviewFiles['maker-measured-jumps.json']=fs.readFileSync(path.join(root,'tools/maker_fragments/measured-jumps.json'),'utf8');
  reviewFiles['fragment-practice.json']=JSON.stringify([0,4,3].map(n=>JSON.parse(fs.readFileSync(path.join(root,`verification/phase4e/fragments/practice-${n}.json`),'utf8'))));
  reviewFiles['maker-compat-boot.js']=fs.readFileSync(path.join(root,'tools/maker_compat/boot.js'),'utf8');
@@ -182,7 +183,7 @@ for(const name of Object.keys(pages)){
 }
 const template=JSON.parse(fs.readFileSync(path.join(source,'BUILD.json'),'utf8'));
 // Hash the exact bytes served, including every external module and cartridge.
-const generated=test?['teacher-review.html','teacher-review.js','teacher-review-arcade.html','teacher-review-play.html','js/teacher-review-gameplay.js','maker-compat.html','maker-compat-arcade.html','maker-compat-boot.js','maker-fragment-system.js','maker-measured-jumps.json','fragment-practice.json','hoja-lab.html','sound-lab.html',...Object.keys(reviewFiles).filter(n=>n.startsWith('monster-lab'))]:[];
+const generated=test?['teacher-review.html','teacher-review.js','teacher-review-arcade.html','teacher-review-play.html','js/teacher-review-gameplay.js','maker-compat.html','maker-compat-arcade.html','maker-compat-boot.js','maker-fragment-system.js','stage-management.js','stage-diagnostics.js','maker-measured-jumps.json','fragment-practice.json','hoja-lab.html','sound-lab.html',...Object.keys(reviewFiles).filter(n=>n.startsWith('monster-lab'))]:[];
 if(restricted)generated.push('restricted/industrial-local.js',...Object.keys(restrictedFiles));
 const outputFiles=[...production,...Object.keys(generatedAssets),...generated];
 const outputBytes=name=>Object.hasOwn(generatedAssets,name)?generatedAssets[name]:Object.hasOwn(pages,name) ? Buffer.from(pages[name]) : Object.hasOwn(restrictedFiles,name)?restrictedFiles[name]:Object.hasOwn(reviewFiles,name)?Buffer.from(reviewFiles[name]):fs.readFileSync(path.join(source,name));

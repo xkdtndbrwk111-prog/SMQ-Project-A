@@ -1,0 +1,735 @@
+{
+  "format": "HOJA_MAKER_PROJECT",
+  "schemaVersion": 6103,
+  "requiredFeatures": [
+    "pickup:coin",
+    "pickup:fruit",
+    "spring:strength"
+  ],
+  "title": "HOJA Maker 통합 기능 검토",
+  "maps": [
+    {
+      "id": "sample_grassland",
+      "name": "포레스트 · 정본 확인",
+      "theme": "grassland",
+      "width": 128,
+      "height": 32,
+      "spawn": {
+        "x": 5,
+        "y": 24
+      },
+      "terrain": [
+        {
+          "id": "floor_grassland",
+          "kind": "ground",
+          "x": 0,
+          "y": 24,
+          "w": 128,
+          "h": 8
+        }
+      ],
+      "objects": [
+        {
+          "id": "coin_grassland",
+          "type": "coin",
+          "x": 9,
+          "y": 22,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "fruit_grassland",
+          "type": "fruit",
+          "x": 12,
+          "y": 22,
+          "w": 2,
+          "h": 2
+        },
+        {
+          "id": "goal_grassland",
+          "type": "maker_goal",
+          "x": 72,
+          "y": 20,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "id": "spring_grassland",
+          "type": "spring",
+          "x": 17,
+          "y": 23,
+          "w": 2,
+          "h": 1,
+          "springStrength": "normal"
+        },
+        {
+          "id": "pipe_grassland",
+          "type": "pipe",
+          "x": 22,
+          "y": 20,
+          "w": 4,
+          "h": 4,
+          "orientation": "up",
+          "pipeLength": 4,
+          "pipeMode": "solid",
+          "collision": "solid"
+        },
+        {
+          "id": "spike_grassland",
+          "type": "asset",
+          "assetPath": "Free/Traps/Spikes/Idle.png",
+          "x": 28,
+          "y": 23,
+          "w": 1,
+          "h": 1,
+          "collision": "hazard",
+          "animationFps": 0
+        },
+        {
+          "id": "moving_grassland",
+          "type": "moving",
+          "x": 35,
+          "y": 19,
+          "w": 4,
+          "h": 1,
+          "speed": 60,
+          "patrol": {
+            "mode": "pingpong",
+            "speed": 60,
+            "waypoints": [
+              {
+                "x": 35,
+                "y": 19
+              },
+              {
+                "x": 42,
+                "y": 19
+              }
+            ]
+          }
+        },
+        {
+          "id": "sink_grassland",
+          "type": "sinking",
+          "x": 48,
+          "y": 19,
+          "w": 4,
+          "h": 1,
+          "sinkSpeed": 32,
+          "returnSpeed": 48
+        },
+        {
+          "id": "rise_grassland",
+          "type": "rising",
+          "x": 57,
+          "y": 19,
+          "w": 4,
+          "h": 1,
+          "sinkSpeed": 32,
+          "returnSpeed": 48
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "sample_autumn",
+      "name": "가을숲 · 정본 확인",
+      "theme": "autumn",
+      "width": 128,
+      "height": 32,
+      "spawn": {
+        "x": 5,
+        "y": 24
+      },
+      "terrain": [
+        {
+          "id": "floor_autumn",
+          "kind": "ground",
+          "x": 0,
+          "y": 24,
+          "w": 128,
+          "h": 8
+        }
+      ],
+      "objects": [
+        {
+          "id": "coin_autumn",
+          "type": "coin",
+          "x": 9,
+          "y": 22,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "fruit_autumn",
+          "type": "fruit",
+          "x": 12,
+          "y": 22,
+          "w": 2,
+          "h": 2
+        },
+        {
+          "id": "goal_autumn",
+          "type": "maker_goal",
+          "x": 72,
+          "y": 20,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "id": "spring_autumn",
+          "type": "spring",
+          "x": 17,
+          "y": 23,
+          "w": 2,
+          "h": 1,
+          "springStrength": "normal"
+        },
+        {
+          "id": "pipe_autumn",
+          "type": "pipe",
+          "x": 22,
+          "y": 20,
+          "w": 4,
+          "h": 4,
+          "orientation": "up",
+          "pipeLength": 4,
+          "pipeMode": "solid",
+          "collision": "solid"
+        },
+        {
+          "id": "spike_autumn",
+          "type": "asset",
+          "assetPath": "Free/Traps/Spikes/Idle.png",
+          "x": 28,
+          "y": 23,
+          "w": 1,
+          "h": 1,
+          "collision": "hazard",
+          "animationFps": 0
+        },
+        {
+          "id": "moving_autumn",
+          "type": "moving",
+          "x": 35,
+          "y": 19,
+          "w": 4,
+          "h": 1,
+          "speed": 60,
+          "patrol": {
+            "mode": "pingpong",
+            "speed": 60,
+            "waypoints": [
+              {
+                "x": 35,
+                "y": 19
+              },
+              {
+                "x": 42,
+                "y": 19
+              }
+            ]
+          }
+        },
+        {
+          "id": "sink_autumn",
+          "type": "sinking",
+          "x": 48,
+          "y": 19,
+          "w": 4,
+          "h": 1,
+          "sinkSpeed": 32,
+          "returnSpeed": 48
+        },
+        {
+          "id": "rise_autumn",
+          "type": "rising",
+          "x": 57,
+          "y": 19,
+          "w": 4,
+          "h": 1,
+          "sinkSpeed": 32,
+          "returnSpeed": 48
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "sample_tropics",
+      "name": "열대 · 정본 확인",
+      "theme": "tropics",
+      "width": 128,
+      "height": 32,
+      "spawn": {
+        "x": 5,
+        "y": 24
+      },
+      "terrain": [
+        {
+          "id": "floor_tropics",
+          "kind": "ground",
+          "x": 0,
+          "y": 24,
+          "w": 128,
+          "h": 8
+        }
+      ],
+      "objects": [
+        {
+          "id": "coin_tropics",
+          "type": "coin",
+          "x": 9,
+          "y": 22,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "fruit_tropics",
+          "type": "fruit",
+          "x": 12,
+          "y": 22,
+          "w": 2,
+          "h": 2
+        },
+        {
+          "id": "goal_tropics",
+          "type": "maker_goal",
+          "x": 72,
+          "y": 20,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "id": "spring_tropics",
+          "type": "spring",
+          "x": 17,
+          "y": 23,
+          "w": 2,
+          "h": 1,
+          "springStrength": "normal"
+        },
+        {
+          "id": "pipe_tropics",
+          "type": "pipe",
+          "x": 22,
+          "y": 20,
+          "w": 4,
+          "h": 4,
+          "orientation": "up",
+          "pipeLength": 4,
+          "pipeMode": "solid",
+          "collision": "solid"
+        },
+        {
+          "id": "spike_tropics",
+          "type": "asset",
+          "assetPath": "Free/Traps/Spikes/Idle.png",
+          "x": 28,
+          "y": 23,
+          "w": 1,
+          "h": 1,
+          "collision": "hazard",
+          "animationFps": 0
+        },
+        {
+          "id": "moving_tropics",
+          "type": "moving",
+          "x": 35,
+          "y": 19,
+          "w": 4,
+          "h": 1,
+          "speed": 60,
+          "patrol": {
+            "mode": "pingpong",
+            "speed": 60,
+            "waypoints": [
+              {
+                "x": 35,
+                "y": 19
+              },
+              {
+                "x": 42,
+                "y": 19
+              }
+            ]
+          }
+        },
+        {
+          "id": "sink_tropics",
+          "type": "sinking",
+          "x": 48,
+          "y": 19,
+          "w": 4,
+          "h": 1,
+          "sinkSpeed": 32,
+          "returnSpeed": 48
+        },
+        {
+          "id": "rise_tropics",
+          "type": "rising",
+          "x": 57,
+          "y": 19,
+          "w": 4,
+          "h": 1,
+          "sinkSpeed": 32,
+          "returnSpeed": 48
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "sample_winter",
+      "name": "겨울 · 정본 확인",
+      "theme": "winter",
+      "width": 128,
+      "height": 32,
+      "spawn": {
+        "x": 5,
+        "y": 24
+      },
+      "terrain": [
+        {
+          "id": "floor_winter",
+          "kind": "ground",
+          "x": 0,
+          "y": 24,
+          "w": 128,
+          "h": 8
+        }
+      ],
+      "objects": [
+        {
+          "id": "coin_winter",
+          "type": "coin",
+          "x": 9,
+          "y": 22,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "fruit_winter",
+          "type": "fruit",
+          "x": 12,
+          "y": 22,
+          "w": 2,
+          "h": 2
+        },
+        {
+          "id": "goal_winter",
+          "type": "maker_goal",
+          "x": 72,
+          "y": 20,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "id": "spring_winter",
+          "type": "spring",
+          "x": 17,
+          "y": 23,
+          "w": 2,
+          "h": 1,
+          "springStrength": "normal"
+        },
+        {
+          "id": "pipe_winter",
+          "type": "pipe",
+          "x": 22,
+          "y": 20,
+          "w": 4,
+          "h": 4,
+          "orientation": "up",
+          "pipeLength": 4,
+          "pipeMode": "solid",
+          "collision": "solid"
+        },
+        {
+          "id": "spike_winter",
+          "type": "asset",
+          "assetPath": "Free/Traps/Spikes/Idle.png",
+          "x": 28,
+          "y": 23,
+          "w": 1,
+          "h": 1,
+          "collision": "hazard",
+          "animationFps": 0
+        },
+        {
+          "id": "moving_winter",
+          "type": "moving",
+          "x": 35,
+          "y": 19,
+          "w": 4,
+          "h": 1,
+          "speed": 60,
+          "patrol": {
+            "mode": "pingpong",
+            "speed": 60,
+            "waypoints": [
+              {
+                "x": 35,
+                "y": 19
+              },
+              {
+                "x": 42,
+                "y": 19
+              }
+            ]
+          }
+        },
+        {
+          "id": "sink_winter",
+          "type": "sinking",
+          "x": 48,
+          "y": 19,
+          "w": 4,
+          "h": 1,
+          "sinkSpeed": 32,
+          "returnSpeed": 48
+        },
+        {
+          "id": "rise_winter",
+          "type": "rising",
+          "x": 57,
+          "y": 19,
+          "w": 4,
+          "h": 1,
+          "sinkSpeed": 32,
+          "returnSpeed": 48
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "sample_cave",
+      "name": "지하 · 정본 확인",
+      "theme": "cave",
+      "width": 128,
+      "height": 32,
+      "spawn": {
+        "x": 5,
+        "y": 24
+      },
+      "terrain": [
+        {
+          "id": "floor_cave",
+          "kind": "ground",
+          "x": 0,
+          "y": 24,
+          "w": 128,
+          "h": 8
+        }
+      ],
+      "objects": [
+        {
+          "id": "coin_cave",
+          "type": "coin",
+          "x": 9,
+          "y": 22,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "fruit_cave",
+          "type": "fruit",
+          "x": 12,
+          "y": 22,
+          "w": 2,
+          "h": 2
+        },
+        {
+          "id": "goal_cave",
+          "type": "maker_goal",
+          "x": 72,
+          "y": 20,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "id": "cave_decor_0",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/rock-small",
+          "x": 80,
+          "y": 23,
+          "w": 1,
+          "h": 1,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_1",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/rock-pile",
+          "x": 83,
+          "y": 23,
+          "w": 2,
+          "h": 1,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_2",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/stalagmite-small",
+          "x": 86,
+          "y": 22,
+          "w": 1,
+          "h": 2,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_3",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/stalagmite-cluster",
+          "x": 89,
+          "y": 21,
+          "w": 2,
+          "h": 3,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_4",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/stalactite-small",
+          "x": 92,
+          "y": 22,
+          "w": 1,
+          "h": 2,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_5",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/stalactite-cluster",
+          "x": 95,
+          "y": 21,
+          "w": 2,
+          "h": 3,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_6",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/crystal-small",
+          "x": 98,
+          "y": 23,
+          "w": 1,
+          "h": 1,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_7",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/crystal-cluster",
+          "x": 101,
+          "y": 22,
+          "w": 2,
+          "h": 2,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_8",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/cave-mushrooms",
+          "x": 104,
+          "y": 23,
+          "w": 1,
+          "h": 1,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "spring_cave",
+          "type": "spring",
+          "x": 17,
+          "y": 23,
+          "w": 2,
+          "h": 1,
+          "springStrength": "normal"
+        },
+        {
+          "id": "pipe_cave",
+          "type": "pipe",
+          "x": 22,
+          "y": 20,
+          "w": 4,
+          "h": 4,
+          "orientation": "up",
+          "pipeLength": 4,
+          "pipeMode": "solid",
+          "collision": "solid"
+        },
+        {
+          "id": "spike_cave",
+          "type": "asset",
+          "assetPath": "Free/Traps/Spikes/Idle.png",
+          "x": 28,
+          "y": 23,
+          "w": 1,
+          "h": 1,
+          "collision": "hazard",
+          "animationFps": 0
+        },
+        {
+          "id": "moving_cave",
+          "type": "moving",
+          "x": 35,
+          "y": 19,
+          "w": 4,
+          "h": 1,
+          "speed": 60,
+          "patrol": {
+            "mode": "pingpong",
+            "speed": 60,
+            "waypoints": [
+              {
+                "x": 35,
+                "y": 19
+              },
+              {
+                "x": 42,
+                "y": 19
+              }
+            ]
+          }
+        },
+        {
+          "id": "sink_cave",
+          "type": "sinking",
+          "x": 48,
+          "y": 19,
+          "w": 4,
+          "h": 1,
+          "sinkSpeed": 32,
+          "returnSpeed": 48
+        },
+        {
+          "id": "rise_cave",
+          "type": "rising",
+          "x": 57,
+          "y": 19,
+          "w": 4,
+          "h": 1,
+          "sinkSpeed": 32,
+          "returnSpeed": 48
+        }
+      ],
+      "events": []
+    }
+  ]
+}
