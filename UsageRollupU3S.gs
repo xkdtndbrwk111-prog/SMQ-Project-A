@@ -24,7 +24,7 @@ const SMQ_USAGE_TOTALS_HEADERS_U3S = [
   'date','generationSeq','generation','schemaVersion',
   'eventCount','soloCount','teamCount',
   'team2Count','team3Count','team4Count','team5Count','team6Count',
-  'createdAt'
+  'createdAt','team7Count'
 ];
 
 const SMQ_USAGE_DIM_HEADERS_U3S = [
@@ -61,6 +61,15 @@ function smqUsageEnsureSheetU3S_(ss,name,headers){
 
   const width=Math.max(headers.length,sh.getLastColumn());
   const existing=sh.getRange(1,1,1,width).getDisplayValues()[0];
+  // Add N only after the existing M createdAt column; never shift legacy readers.
+  if(name===SMQ_USAGE_ROLLUP_TOTALS_SHEET_U3S&&headers[13]==='team7Count'&&
+     !String(existing[13]||'').trim()&&headers.slice(0,13).every((h,i)=>String(existing[i]||'').trim()===h)){
+    // Do not overwrite an unrelated data column.
+    if(sh.getLastRow()>1&&sh.getRange(2,14,sh.getLastRow()-1,1).getDisplayValues().some(r=>String(r[0]||'').trim()))
+      throw Error('USAGE_ROLLUP_TEAM7_COLUMN_OCCUPIED');
+    sh.getRange(1,14).setValue('team7Count');
+    existing[13]='team7Count';
+  }
   const mismatch=headers.some((h,i)=>String(existing[i]||'').trim()!==h);
   if(mismatch){
     throw new Error('USAGE_ROLLUP_HEADER_MISMATCH:'+name);
@@ -195,7 +204,7 @@ function smqUsageBuildRawSnapshotU3S_(eventSh,dateKey,cutoffLastRow){
   const cartridgeLabelChoice={};
 
   let solo=0,team=0;
-  const teamCounts={2:0,3:0,4:0,5:0,6:0};
+  const teamCounts={2:0,3:0,4:0,5:0,6:0,7:0};
 
   rawRows.forEach(row=>{
     const d=smqUsageCanonicalTextU3S_(row.display[2],20);
@@ -228,7 +237,7 @@ function smqUsageBuildRawSnapshotU3S_(eventSh,dateKey,cutoffLastRow){
     if(mode==='SOLO')solo++;
     else if(mode==='TEAM'){
       team++;
-      if(teamCount>=2&&teamCount<=6)teamCounts[teamCount]++;
+      if(teamCount>=2&&teamCount<=7)teamCounts[teamCount]++;
     }
 
     smqUsageMapIncU3S_(dims.GRADE,gradeLabel,1);
@@ -349,7 +358,8 @@ function smqUsageBuildRawSnapshotU3S_(eventSh,dateKey,cutoffLastRow){
       team3Count:teamCounts[3],
       team4Count:teamCounts[4],
       team5Count:teamCounts[5],
-      team6Count:teamCounts[6]
+      team6Count:teamCounts[6],
+      team7Count:teamCounts[7]
     },
     dimensions:dimensionRows
   };
@@ -452,7 +462,8 @@ function smqUsageReadGenerationTotalsU3S_(sh,dateKey,generation){
     team3Count:Number(r[8])||0,
     team4Count:Number(r[9])||0,
     team5Count:Number(r[10])||0,
-    team6Count:Number(r[11])||0
+    team6Count:Number(r[11])||0,
+    team7Count:Number(r[13])||0
   };
 }
 
@@ -560,7 +571,8 @@ function runUsageRollupDateU3S1(dateKey){
       snapshot.totals.team4Count,
       snapshot.totals.team5Count,
       snapshot.totals.team6Count,
-      createdAt
+      createdAt,
+      snapshot.totals.team7Count
     ]);
 
     if(snapshot.dimensions.length){
