@@ -136,11 +136,12 @@ function smqUsageTimestampIsoU3S_(raw,display){
   return isNaN(parsed.getTime())?'':parsed.toISOString();
 }
 
-function smqUsageParseIdsU3S_(v){
+function smqUsageParseIdsU3S_(v,approved){
   const raw=smqUsageCanonicalTextU3S_(v,1000);
   if(!raw)return [];
   const ids=raw.split('|').map(x=>x.trim()).filter(Boolean);
-  if(ids.some(x=>!/^\d+$/.test(x)))return [];
+  if(ids.some(x=>approved?(!/^[a-z0-9][a-z0-9-]{2,63}$/.test(x)||/^\d+$/.test(x)):!/^\d+$/.test(x)))return [];
+  if(approved&&(ids.length>5||new Set(ids).size!==ids.length))return [];
   return ids;
 }
 
@@ -218,7 +219,8 @@ function smqUsageBuildRawSnapshotU3S_(eventSh,dateKey,cutoffLastRow){
     const cartridgeText=smqUsageCanonicalTextU3S_(row.display[8],1000);
     const cartridgeCount=Math.max(0,Math.floor(Number(row.display[9])||0));
     const teamCount=Math.floor(Number(row.display[10])||0);
-    const cartridgeIds=smqUsageParseIdsU3S_(row.display[11]);
+    const approved=String(row.display[13]||'').trim()==='A1';
+    const cartridgeIds=smqUsageParseIdsU3S_(row.display[11],approved);
     const repositoryNamespace=smqUsageCanonicalTextU3S_(row.display[12],300);
     const usageSchemaVersion=smqUsageCanonicalTextU3S_(row.display[13],50);
     const cartridgeTitles=smqUsageParseTitlesJsonU3S_(row.display[14]);
@@ -241,13 +243,19 @@ function smqUsageBuildRawSnapshotU3S_(eventSh,dateKey,cutoffLastRow){
       cartridgeTitles.length===cartridgeIds.length &&
       !!timestampIso;
 
-    if(u3Valid){
+    const a1Valid=approved&&/^APPROVED:[a-f0-9]{12}$/.test(repositoryNamespace)&&
+      cartridgeIds.length>0&&cartridgeIds.length===cartridgeCount&&
+      cartridgeTitles.length===cartridgeIds.length&&cartridgeTitles.every(Boolean)&&!!timestampIso;
+    if(approved&&!a1Valid)throw Error('USAGE_ROLLUP_INVALID_A1_ROW_'+row.rowNumber);
+    if(u3Valid||a1Valid){
+      // Historical field name retained for manifest compatibility: structured U3S1 or A1 event.
       sourceU3EventCount++;
 
       /* One multi-cartridge game contributes +1 to EACH selected public cartridge.
          Therefore CARTRIDGE dimension sum may exceed eventCount. */
       cartridgeIds.forEach((id,idx)=>{
-        const key=repositoryNamespace+'|SHEET:'+id;
+        // Approved revisions share one stable cartridge identity, not a source-commit namespace.
+        const key=a1Valid?'APPROVED|CARTRIDGE:'+id:repositoryNamespace+'|SHEET:'+id;
         smqUsageMapIncU3S_(dims.CARTRIDGE,key,1);
 
         const candidate={
