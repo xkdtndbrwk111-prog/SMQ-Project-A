@@ -26,3 +26,6 @@ jobs:
       - name: Separate teacher statistics app
         if: ${{ always() }}
         run: node --test experimental/hoja15-stats-app/hoja15_stats.test.mjs
+      - name: A1 daily rollup and seven-team readback
+        if: ${{ always() }}
+        run: node --test experimental/usage-v4-unified/HOJA15_A1_ROLLUP.test.mjs
