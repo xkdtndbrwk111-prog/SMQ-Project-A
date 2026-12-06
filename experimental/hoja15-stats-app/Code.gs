@@ -177,7 +177,7 @@ function hoja15StatsSetup(urlOrId){
   return {ok:true};
 }
 // A1 stable IDs, not title strings, define the aggregation identity.
-function h15sUnitLabel_(id,title){
+function h15sUnitLabel_(id,title,grade,subject,publisher){
   const old=H15S_UNITS_[title];
   let name=old&&old.id===id?old.number+'. '+old.title:String(title).trim();
   const unit=id.match(/-u(\d+)(?:-(\d+))?(?:-|$)/);
@@ -190,7 +190,16 @@ function h15sUnitLabel_(id,title){
       .replace(/\s*\(3종 공통\)$/u,'');
     name=num+'. '+name;
   }
-  return {key:id,label:name,full:String(title)};
+  const identity=id.match(/^(eng|math|kor|soc|sci)([3-6])-/);
+  const subjects={eng:'영어',math:'수학',kor:'국어',soc:'사회',sci:'과학'};
+  const g=identity?identity[2]:String(grade||'').replace(/학년$/u,'');
+  const sub=identity?subjects[identity[1]]:String(subject||'');
+  let pub='';
+  if(sub==='영어'){
+    pub=/-ham-/.test(id)?'천재교과서(함순애)':/-ybm-kim-/.test(id)?'YBM(김혜리)':String(publisher||'');
+  }
+  const context=[/^[3-6]$/.test(g)?g+'학년':'',sub,pub].filter(Boolean).join(' · ');
+  return {key:id,label:name,full:context?context+' · '+name:name+' · '+id};
 }
 function h15sTop_(map,limit){
   const list=Object.keys(map).map(k=>map[k]).sort((a,b)=>b.count-a.count||String(a.label).localeCompare(String(b.label)));
@@ -250,9 +259,16 @@ function h15sCompute_(sh){
     const k=isFinite(ms)?h15sKst_(ms):null;
     const grade=String(v[5]||'').trim().replace(/학년$/u,'');
     rows.push({day,mode,teams,grade,subject:String(v[6]||'').trim(),count:ids.length,
-      units:ids.map((id,i)=>h15sUnitLabel_(id,titles[i])),hour:k?k.getUTCHours():-1,wd:k?k.getUTCDay():-1});
+      units:ids.map((id,i)=>h15sUnitLabel_(id,titles[i],grade,v[6],v[7])),ms,hour:k?k.getUTCHours():-1,wd:k?k.getUTCDay():-1});
   }
   if(!rows.length)return Object.assign(out,{empty:true});
+  // Resolve titles once across the complete history, including short period views.
+  const latest=new Map();
+  for(const row of rows)for(const unit of row.units){
+    const prev=latest.get(unit.key);
+    if(!prev||row.ms>=prev.ms)latest.set(unit.key,{unit,ms:row.ms});
+  }
+  for(const row of rows)row.units=row.units.map(u=>latest.get(u.key).unit);
   const since=rows.reduce((m,r)=>r.day<m?r.day:m,rows[0].day);
   const back=n=>h15sDay_(Date.parse(today+'T00:00:00+09:00')-(n-1)*86400000);
   const daily=[];const byDay={};
