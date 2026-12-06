@@ -42,6 +42,7 @@
   // Features added after 6101 (D-2+). essential=false marks decoration that an
   // older engine may skip; essential features raise schemaVersion.
   const FEATURES=Object.freeze({
+    'terrain:recovery_tile':Object.freeze({since:6104,essential:true,label:'정본 지형 타일',match:o=>o?.type==='asset'&&typeof o.assetPath==='string'&&o.assetPath.startsWith('recovery:t01/terrain/')}),
     'pickup:coin':Object.freeze({since:6103,essential:true,label:'코인 수집',objectType:'coin'}),
     'pickup:fruit':Object.freeze({since:6103,essential:true,label:'과일 수집',objectType:'fruit'}),
     'spring:strength':Object.freeze({since:6103,essential:true,label:'스프링 강도',match:o=>o?.type==='spring'&&o.springStrength!==undefined&&o.springStrength!=='normal'}),

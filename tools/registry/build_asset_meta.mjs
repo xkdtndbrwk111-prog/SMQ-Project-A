@@ -20,7 +20,7 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { PACKS, PACK_IDS, ASSETS_JS, FULL_JS, LICENSES_JSON, INVENTORY_JSON, root, sha256, manifestFiles, loadAssetRegistry, gitHead, resolveAssetsDir } from './asset-packs.mjs';
+import { PACKS, PACK_IDS, ASSETS_JS, FULL_JS, LICENSES_JSON, INVENTORY_JSON, root, sha256, manifestFiles, loadAssetRegistry, gitHead, resolveAssetsDir, RECOVERY_ACTIVE, RECOVERY_REFERENCE } from './asset-packs.mjs';
 const REVIEW_JSON = path.join(root, 'tools/registry/asset-meta-review.json');
 
 // ---------------------------------------------------------------------------
@@ -137,6 +137,19 @@ const FACTORY_FX_RULES = [
   [/^(heavy|light|rolling)$/, ['projectile', 'essential', 'object', 'none']],
   [/./, ['particle', 'decor', 'fx', 'none']]
 ];
+// Recovered environment graphics 2026-12-05 (Track A), by manifest folder:
+// [kind, quality, layer, flip, why]. Registry classification only (no engine use yet);
+// backgrounds follow the factory parallax rule (decor), terrain the factory terrain rule.
+// Tracks C/D review these when the engine integrates the files.
+const RECOVERY_RULES = {
+  'T01_terrain_v0.2': ['terrain', 'gameplay', 'terrain', 'none', 'terrain tile atlas (same rule as factory terrain tiles)'],
+  'T02_cave_underwater_v0.4': ['background', 'decor', 'background', 'none', 'background layer (same rule as factory parallax layers)'],
+  'T04_cave_decoration_v0.5': ['object', 'decor', 'object', 'none', 'cave decoration (manifest: collision false)'],
+  'T04_cave_decoration_v0.5:drip': ['particle', 'decor', 'fx', 'none', 'cave drip animation (manifest: damage false)'],
+  'T04_underwater_decoration_v0.3': ['object', 'decor', 'object', 'none', 'underwater decoration (manifest: collision false)'],
+  'T04_underwater_decoration_v0.3:ambient-water': ['object', 'decor', 'ambient', 'none', 'ambient fish school (manifest layer ambient-water)']
+};
+const RECOVERY_COUNTS = { approvedCurrent: 39, surfaceReferences: 18, excluded: 27 };
 
 const FIELDS = ['id', 'pack', 'theme', 'themeSource', 'kind', 'variants', 'defaultVariant', 'frame', 'anchor', 'anchorUnit', 'loop', 'opacity', 'rotation', 'scale', 'flip', 'layer', 'emissive', 'quality', 'required', 'license'];
 const NOT_ACTIVATED = ['P16', 'P18', 'P28', 'P31'];
@@ -512,6 +525,77 @@ export function generate(assets) {
       frame, anchor, loop: isFx ? false : null, scale: { source: 1, world: worldScale }, ...(canon ? { canon } : {}), notes });
   }
 
+  // ----- Recovered environment graphics 2026-12-05 (Track A) ----------------
+  // Only approved_current files become entries. Metadata is copied verbatim from the
+  // manifest; preview values (preview_layer x/y/drift/rise, *_preview timings and
+  // scales, preview placement x/y) are review-preview test values: kept in `canon`
+  // for reference, never used as frame ms / scale / anchor defaults.
+  const R = PACKS.recovery.assetRoot, rm = readJson(assets, PACKS.recovery.manifest);
+  const rActive = rm.assets.filter((a) => a.status === RECOVERY_ACTIVE), rRefs = rm.assets.filter((a) => a.status === RECOVERY_REFERENCE);
+  must(rm.distribution === 'restricted_local', 'recovery manifest distribution');
+  must(rm.assets.length === rm.asset_count && rActive.length + rRefs.length === rm.asset_count, 'recovery: every asset is approved_current or a surface reference');
+  must(rActive.length === rm.active_new_or_revised_count && rActive.length === RECOVERY_COUNTS.approvedCurrent, 'recovery approved_current count');
+  must(rRefs.length === rm.surface_reference_count && rRefs.length === RECOVERY_COUNTS.surfaceReferences, 'recovery surface reference count');
+  must(rm.excluded.length === rm.exclusion_count && rm.excluded.length === RECOVERY_COUNTS.excluded, 'recovery excluded count');
+  const excludedNames = new Set(rm.excluded.map((x) => x.path));
+  const PREVIEW_NOTE = 'preview values in canon are review-preview test values, not production defaults (manifest note)';
+  for (const a of rActive) {
+    must(a.path.startsWith(R) && a.distribution === 'restricted_local' && a.license_status === 'source_license_review_required', 'recovery file ' + a.path);
+    const rel = a.path.slice(R.length), [folder, fileName] = rel.split('/'), name = fileName.replace(/\.png$/, ''), md = a.metadata || {};
+    must(!excludedNames.has(rel), 'excluded recovery file listed as approved: ' + rel);
+    const src = file('recovery', a.path), [W, H] = size(src);
+    must(JSON.stringify([W, H]) === JSON.stringify(a.size), 'recovery size ' + rel);
+    const canon = { source_html: a.source_html, hash_status: a.hash_status };
+    const notes = [];
+    let id, ruleKey = folder, themeSource, frame = null;
+    if (folder === 'T01_terrain_v0.2') {
+      const [tw, th] = md.tile;
+      must(W % tw === 0 && H % th === 0, 'T01 tile grid ' + rel);
+      themeSource = md.theme; id = 'recovery:t01/terrain/' + md.theme;
+      frame = grid(src, tw, th, (W / tw) * (H / th), null);
+      Object.assign(canon, { tile: md.tile, quadrant: md.quadrant, description: md.description });
+      notes.push('frame = 16x16 tile grid of the sheet (count = sheet / tile)', 'tile meanings / autotile layout not stated in the manifest (canon gap)', 'quadrant from manifest (canon)');
+    } else if (folder === 'T02_cave_underwater_v0.4') {
+      themeSource = md.theme;
+      must(name.startsWith(md.theme + '_') && md.preview_layer && md.preview_layer.key === name, 'T02 layer ' + rel);
+      id = `recovery:t02/${md.theme}/${name.slice(md.theme.length + 1)}`;
+      const { label, key, ...preview } = md.preview_layer;
+      Object.assign(canon, { layer_index: md.layer_index, label, preview_layer: preview });
+      notes.push('layer order = layer_index (0 = base)', PREVIEW_NOTE, 'parallax factors not set (preview x/y/drift/rise only)');
+      if (md.theme === 'underwater') notes.push('supervisor 2026-12-05: no parallax movement for underwater');
+    } else if (folder === 'T04_cave_decoration_v0.5') {
+      themeSource = 'cave'; id = 'recovery:t04-cave/' + name;
+      if (md.cell) {
+        ruleKey = folder + ':drip';
+        frame = grid(src, md.cell[0], md.cell[1], md.frames, null);
+        for (const k of ['forming_ms_preview', 'frame_ms_preview', 'falling_frame', 'damage']) if (md[k] !== undefined) canon[k] = md[k];
+        notes.push('frame ms not set: manifest gives preview timings only', PREVIEW_NOTE, 'loop not stated (canon gap)');
+      } else {
+        must(md.id === name && md.w === W && md.h === H, 'T04 cave ' + rel);
+        Object.assign(canon, { label: md.label, preview_rect: [md.x, md.y, md.w, md.h], collision: md.collision, display_scale_preview: md.display_scale_preview });
+        if (md.tip) canon.tip = md.tip;
+        notes.push('single image', PREVIEW_NOTE, 'anchor not stated (canon gap)' + (md.tip ? '; tip point in canon' : ''));
+      }
+    } else if (folder === 'T04_underwater_decoration_v0.3') {
+      themeSource = 'underwater'; id = 'recovery:t04-underwater/' + name;
+      must(md.file === fileName && md.cell[0] * md.frames === W && md.cell[1] === H, 'T04 underwater ' + rel);
+      if (md.layer === 'ambient-water') ruleKey = folder + ':ambient-water';
+      if (md.frames > 1) frame = grid(src, md.cell[0], md.cell[1], md.frames, md.frame_ms ?? null);
+      for (const k of ['anchor', 'collision', 'layer', 'fish_count', 'frame_ms_preview', 'display_scale_preview']) if (md[k] !== undefined) canon[k] = md[k];
+      notes.push(md.frames > 1 ? (md.frame_ms !== undefined ? 'frame ms = manifest frame_ms' : 'frame ms not set: manifest gives frame_ms_preview only') : 'single frame', 'named anchor "' + md.anchor + '" kept in canon; numeric anchor not stated (canon gap)', PREVIEW_NOTE, 'loop not stated (canon gap)');
+    } else must(false, 'unknown recovery folder ' + folder);
+    const [kind, quality, layer, flip, why] = RECOVERY_RULES[ruleKey];
+    add({ id, pack: 'recovery', themeSource, kind, quality, layer, flip, emissive: false, variants: { default: src }, frame, canon, notes: ['rule: ' + why, ...notes] });
+  }
+  // The 18 surface originals: references to images the engine already has, not entries.
+  const recoverySurfaceReferences = rRefs.map((a) => {
+    const buf = fs.readFileSync(path.join(assets, a.path));
+    must(sha256(buf) === a.sha256 && buf.length === a.bytes, 'recovery reference hash ' + a.path);
+    if (a.existing_identical_path) must(sha256(fs.readFileSync(path.join(assets, a.existing_identical_path))) === a.sha256, 'recovery reference differs from ' + a.existing_identical_path);
+    const md = a.metadata || {};
+    return { engineImage: path.basename(a.path, '.png'), theme: THEME_ALIASES[md.theme], themeSource: md.theme, layerIndex: md.layer_index, file: a.path.slice(R.length), sha256: a.sha256, existingOriginal: a.existing_identical_path };
+  });
+
   // ----- Coverage: every PNG of every pack is reachable from an entry -------
   for (const pack of PACK_IDS) for (const p of manifests[pack].keys()) {
     if (!p.endsWith('.png')) continue;
@@ -534,6 +618,8 @@ export function generate(assets) {
     return { sha256: m.sha256, asset: a.asset, public: a.public };
   });
   inventory.retiredPaths = Object.keys(retired);
+  // Not guarded: byte-identical to surface backgrounds the public engine already embeds.
+  inventory.packs.recovery.surfaceReferences = recoverySurfaceReferences.map(({ file: f, ...r }) => ({ path: R + f, ...r }));
 
   // ----- Browser data ------------------------------------------------------
   const licTable = Object.fromEntries(licenses.rules.map((r) => [r.id, { class: r.class, source: r.source, distribution: r.distribution }]));
@@ -544,7 +630,10 @@ export function generate(assets) {
     packs: {
       vfx: { label: 'HOJA VFX 2026-12-03', publicBase: PUBLIC_BASE('vfx'), effects: effectIds, notActivated: NOT_ACTIVATED, movement: { running_dust: movement.running_dust, dust_fade: movement.dust_fade, legacy: movement.legacy }, surfaceSparkle: sparkle, notes: anim.notes },
       common: { label: 'HOJA C01-C07 approved 2026-12-03', publicBase: PUBLIC_BASE('common') },
-      factory: { label: 'HOJA factory v0.39', publicBase: PUBLIC_BASE('factory'), renderScale: fm.render_scale, backgroundParallax: scene.controls?.parallax ?? null }
+      factory: { label: 'HOJA factory v0.39', publicBase: PUBLIC_BASE('factory'), renderScale: fm.render_scale, backgroundParallax: scene.controls?.parallax ?? null },
+      recovery: { label: 'HOJA environment graphics recovered 2026-12-05', publicBase: PUBLIC_BASE('recovery'), manifestStatus: rm.status, counts: RECOVERY_COUNTS,
+        surfaceReferences: recoverySurfaceReferences.map(({ engineImage, theme, layerIndex, existingOriginal }) => ({ engineImage, theme, layerIndex, existingOriginal })),
+        notes: ['surfaceReferences: byte-identical to surface background images the engine already embeds; recorded as references only, not registered as entries', 'excluded (T02 vertical parallax v0.3 x26, caveBg.png) are not taken in'] }
     },
     retired,
     licenseOrder: null, dirs: null, files: null, entries: null

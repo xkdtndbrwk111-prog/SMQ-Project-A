@@ -2122,6 +2122,9 @@ let HOJA_MAKER_MODE=false;
 let HOJA_MAKER_ARRIVAL=null;
 let HOJA_MAKER_EVENT_PREVIEW=null;
 const HOJA_MAKER_IMAGES=new Map();
+// Use the approved T01 sheets only for Maker surface terrain; existing built-in
+// fixed and random stages keep their original ground textures.
+function hojaMakerRecoveryTerrainId(theme){return ({grassland:'recovery:t01/terrain/forest',autumn:'recovery:t01/terrain/autumn',tropics:'recovery:t01/terrain/tropical',winter:'recovery:t01/terrain/winter',cave:'recovery:t01/terrain/cave'})[theme]||null;}
 function hojaMakerValidateProject(p){
   if(!p||p.format!==HOJA_V061_FORMAT)throw Error('Maker V0.61 JSON 규격이 아닙니다.');
   // K3: schema 6101..this engine's newest; required features must be known.
@@ -2143,6 +2146,16 @@ function hojaMakerValidateProject(p){
     objectCount+=m.objects.length;
     const pickupIds=new Set();for(const o of m.objects)if(o?.type==='coin'||o?.type==='fruit'){if(typeof o.id!=='string'||!o.id||pickupIds.has(o.id))throw Error('코인·과일 ID가 없거나 중복됩니다');pickupIds.add(o.id)}
     for(const o of m.objects)if(o?.type==='gimmick')hojaMakerGimmick(o);
+    // Recovery decorations are selected by their shared registry ID. Unknown IDs
+    // and unavailable packs must not silently disappear in Play Test.
+    for(const o of m.objects)if(o?.type==='asset'&&typeof o.assetPath==='string'&&o.assetPath.startsWith('recovery:')){
+      const entry=window.HOJA_ASSETS?.get(o.assetPath);
+      if(!entry)throw Error(`등록되지 않은 복구 에셋: ${o.assetPath}`);
+      const tile=entry.kind==='terrain'&&o.assetPath.startsWith('recovery:t01/terrain/');
+      if(tile){const f=entry.frame,col=o.frameCol,row=o.frameRow;if(!f||f.w!==16||f.h!==16||!Number.isInteger(col)||!Number.isInteger(row)||col<0||col>=f.columns||row<0||row*f.columns+col>=f.count)throw Error(`정본 지형 타일 범위 오류: ${o.assetPath}`);}
+      else{if(entry.kind!=='object'||entry.quality!=='decor'||entry.frame)throw Error(`아직 배치할 수 없는 복구 에셋: ${o.assetPath}`);if(o.collision&&o.collision!=='pass')throw Error(`복구 장식은 충돌 없이 배치해야 합니다: ${o.assetPath}`);}
+      if(!window.HOJA_ASSETS.url(o.assetPath))throw Error(`복구 에셋 팩을 사용할 수 없습니다: ${o.assetPath}`);
+    }
     for(const t of [...m.terrain,...m.objects]){
       if(!t||!Number.isFinite(t.x)||!Number.isFinite(t.y)||!Number.isFinite(t.w)||!Number.isFinite(t.h)||t.w<=0||t.h<=0)throw Error('잘못된 지형/오브젝트 위치');
       if(t.hojaGroundStyle!==undefined&&!['legacy','seasonal'].includes(t.hojaGroundStyle))throw Error('지원하지 않는 지면 스타일');
@@ -2201,7 +2214,7 @@ function hojaMakerToStage(source,i){
     solids:m.terrain.filter(t=>!hojaMakerCustomTerrain(t)).map(t=>({x:tx(t.x),y:tx(t.y),w:tx(t.w),h:tx(t.h),kind:t.kind==='ground'?'ground':'platform',
       // A skin theme always uses the shared connected-ground renderer for
       // grid-aligned ground (runtime copy only; saved data is unchanged).
-      hojaGroundStyle:themeInfo.skin&&[t.x,t.y,t.w,t.h].every(Number.isInteger)?'seasonal':(t.hojaGroundStyle||m.hojaGroundStyle||'legacy')})),
+      hojaGroundStyle:(themeInfo.skin||(t.kind==='ground'&&window.HOJA_ASSETS?.url(hojaMakerRecoveryTerrainId(m.theme))))&&[t.x,t.y,t.w,t.h].every(Number.isInteger)?'seasonal':(t.hojaGroundStyle||m.hojaGroundStyle||'legacy')})),
     moving:objects.filter(o=>o.type==='moving').map(o=>({x:tx(o.x),y:tx(o.y),w:tx(o.w),h:8,makerSkin:o.platformSkin==='grey'?'grey':'brown',makerStandable:o.standable!==false,axis:'x',min:tx(o.x),max:tx(o.x+10),speed:Number(o.speed)||60,
       waypoints:(o.patrol?.waypoints||[]).map(p=>({x:tx(p.x),y:tx(p.y)})),pathMode:o.patrol?.mode||'pingpong'})).concat(objects.filter(o=>o.type==='sinking'||o.type==='rising').map(o=>({x:tx(o.x),y:tx(o.y),w:tx(o.w),h:8,makerSink:true,makerRise:o.type==='rising',makerStandable:true,sinkSpeed:Math.max(8,Math.min(120,Number(o.sinkSpeed)||32)),returnSpeed:Math.max(8,Math.min(120,Number(o.returnSpeed)||48))}))),
     bricks,enemies:objects.filter(o=>o.type==='enemy').map(o=>({type:window.HOJA_REGISTRY.resolveEnemyType(o.enemyType),
@@ -2235,6 +2248,11 @@ async function hojaMakerPreload(p){
   if(p.maps.some(m=>(m.objects||[]).some(o=>o?.type==='gimmick'&&o.gimmick?.kind==='stepping_blocks')))paths.add('Free/Traps/Blocks/Idle.png');
   if(p.maps.some(m=>(m.objects||[]).some(o=>o?.type==='gimmick'&&o.gimmick?.kind==='spike_head')))for(const path of ['Free/Traps/Spike Head/Idle.png','Free/Traps/Spike Head/Bottom Hit (54x52).png'])paths.add(path);
   for(const m of p.maps)for(const o of m.objects||[])if(o.type==='asset'&&o.assetPath)paths.add(o.assetPath);
+  // Compatibility: an old map needs no new JSON field. In a local build with
+  // the recovery pack, seasonal ground uses T01; otherwise retain its previous
+  // graphics and make the fallback visible in the console.
+  for(const m of p.maps){const id=hojaMakerRecoveryTerrainId(m.theme);if(!id)continue;const src=window.HOJA_ASSETS?.url(id);if(src){try{await decoded(id,src)}catch(err){throw Error('정본 지형을 불러오지 못했습니다: '+id)}}else console.warn('[HOJA Maker] 복구 지형 팩 미설치: 기존 지형 사용 ('+id+')');}
+
   // Registry asset IDs (e.g. industrial:*) resolve to a texture only through
   // the registry; a release build has no base URL, so this cannot load them.
   for(const need of window.HOJA_REGISTRY.projectRestrictedFiles(p)){
@@ -2243,6 +2261,12 @@ async function hojaMakerPreload(p){
     try{await decoded(need.id,url)}catch(err){throw Error('제한 에셋을 불러오지 못했습니다: '+need.id)}
   }
   for(const path of paths){
+    if(path.startsWith('recovery:')){
+      const url=window.HOJA_ASSETS?.url(path);
+      if(!url)throw Error('복구 에셋 팩을 사용할 수 없습니다: '+path);
+      try{await decoded(path,url)}catch(err){throw Error('복구 에셋을 불러오지 못했습니다: '+path)}
+      continue;
+    }
     if(window.HOJA_REGISTRY.textureFor(path))continue;
     const data=HOJA_V061_PA1_ASSETS[path];if(!data)continue;
     try{await decoded(path,data)}catch(err){console.warn('Asset decode failed',path,err)}
@@ -3453,6 +3477,13 @@ class HojaScene extends Phaser.Scene{
     this.oneWayGroup=this.physics.add.staticGroup();
     const caveW=HOJA_MAKER_MODE?WORLD_W:CAVE_SIDE,caveH=HOJA_MAKER_MODE?STAGE.makerHeight:CAVE_SIDE;
     this.add.rectangle(caveW/2,caveH/2,caveW,caveH,0x100e1e,.38).setDepth(-40);
+    // Maker cave T01 uses the same authored rectangles and quadrant rules as
+    // surface Maker ground. The static collision groups below are unchanged.
+    if(HOJA_MAKER_MODE&&HOJA_MAKER_IMAGES.has('recovery:t01/terrain/cave')){
+      this.hojaVisualSolids=SOLIDS.map(s=>this.hojaMakerVisualSolid(s));
+      const aligned=s=>[s.x,s.y,s.w,s.h].every(v=>Number.isFinite(v)&&Math.abs(v/TILE-Math.round(v/TILE))<1e-6);
+      this.hojaMakerGroundGrid=window.HOJA_GROUND_AUTOTILE.fromRectangles(this.hojaVisualSolids.filter(s=>aligned(s)&&s.kind==='ground'&&s.hojaGroundStyle==='seasonal'));
+    }
     // Solid/semisolid collision stays on the source 16px grid.
     for(const s of SOLIDS){
       const r=this.add.rectangle(s.x+s.w/2,s.y+s.h/2,s.w,s.h,0,0);
@@ -3597,8 +3628,12 @@ class HojaScene extends Phaser.Scene{
   hojaV2DrawSolid(s,isCave){
     if(!Number.isFinite(s.x)||!Number.isFinite(s.y)||s.w<=0||s.h<=0)return;
     if(HOJA_MAKER_MODE&&STAGE.makerSkin&&!isCave&&s.kind!=='ground'&&this.hojaSkinDrawSolid(s))return;
+    const recoveryCave=HOJA_MAKER_MODE&&isCave&&s.kind==='ground'&&s.hojaGroundStyle==='seasonal'&&!!this.hojaMakerGroundGrid&&HOJA_MAKER_IMAGES.has('recovery:t01/terrain/cave');
     const isGround=(!HOJA_MAKER_MODE||s.hojaGroundStyle==='seasonal')&&!isCave&&s.kind==='ground'&&!s.cave;
-    const sheet=this.textures.get(isGround?(STAGE.makerSkin?this.hojaSkinGroundKey():'hojaGround_'+STAGE.theme):'paV2Terrain');
+    const drawGround=isGround||recoveryCave;
+    let groundKey=STAGE.makerSkin?this.hojaSkinGroundKey():'hojaGround_'+STAGE.theme;
+    if(drawGround&&HOJA_MAKER_MODE&&!STAGE.makerSkin){const id=hojaMakerRecoveryTerrainId(STAGE.makerThemeId),img=id&&HOJA_MAKER_IMAGES.get(id);if(img){groundKey='hojaRecoveryGround_'+STAGE.makerThemeId;const prev=this.textures.exists(groundKey)&&this.textures.get(groundKey).getSourceImage();if(prev&&prev!==img)this.textures.remove(groundKey);if(!this.textures.exists(groundKey))this.textures.addImage(groundKey,img);}}
+    const sheet=this.textures.get(drawGround?groundKey:'paV2Terrain');
     const original=sheet?.getSourceImage();
     if(!original)throw new Error('Terrain image unavailable');
     const cols=Math.round(s.w/TILE),rows=Math.round(s.h/TILE);
@@ -3639,13 +3674,13 @@ class HojaScene extends Phaser.Scene{
           const tileRow=yy===0?0:(!full&&yy===last?2:1);
           const family=isCave?caveSolidFamily:(HOJA_V2_SURFACE_START[STAGE.theme]??0);
           let cutX=((isCave?0:6)+tileColumn)*TILE,cutY=(family+tileRow)*TILE;
-          if(isGround){
-            const index=Math.round(worldX/TILE)-this.hojaGroundGrid.min;
+          if(drawGround){
+            const index=Math.round(worldX/TILE)-(this.hojaGroundGrid?.min??0);
             const tile=HOJA_MAKER_MODE?this.hojaMakerGroundGrid.tile(Math.round(worldX/TILE),Math.round(rowY/TILE)):window.HOJA_GROUND_AUTOTILE.chooseTile(this.hojaGroundGrid.heights,index,Math.round(rowY/TILE));
             if(!tile)throw new Error('Ground autotile missing at '+worldX+','+rowY);
             cutX=tile[0]*TILE;cutY=tile[1]*TILE;
           }
-          if(isGround&&HOJA_MAKER_MODE){const parts=this.hojaMakerGroundGrid.pieces(Math.round(worldX/TILE),Math.round(rowY/TILE));if(!parts)throw new Error('Ground autotile parts missing');for(let q=0;q<4;q++){const dx=(q%2)*8,dy=Math.floor(q/2)*8;ctx.drawImage(original,parts[q][0]*TILE+dx,parts[q][1]*TILE+dy,8,8,ii*TILE+dx,yy*TILE+dy,8,8)}}
+          if(drawGround&&HOJA_MAKER_MODE){const parts=this.hojaMakerGroundGrid.pieces(Math.round(worldX/TILE),Math.round(rowY/TILE));if(!parts)throw new Error('Ground autotile parts missing');for(let q=0;q<4;q++){const dx=(q%2)*8,dy=Math.floor(q/2)*8;ctx.drawImage(original,parts[q][0]*TILE+dx,parts[q][1]*TILE+dy,8,8,ii*TILE+dx,yy*TILE+dy,8,8)}}
           else ctx.drawImage(original,cutX,cutY,TILE,TILE,ii*TILE,yy*TILE,TILE,TILE);
         }
       }
@@ -3654,7 +3689,7 @@ class HojaScene extends Phaser.Scene{
       if(!tex)throw new Error('V2 solid texture creation failed: '+key);
       tex.source?.[0]?.setWrap?.(Phaser.Textures.WrapMode.CLAMP_TO_EDGE,Phaser.Textures.WrapMode.CLAMP_TO_EDGE);
       const im=this.add.image(s.x+start*TILE,s.y,key).setOrigin(0,0).setDepth(0).setTint(tint);
-      im.__hojaV2Solid=true;im.__hojaGroundRenderer=isGround;im.__hojaTerrainKind=s.kind;im.__hojaGroundSheet=isGround?sheet.key:null;
+      im.__hojaV2Solid=true;im.__hojaGroundRenderer=drawGround;im.__hojaTerrainKind=s.kind;im.__hojaGroundSheet=drawGround?sheet.key:null;
       if(isCave){(this.hojaV2CaveArt||(this.hojaV2CaveArt=[])).push(im);}
     }
   }
@@ -5477,10 +5512,11 @@ class HojaScene extends Phaser.Scene{
       }else if(o.type==='asset'&&HOJA_MAKER_IMAGES.has(o.assetPath)){
         // Maker tile stamps are cropped from original 16×16 atlas; never stretch
         // the 352×176 sheet into a single tile. Collision is kept independent.
-        if(Number.isInteger(o.frameCol)&&Number.isInteger(o.frameRow)&&o.assetPath==='Free/Terrain/Terrain (16x16).png'){
+        if(Number.isInteger(o.frameCol)&&Number.isInteger(o.frameRow)&&(o.assetPath==='Free/Terrain/Terrain (16x16).png'||o.assetPath.startsWith('recovery:t01/terrain/'))){
           const atlas=HOJA_MAKER_IMAGES.get(o.assetPath);
-          const col=Phaser.Math.Clamp(o.frameCol,0,21),row=Phaser.Math.Clamp(o.frameRow,0,10);
-          const tileKey='v061Tile_'+col+'_'+row;
+          const recovery=o.assetPath.startsWith('recovery:t01/terrain/');
+          const col=recovery?o.frameCol:Phaser.Math.Clamp(o.frameCol,0,21),row=recovery?o.frameRow:Phaser.Math.Clamp(o.frameRow,0,10);
+          const tileKey='v061Tile_'+(recovery?o.assetPath+'_':'')+col+'_'+row;
           if(!this.textures.exists(tileKey)){
             const tile=document.createElement('canvas');tile.width=TILE;tile.height=TILE;
             tile.getContext('2d').drawImage(atlas,col*TILE,row*TILE,TILE,TILE,0,0,TILE,TILE);

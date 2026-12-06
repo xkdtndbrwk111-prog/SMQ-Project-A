@@ -33,7 +33,7 @@ test('every id, runtime field, variant path/size, frame rect and URL decision is
     }
   }
   // URL decisions also match with a local restricted install announced.
-  const env = { HOJA_RESTRICTED_LOCAL: { packs: { vfx: { installed: true, base: 'restricted/vfx/' }, common: { installed: true, base: 'restricted/common/' }, factory: { installed: true, base: 'restricted/factory/' } } } };
+  const env = { HOJA_RESTRICTED_LOCAL: { packs: { vfx: { installed: true, base: 'restricted/vfx/' }, common: { installed: true, base: 'restricted/common/' }, factory: { installed: true, base: 'restricted/factory/' }, recovery: { installed: true, base: 'restricted/recovery/' } } } };
   const RTL = loadAssetRegistry(rtSrc, env), FL = loadAssetRegistry(fullSrc, env);
   for (const id of FL.ids()) assert.equal(RTL.url(id), FL.url(id), id);
 });
