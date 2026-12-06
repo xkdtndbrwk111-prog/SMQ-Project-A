@@ -152,3 +152,28 @@ test('conflicting duplicate event IDs fail closed',()=>{
  const p=project(rows,{id:'statsSheetstatsSheet0000'});p.call("hoja15StatsSetup('statsSheetstatsSheet0000')");
  assert.throws(()=>p.call('hoja15StatsGet(true)'),/게임 내용 불일치/);
 });
+
+test('large 200-unit result uses bounded cache entries and a missing chunk recomputes safely',()=>{
+ const rows=[HEADERS];
+ for(let i=0;i<200;i++){
+  const id='soc5-s2-u'+(i+1),title='단원 😀 가나다'.repeat(12)+' '+i;
+  rows.push(['large'+i,new Date('2026-11-24T01:00:00Z'),'2026-11-24','SOLO','PUBLIC','5','사회','',id,1,1,id,'APPROVED:440cc1fe60c6','A1',JSON.stringify([title])]);
+ }
+ const sheet='statsSheetstatsSheet0000',ss=new MockSpreadsheet(sheet);ss.add('EVENT_LOG',rows);
+ const p=loadProject({spreadsheets:new Map([[sheet,ss]]),props:{},now:'2026-11-24T05:00:00Z',gasDir:DIR,gasFiles:['Code.gs']});
+ const original=p.ctx.CacheService.getScriptCache;const writes=[];
+ p.ctx.CacheService.getScriptCache=()=>{const c=original();return {...c,put:(k,v,ttl)=>{const bytes=Buffer.byteLength(String(v),'utf8');assert.ok(bytes<100000,'cache item exceeds GAS size limit');writes.push({k,bytes});return c.put(k,v,ttl)}}};
+ p.call(`hoja15StatsSetup('${sheet}')`);const first=p.call('hoja15StatsGet(true)');assert.equal(first.periods.all.units.length,200);
+ assert.ok(Buffer.byteLength(JSON.stringify(first),'utf8')>100000);assert.ok(writes.length>2);
+ assert.equal(p.call('hoja15StatsGet(false)').cached,true);
+ const part=writes.find(x=>x.k.startsWith('HOJA15_STATS_V3:'));assert.ok(part);p.ctx.CacheService.getScriptCache().remove(part.k);
+ const reread=p.call('hoja15StatsGet(false)');assert.equal(reread.cached,false);assert.equal(reread.periods.all.total,200);
+ assert.ok(!ss.trace.some(t=>/^(WRITE|APPEND|INSERT)/.test(t)));
+});
+
+test('unknown English publishers do not inherit a multi-selection mixed publisher value',()=>{
+ const ids=['eng5-newone-u1','eng5-newtwo-u1'];
+ const rows=[HEADERS,['mix1',new Date('2026-11-24T01:00:00Z'),'2026-11-24','SOLO','PUBLIC','5','영어','혼합','',2,1,ids.join('|'),'APPROVED:440cc1fe60c6','A1',JSON.stringify(['알파 단원','베타 단원'])]];
+ const p=project(rows,{id:'statsSheetstatsSheet0000'});p.call("hoja15StatsSetup('statsSheetstatsSheet0000')");const result=p.call('hoja15StatsGet(true)');
+ assert.equal(result.periods.all.units.length,2);assert.ok(result.periods.all.units.every(x=>!x.full.includes('혼합')));
+});

@@ -7,7 +7,7 @@ const H15S_PROP_ID_='HOJA15_STATS_SPREADSHEET_ID';
 const H15S_PROP_FIRST_='HOJA15_STATS_FIRST_ROW';   // 처음 HOJA 1.5 기록이 있는 행(재계산 속도용, 자동 저장)
 const H15S_SHEET_='EVENT_LOG';
 const H15S_SCHEMA_='A1';
-const H15S_CACHE_KEY_='HOJA15_STATS_V2';
+const H15S_CACHE_KEY_='HOJA15_STATS_V3';
 const H15S_CACHE_SECONDS_=300;
 const H15S_COLS_={eventId:0,timestamp:1,date:2,mode:3,kind:4,grade:5,subject:6,publisher:7,count:9,teams:10,ids:11,namespace:12,schema:13,titles:14}; // 0-based
 /* 23개 승인 단원 표시 이름(게임의 HOJA 1.5 표시명과 같음). 키 = 원본 승인 제목 */
@@ -196,7 +196,9 @@ function h15sUnitLabel_(id,title,grade,subject,publisher){
   const sub=identity?subjects[identity[1]]:String(subject||'');
   let pub='';
   if(sub==='영어'){
-    pub=/-ham-/.test(id)?'천재교과서(함순애)':/-ybm-kim-/.test(id)?'YBM(김혜리)':String(publisher||'');
+    pub=/-ham-/.test(id)?'천재교과서(함순애)':/-ybm-kim-/.test(id)?'YBM(김혜리)':String(publisher||'').trim();
+    // A multi-publisher event has only a shared '혼합' value; do not attribute it to each ID.
+    if(pub==='혼합')pub='';
   }
   const context=[/^[3-6]$/.test(g)?g+'학년':'',sub,pub].filter(Boolean).join(' · ');
   return {key:id,label:name,full:context?context+' · '+name:name+' · '+id};
@@ -281,15 +283,37 @@ function h15sCompute_(sh){
     periods:{today:h15sAggregate_(rows,today,today),d7:h15sAggregate_(rows,back(7),today),
       d30:h15sAggregate_(rows,back(30),today),all:h15sAggregate_(rows,since,today)}});
 }
+// Store bounded UTF-16 slices (at most 48KB UTF-8 each), publishing the index last.
+// A missing or partially evicted slice is a cache miss, never a partial statistic.
+function h15sCacheRead_(cache){
+ try{
+  const raw=cache.get(H15S_CACHE_KEY_);if(!raw)return null;
+  const h=JSON.parse(raw);if(!h||typeof h.id!=='string'||!/^[-a-zA-Z0-9]+$/.test(h.id)||!Number.isSafeInteger(h.n)||h.n<1||h.n>500)return null;
+  let data='';for(let i=0;i<h.n;i++){const v=cache.get(H15S_CACHE_KEY_+':'+h.id+':'+i);if(v===null)return null;data+=v;}
+  return JSON.parse(data);
+ }catch(e){return null;}
+}
+function h15sCacheWrite_(cache,value){
+ try{
+  const data=JSON.stringify(value),id=Utilities.getUuid(),parts=[];
+  for(let i=0;i<data.length;){let end=Math.min(i+12000,data.length);
+   if(end<data.length&&data.charCodeAt(end-1)>=0xD800&&data.charCodeAt(end-1)<=0xDBFF&&data.charCodeAt(end)>=0xDC00&&data.charCodeAt(end)<=0xDFFF)end--;
+   parts.push(data.slice(i,end));i=end;
+  }
+  if(!parts.length||parts.length>500)return false;
+  for(let i=0;i<parts.length;i++)cache.put(H15S_CACHE_KEY_+':'+id+':'+i,parts[i],H15S_CACHE_SECONDS_);
+  cache.put(H15S_CACHE_KEY_,JSON.stringify({id,n:parts.length}),H15S_CACHE_SECONDS_);return true;
+ }catch(e){return false;}
+}
 /** 통계 조회(읽기 전용). refresh=true면 5분 캐시를 건너뛴다. */
 function hoja15StatsGet(refresh){
   const cache=CacheService.getScriptCache();
-  if(!refresh){const c=cache.get(H15S_CACHE_KEY_);if(c){const v=JSON.parse(c);v.cached=true;return v;}}
+  if(!refresh){const v=h15sCacheRead_(cache);if(v){v.cached=true;return v;}}
   const sh=h15sOpen_();
   if(!sh)return {needsSetup:true};
   h15sCheckHeader_(sh);
   const v=h15sCompute_(sh);
   try{v.sourceName=sh.getParent().getName();}catch(e){v.sourceName='';}   // shown in the app so the connected file is visible
-  try{cache.put(H15S_CACHE_KEY_,JSON.stringify(v),H15S_CACHE_SECONDS_);}catch(e){}
+  h15sCacheWrite_(cache,v);
   v.cached=false;return v;
 }
