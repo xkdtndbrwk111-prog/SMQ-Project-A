@@ -143,6 +143,19 @@ function hojaListPublicCartridges() {
       // Only the verified live release opts into the extended LIST contract.
       if(src&&typeof hojaRemoteCatalogMemo_!=='undefined'&&hojaRemoteCatalogMemo_===qa&&qa!==HOJA_APPROVED_ACTIVE_CATALOG_){
         row.pkg.pinRelay=true;
+        row.metadata={title:e.title,grade:e.grade,semester:e.semester,subject:e.subject,subjectLabel:e.subjectLabel,
+        publisher:e.publisher,author:e.author,unit:e.unit,subunit:e.subunit,questionCount:e.questionCount};
+        // Optional build-generated summary is used only for the exact pinned package.
+        const summary=typeof HOJA_QUESTION_TYPE_COUNTS_==='undefined'?null:HOJA_QUESTION_TYPE_COUNTS_[e.cartridgeId];
+        const counts=e.questionTypeCounts||(summary&&summary.sha256===e.packageSha256&&summary.questionCount===e.questionCount?summary.counts:null);
+        if(counts&&['MULTIPLE','SUBJECTIVE','OX'].every(k=>Number.isSafeInteger(counts[k])&&counts[k]>=0)&&
+          counts.MULTIPLE+counts.SUBJECTIVE+counts.OX===e.questionCount)row.metadata.typeCounts=counts;
+        const families=e.questionFamilySummary||(summary&&summary.sha256===e.packageSha256&&summary.questionCount===e.questionCount?summary.familySummary:null);
+        if(families&&Number.isSafeInteger(families.totalFamilies)&&families.totalFamilies>=1&&families.totalFamilies<=e.questionCount&&
+          Number.isSafeInteger(families.playableFamilies)&&families.playableFamilies>=0&&families.playableFamilies<=families.totalFamilies&&
+          Number.isSafeInteger(families.linkedFamilies)&&families.linkedFamilies>=0&&families.linkedFamilies<=families.totalFamilies&&
+          Number.isSafeInteger(families.linkedQuestions)&&families.linkedQuestions>=2*families.linkedFamilies&&families.linkedQuestions<=e.questionCount&&
+          (families.linkedFamilies>0||families.linkedQuestions===0))row.metadata.familyCount=families.playableFamilies;
         row.display=hojaUsageApprovedDisplay_(e);
       }
       return row;});

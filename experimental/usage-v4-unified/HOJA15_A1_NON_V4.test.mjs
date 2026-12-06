@@ -1,0 +1,11 @@
+// Production-shaped non-V4 A1 writer tests; all Sheets/lock/time values are mocks.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {runInContext} from 'node:vm';
+import {loadProject,MockSpreadsheet} from './mock_gas.mjs';
+import {buildCopy,standardHistory,id} from './fixture.mjs';
+const entries=[1,2].map(n=>({cartridgeId:`zz5-s2-u${n}`,title:`문항 ${n}`,grade:5,semester:2,subject:'social',subjectLabel:'사회',publisher:null,author:null,unit:n,subunit:null,questionCount:3,effectiveSha256:'b'.repeat(64),deploymentStatus:'DEPLOYED'}));
+function world(){const {ss}=buildCopy({history:standardHistory()});const w=loadProject({spreadsheets:new Map([['copy40',ss],['prod',new MockSpreadsheet('prod')]]),props:{SMQ_USAGE_SPREADSHEET_ID:'copy40',HOJA_USAGE_APPROVED_ERA_START:'2026-11-23'},now:'2026-11-23T14:59:00Z'});ss.trace=w.trace;runInContext('HOJA_APPROVED_ACTIVE_CATALOG_='+JSON.stringify({schemaVersion:'hoja-active-cartridge-catalog-v1',sourceRepo:'fixture',sourceCommit:'a'.repeat(40),deploymentId:'fixture',entries}),w.ctx);return {...w,ev:ss.getSheetByName('EVENT_LOG')}}
+const request=(eventId,extra={})=>({eventId,mode:'SOLO',repositoryKind:'PUBLIC',cartridgeIds:['zz5-s2-u1','zz5-s2-u2'],cartridgeCount:2,teamCount:1,...extra});
+test('non-V4 A1 retry across midnight preserves earliest row and sorted IDs',()=>{const w=world(),n=w.ev.getLastRow(),evt=id(19000);assert.equal(w.rpc('recordUsageStartU1',request(evt)).usageSchemaVersion,'A1');w.setNow('2026-11-23T15:01:00Z');const r=w.rpc('recordUsageStartU1',request(evt,{cartridgeIds:['zz5-s2-u2','zz5-s2-u1']}));assert.equal(r.duplicateIgnored,true);assert.equal(w.ev.getLastRow(),n+1);const row=w.ev.rows.at(-1);assert.equal(row[2],'2026-11-23');assert.equal(row[11],'zz5-s2-u1|zz5-s2-u2');});
+test('non-V4 A1 rejects changed gameplay for same ID under lock',()=>{const w=world(),evt=id(19001);w.rpc('recordUsageStartU1',request(evt));const n=w.ev.getLastRow();assert.throws(()=>w.rpc('recordUsageStartU1',request(evt,{mode:'TEAM',teamCount:7})),/USAGE_DUPLICATE_EVENT_ID_CONFLICT/);assert.throws(()=>w.rpc('recordUsageStartU1',request(evt,{cartridgeIds:['zz5-s2-u1'],cartridgeCount:1})),/USAGE_DUPLICATE_EVENT_ID_CONFLICT/);assert.equal(w.ev.getLastRow(),n);assert.match(w.trace.join(' '),/LOCK .*APPEND:EVENT_LOG FLUSH UNLOCK/)});
