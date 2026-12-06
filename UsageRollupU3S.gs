@@ -372,14 +372,28 @@ function smqUsageManifestRowsU3S_(manifestSh){
   ).getValues();
 }
 
-function smqUsageNextGenerationSeqU3S_(manifestSh,dateKey){
+function smqUsageNextGenerationSeqU3S_(manifestSh,dateKey,totalsSh,dimsSh){
+  // PREPARING/COMPLETE manifests are not the only occupied generation IDs:
+  // an interrupted or independently cleaned run can leave orphan totals/dimensions.
+  // Reserve under the same ScriptLock, never delete or reuse any such rows.
   let max=0;
-  smqUsageManifestRowsU3S_(manifestSh).forEach(r=>{
-    if(smqUsageStoredDateKeyU3S_(r[0])===dateKey){
-      const n=Number(r[1])||0;
-      if(n>max)max=n;
-    }
+  const prefix=dateKey.replace(/-/g,'')+'-g';
+  [manifestSh,totalsSh,dimsSh].forEach(sh=>{
+    if(!sh||sh.getLastRow()<2)return;
+    const rows=sh.getRange(2,1,sh.getLastRow()-1,3).getValues();
+    rows.forEach(r=>{
+      if(smqUsageStoredDateKeyU3S_(r[0])!==dateKey)return;
+      const seq=Number(r[1]),id=String(r[2]||'').trim();
+      if(Number.isSafeInteger(seq)&&seq>max)max=seq;
+      if(id.startsWith(prefix)){
+        const suffix=id.slice(prefix.length);
+        if(!/^\d+$/.test(suffix)||!Number.isSafeInteger(Number(suffix)))
+          throw Error('USAGE_ROLLUP_GENERATION_ID_INVALID');
+        if(Number(suffix)>max)max=Number(suffix);
+      }
+    });
   });
+  if(max>=Number.MAX_SAFE_INTEGER)throw Error('USAGE_ROLLUP_GENERATION_EXHAUSTED');
   return max+1;
 }
 
@@ -542,7 +556,7 @@ function runUsageRollupDateU3S1(dateKey){
     cutoffAcceptedAt=new Date();
     cutoffLastRow=eventSh.getLastRow();
 
-    generationSeq=smqUsageNextGenerationSeqU3S_(manifestSh,target);
+    generationSeq=smqUsageNextGenerationSeqU3S_(manifestSh,target,totalsSh,dimsSh);
     generation=smqUsageGenerationIdU3S_(target,generationSeq);
 
     manifestSh.appendRow([
