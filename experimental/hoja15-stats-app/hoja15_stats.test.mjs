@@ -8,7 +8,8 @@ import {fileURLToPath} from 'node:url';
 import {loadProject, MockSpreadsheet, EVENT_HEADER as HEADERS} from '../usage-v4-unified/mock_gas.mjs';
 
 const DIR = dirname(fileURLToPath(import.meta.url));
-const units = Object.keys(JSON.parse(readFileSync(DIR + '/Code.gs', 'utf8').match(/const H15S_UNITS_=Object\.freeze\(([\s\S]*?)\);\n/)[1]));
+const unitMap = JSON.parse(readFileSync(DIR + '/Code.gs', 'utf8').match(/const H15S_UNITS_=Object\.freeze\(([\s\S]*?)\);\n/)[1]);
+const units=Object.keys(unitMap);
 
 export function syntheticLog({days = 15, perDay = 12, legacy = 30, end = '2026-11-24'} = {}) {
   const rows = [HEADERS];
@@ -24,7 +25,7 @@ export function syntheticLog({days = 15, perDay = 12, legacy = 30, end = '2026-1
       const titles = Array.from({length: n}, (_, q) => units[(k + q * 5) % units.length]);
       const date = new Date(dayMs + 9 * 3600e3).toISOString().slice(0, 10);
       rows.push(['a' + k, ts, date, team ? 'TEAM' : 'SOLO', 'PUBLIC', String(5 + (k % 2)), k % 2 ? '사회' : '영어', '', titles.join(' + '), n,
-        team ? 2 + (k % 3) : 0, 'ids', 'APPROVED:440cc1fe60c6', 'A1', JSON.stringify(titles)]);
+        team ? 2 + (k % 3) : 0, titles.map(t=>unitMap[t].id).join('|'), 'APPROVED:440cc1fe60c6', 'A1', JSON.stringify(titles)]);
     }
   }
   return rows;
@@ -128,4 +129,26 @@ test('anyone may view, but only the owner may change the connected sheet once it
   p.ctx.__active = 'owner@example.test';
   p.call(`hoja15StatsSetup('${b.id}')`);
   assert.equal(p.props.get('HOJA15_STATS_SPREADSHEET_ID'), b.id);
+});
+
+test('stable ID survives renamed titles and counts more than 23 units; retries across days ignored',()=>{
+ const rows=[HEADERS];
+ for(let i=0;i<40;i++){
+  const id='new5-s2-u'+(i+1);
+  rows.push(['a'+i,new Date('2026-11-23T01:00:00Z'),'2026-11-23','SOLO','PUBLIC','5','사회','',id,1,1,id,'APPROVED:440cc1fe60c6','A1',JSON.stringify(['새 단원 '+i])]);
+ }
+ const changed=rows[1].slice();changed[0]='rename';changed[1]=new Date('2026-11-24T01:00:00Z');changed[2]='2026-11-24';changed[14]='["1. 바뀐 제목"]';rows.push(changed);
+ const retry=changed.slice();retry[1]=new Date('2026-11-24T02:00:00Z');rows.push(retry);
+ const across=rows[1].slice();across[1]=new Date('2026-11-24T03:00:00Z');across[2]='2026-11-24';rows.push(across);
+ const p=project(rows,{id:'statsSheetstatsSheet0000'});p.call("hoja15StatsSetup('statsSheetstatsSheet0000')");
+ const v=p.call('hoja15StatsGet(true)');
+ assert.equal(v.periods.all.total,41);assert.equal(v.duplicatesIgnored,2);
+ assert.equal(v.periods.all.units.length,40);assert.equal(v.periods.all.units[0].count,2);
+ assert.equal(v.periods.today.total,1);
+});
+test('conflicting duplicate event IDs fail closed',()=>{
+ const rows=syntheticLog({days:1,perDay:2,legacy:0});
+ const r=rows[1].slice();r[3]='SOLO';r[10]=1;rows.push(r);
+ const p=project(rows,{id:'statsSheetstatsSheet0000'});p.call("hoja15StatsSetup('statsSheetstatsSheet0000')");
+ assert.throws(()=>p.call('hoja15StatsGet(true)'),/게임 내용 불일치/);
 });
