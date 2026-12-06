@@ -668,6 +668,21 @@ function recordUsageStartU1(payload){
       // commit watermark, all inside this same ScriptLock.
       result=hojaV4uWriterAppend_(v4,sh,usageRow);
     }else{
+      // A1 requests may be retried after a successful write or across midnight.
+      // Do the exact ID lookup and append under the same ScriptLock.
+      if(fields.schema==='A1'&&sh.getLastRow()>1){
+        const hits=sh.getRange(2,1,sh.getLastRow()-1,1).createTextFinder(eventId)
+          .matchEntireCell(true).matchCase(true).findAll();
+        if(hits.length){
+          const same=hits.every(hit=>{
+            const old=sh.getRange(hit.getRow(),1,1,SMQ_USAGE_HEADERS_U1.length).getDisplayValues()[0];
+            return old[3]===mode&&old[4]==='PUBLIC'&&Number(old[9])===fields.n&&
+              Number(old[10])===teams&&old[11]===fields.ids&&old[13]==='A1';
+          });
+          if(!same)throw Error('USAGE_DUPLICATE_EVENT_ID_CONFLICT');
+          return {ok:true,duplicate:true,repositoryKind:'PUBLIC',cartridgeCount:fields.n,usageSchemaVersion:fields.schema};
+        }
+      }
       sh.appendRow(usageRow);
       SpreadsheetApp.flush();
       result={ok:true,repositoryKind:'PUBLIC',cartridgeCount:fields.n,usageSchemaVersion:fields.schema};
