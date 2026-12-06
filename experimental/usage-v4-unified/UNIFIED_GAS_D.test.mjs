@@ -77,7 +77,7 @@ test('C: approved era -> legacy refused, A+B == B+A by stable id, totals exclude
   assert.equal(s.historyStart, '2026-11-23');
   assert.deepEqual(s.daily, [{date: '2026-11-23', count: 6}]);
   assert.deepEqual(s.era, {current: 'APPROVED', approvedSince: '2026-11-23', legacy: {from: '2026-11-19', through: '2026-11-22', all: 6}});
-  assert.deepEqual(s.topCartridges, [{label: '가 정본 단원 + 나 정본 단원', count: 6, share: 100}]);
+  assert.deepEqual(s.topCartridges, [{label: '5학년 2학기 사회 · 1. 가 정본 단원 + 5학년 2학기 사회 · 2. 나 정본 단원', count: 6, share: 100}]);
   assert.ok(!JSON.stringify(s).includes('6-사회-천재'), 'legacy titles never appear in the approved view');
   assert.deepEqual(s.grade, [{label: '5학년', count: 6, share: 100}]);
 });

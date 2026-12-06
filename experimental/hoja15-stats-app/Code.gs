@@ -7,9 +7,9 @@ const H15S_PROP_ID_='HOJA15_STATS_SPREADSHEET_ID';
 const H15S_PROP_FIRST_='HOJA15_STATS_FIRST_ROW';   // 처음 HOJA 1.5 기록이 있는 행(재계산 속도용, 자동 저장)
 const H15S_SHEET_='EVENT_LOG';
 const H15S_SCHEMA_='A1';
-const H15S_CACHE_KEY_='HOJA15_STATS_V1';
+const H15S_CACHE_KEY_='HOJA15_STATS_V3';
 const H15S_CACHE_SECONDS_=300;
-const H15S_COLS_={timestamp:1,date:2,mode:3,grade:5,subject:6,publisher:7,count:9,teams:10,schema:13,titles:14}; // 0-based
+const H15S_COLS_={eventId:0,timestamp:1,date:2,mode:3,kind:4,grade:5,subject:6,publisher:7,count:9,teams:10,ids:11,namespace:12,schema:13,titles:14}; // 0-based
 /* 23개 승인 단원 표시 이름(게임의 HOJA 1.5 표시명과 같음). 키 = 원본 승인 제목 */
 const H15S_UNITS_=Object.freeze({
  "초등학교 영어 5 (천재·함순애) Lesson 10 What Time Do You Get Up?": {
@@ -154,7 +154,7 @@ function h15sOpen_(){
 }
 function h15sCheckHeader_(sh){
   const h=sh.getRange(1,1,1,15).getDisplayValues()[0];
-  if(h[0]!=='eventId'||h[1]!=='timestamp'||h[2]!=='date'||h[3]!=='mode'||h[13]!=='usageSchemaVersion'||h[14]!=='cartridgeTitlesJson')
+  if(h[0]!=='eventId'||h[1]!=='timestamp'||h[2]!=='date'||h[3]!=='mode'||h[11]!=='cartridgeIds'||h[13]!=='usageSchemaVersion'||h[14]!=='cartridgeTitlesJson')
     throw new Error('이용 기록(EVENT_LOG) 형식이 아닙니다. 게임 이용 기록 스프레드시트 주소인지 확인해 주세요.');
 }
 /** 처음 한 번: 이용 기록 스프레드시트 주소(또는 ID)를 저장한다. 웹 앱이 '나만' 접근이므로 교사만 호출할 수 있다. */
@@ -176,12 +176,36 @@ function hoja15StatsSetup(urlOrId){
   CacheService.getScriptCache().remove(H15S_CACHE_KEY_);
   return {ok:true};
 }
-function h15sUnitLabel_(title){
-  const u=H15S_UNITS_[title];
-  return u?{key:u.id,label:u.number+'. '+u.title,full:title}:{key:'T:'+title,label:title,full:title};
+// A1 stable IDs, not title strings, define the aggregation identity.
+function h15sUnitLabel_(id,title,grade,subject,publisher){
+  const old=H15S_UNITS_[title];
+  let name=old&&old.id===id?old.number+'. '+old.title:String(title).trim();
+  const unit=id.match(/-u(\d+)(?:-(\d+))?(?:-|$)/);
+  const num=unit?unit[1]+(unit[2]?'-'+unit[2]:''):(id==='sci5-s2-heat-common'?'3':'');
+  if(!/^\d+(?:-\d+)?\.\s/u.test(name)&&num){
+    name=name.replace(/^초등학교 영어 \d+ \([^)]*\) Lesson \d+\s+/u,'')
+      .replace(/^초등 수학 \d+-\d+ \d+단원\.\s*/u,'')
+      .replace(/^초등 사회 \d+-\d+ \d+-\d+\.\s*/u,'')
+      .replace(/^초등학교 \d+학년 \d+학기 과학 (?:\d+단원\s*)?/u,'')
+      .replace(/\s*\(3종 공통\)$/u,'');
+    name=num+'. '+name;
+  }
+  const identity=id.match(/^(eng|math|kor|soc|sci)([3-6])-/);
+  const subjects={eng:'영어',math:'수학',kor:'국어',soc:'사회',sci:'과학'};
+  const g=identity?identity[2]:String(grade||'').replace(/학년$/u,'');
+  const sub=identity?subjects[identity[1]]:String(subject||'');
+  let pub='';
+  if(sub==='영어'){
+    pub=/-ham-/.test(id)?'천재교과서(함순애)':/-ybm-kim-/.test(id)?'YBM(김혜리)':String(publisher||'').trim();
+    // A multi-publisher event has only a shared '혼합' value; do not attribute it to each ID.
+    if(pub==='혼합')pub='';
+  }
+  const context=[/^[3-6]$/.test(g)?g+'학년':'',sub,pub].filter(Boolean).join(' · ');
+  return {key:id,label:name,full:context?context+' · '+name:name+' · '+id};
 }
 function h15sTop_(map,limit){
-  return Object.keys(map).map(k=>map[k]).sort((a,b)=>b.count-a.count||String(a.label).localeCompare(String(b.label))).slice(0,limit||50);
+  const list=Object.keys(map).map(k=>map[k]).sort((a,b)=>b.count-a.count||String(a.label).localeCompare(String(b.label)));
+  return limit==null?list:list.slice(0,limit);
 }
 function h15sAggregate_(rows,fromDay,toDay){
   const a={total:0,solo:0,team:0,teams:{},grade:{},subject:{},units:{},hours:new Array(24).fill(0),weekdays:new Array(7).fill(0),unitsPerGame:{}};
@@ -191,13 +215,13 @@ function h15sAggregate_(rows,fromDay,toDay){
     if(r.mode==='TEAM'){a.team++;if(r.teams>=2)a.teams[r.teams]=(a.teams[r.teams]||0)+1;}else a.solo++;
     const g=r.grade||'기타';(a.grade[g]=a.grade[g]||{label:g,count:0}).count++;
     const s=r.subject||'기타';(a.subject[s]=a.subject[s]||{label:s,count:0}).count++;
-    for(const t of r.titles){const u=h15sUnitLabel_(t);(a.units[u.key]=a.units[u.key]||{label:u.label,full:u.full,count:0}).count++;}
+    for(const u of r.units){const item=a.units[u.key]||(a.units[u.key]={label:u.label,full:u.full,count:0});item.count++;}
     if(r.hour>=0)a.hours[r.hour]++;
     if(r.wd>=0)a.weekdays[r.wd]++;
-    const n=Math.min(5,Math.max(1,r.titles.length||r.count||1));a.unitsPerGame[n]=(a.unitsPerGame[n]||0)+1;
+    const n=Math.min(5,Math.max(1,r.units.length||r.count||1));a.unitsPerGame[n]=(a.unitsPerGame[n]||0)+1;
   }
   return {total:a.total,solo:a.solo,team:a.team,teams:a.teams,grade:h15sTop_(a.grade),subject:h15sTop_(a.subject),
-    units:h15sTop_(a.units,23),hours:a.hours,weekdays:a.weekdays,unitsPerGame:a.unitsPerGame};
+    units:h15sTop_(a.units),hours:a.hours,weekdays:a.weekdays,unitsPerGame:a.unitsPerGame};
 }
 function h15sCompute_(sh){
   const props=PropertiesService.getScriptProperties();
@@ -205,34 +229,48 @@ function h15sCompute_(sh){
   const now=Date.now(),today=h15sDay_(now);
   const out={generatedAt:new Date(now).toISOString(),today,rowsRead:0};
   if(last<2)return Object.assign(out,{empty:true});
-  let first=Number(props.getProperty(H15S_PROP_FIRST_)||0);
-  // the remembered start row is only a speed-up: if rows were deleted/inserted it must still point at the FIRST A1 row
-  if(first>=2&&first<=last){
-    const at=String(sh.getRange(first,H15S_COLS_.schema+1).getDisplayValue()).trim();
-    const before=first>2?String(sh.getRange(first-1,H15S_COLS_.schema+1).getDisplayValue()).trim():'';
-    if(at!==H15S_SCHEMA_||before===H15S_SCHEMA_)first=0;
-  }
-  if(!(first>=2&&first<=last)){
-    // 처음 한 번만: 버전 열(1열)만 읽어 HOJA 1.5 첫 기록 위치를 찾는다
-    const col=sh.getRange(2,H15S_COLS_.schema+1,last-1,1).getDisplayValues();
-    const k=col.findIndex(c=>String(c[0]).trim()===H15S_SCHEMA_);
-    if(k<0)return Object.assign(out,{empty:true});
-    first=k+2;props.setProperty(H15S_PROP_FIRST_,String(first));
-  }
+  // A legacy record may be interleaved with A1 records. Never trust a stale row hint.
+  const col=sh.getRange(2,H15S_COLS_.schema+1,last-1,1).getDisplayValues();
+  const pos=col.findIndex(c=>String(c[0]).trim()===H15S_SCHEMA_);
+  if(pos<0)return Object.assign(out,{empty:true});
+  const first=pos+2;
+  props.setProperty(H15S_PROP_FIRST_,String(first));
   const vals=sh.getRange(first,1,last-first+1,15).getValues();
   out.rowsRead=vals.length;
-  const rows=[];
+  const seen=new Map(),rows=[];
+  out.duplicatesIgnored=0;
   for(const v of vals){
-    if(String(v[H15S_COLS_.schema]).trim()!==H15S_SCHEMA_)continue;
-    const ms=h15sMs_(v[H15S_COLS_.timestamp]);const day=h15sDateOf_(v[H15S_COLS_.date],ms);
-    if(!day)continue;
-    let titles=[];try{const t=JSON.parse(String(v[H15S_COLS_.titles]||'[]'));if(Array.isArray(t))titles=t.map(String);}catch(e){}
+    if(String(v[13]).trim()!==H15S_SCHEMA_||String(v[4]).trim()!=='PUBLIC')continue;
+    const ms=h15sMs_(v[1]),day=h15sDateOf_(v[2],ms);
+    const eventId=String(v[0]||'').trim(),mode=String(v[3]).trim().toUpperCase();
+    const teams=mode==='TEAM'?Number(v[10]):1;
+    const ids=String(v[11]||'').split('|').map(x=>x.trim());
+    let titles=[];try{titles=JSON.parse(String(v[14]||'[]'));}catch(e){}
+    if(!day||!eventId||!['SOLO','TEAM'].includes(mode)||!/^APPROVED:[a-f0-9]{12}$/.test(String(v[12]))||
+       !Number.isInteger(teams)||teams<1||teams>7||(mode==='TEAM'&&teams<2)||
+       ids.length<1||ids.length>5||ids.length!==Number(v[9])||
+       new Set(ids).size!==ids.length||ids.some(id=>!/^[a-z0-9][a-z0-9-]{2,63}$/.test(id)||/^\d+$/.test(id))||
+       !Array.isArray(titles)||titles.length!==ids.length||titles.some(t=>typeof t!=='string'||!t.trim()))
+      throw Error('신세대 통계 기록 형식 오류: '+(first+vals.indexOf(v))+'행');
+    const fingerprint=JSON.stringify([mode,teams,ids.slice().sort()]);
+    if(seen.has(eventId)){
+      if(seen.get(eventId)!==fingerprint)throw Error('동일 이벤트 ID의 게임 내용 불일치');
+      out.duplicatesIgnored++;continue;
+    }
+    seen.set(eventId,fingerprint);
     const k=isFinite(ms)?h15sKst_(ms):null;
-    rows.push({day,mode:String(v[H15S_COLS_.mode]).trim().toUpperCase(),teams:Number(v[H15S_COLS_.teams])||0,
-      grade:String(v[H15S_COLS_.grade]||'').trim(),subject:String(v[H15S_COLS_.subject]||'').trim(),
-      count:Number(v[H15S_COLS_.count])||0,titles,hour:k?k.getUTCHours():-1,wd:k?k.getUTCDay():-1});
+    const grade=String(v[5]||'').trim().replace(/학년$/u,'');
+    rows.push({day,mode,teams,grade,subject:String(v[6]||'').trim(),count:ids.length,
+      units:ids.map((id,i)=>h15sUnitLabel_(id,titles[i],grade,v[6],v[7])),ms,hour:k?k.getUTCHours():-1,wd:k?k.getUTCDay():-1});
   }
   if(!rows.length)return Object.assign(out,{empty:true});
+  // Resolve titles once across the complete history, including short period views.
+  const latest=new Map();
+  for(const row of rows)for(const unit of row.units){
+    const prev=latest.get(unit.key);
+    if(!prev||row.ms>=prev.ms)latest.set(unit.key,{unit,ms:row.ms});
+  }
+  for(const row of rows)row.units=row.units.map(u=>latest.get(u.key).unit);
   const since=rows.reduce((m,r)=>r.day<m?r.day:m,rows[0].day);
   const back=n=>h15sDay_(Date.parse(today+'T00:00:00+09:00')-(n-1)*86400000);
   const daily=[];const byDay={};
@@ -245,15 +283,37 @@ function h15sCompute_(sh){
     periods:{today:h15sAggregate_(rows,today,today),d7:h15sAggregate_(rows,back(7),today),
       d30:h15sAggregate_(rows,back(30),today),all:h15sAggregate_(rows,since,today)}});
 }
+// Store bounded UTF-16 slices (at most 48KB UTF-8 each), publishing the index last.
+// A missing or partially evicted slice is a cache miss, never a partial statistic.
+function h15sCacheRead_(cache){
+ try{
+  const raw=cache.get(H15S_CACHE_KEY_);if(!raw)return null;
+  const h=JSON.parse(raw);if(!h||typeof h.id!=='string'||!/^[-a-zA-Z0-9]+$/.test(h.id)||!Number.isSafeInteger(h.n)||h.n<1||h.n>500)return null;
+  let data='';for(let i=0;i<h.n;i++){const v=cache.get(H15S_CACHE_KEY_+':'+h.id+':'+i);if(v===null)return null;data+=v;}
+  return JSON.parse(data);
+ }catch(e){return null;}
+}
+function h15sCacheWrite_(cache,value){
+ try{
+  const data=JSON.stringify(value),id=Utilities.getUuid(),parts=[];
+  for(let i=0;i<data.length;){let end=Math.min(i+12000,data.length);
+   if(end<data.length&&data.charCodeAt(end-1)>=0xD800&&data.charCodeAt(end-1)<=0xDBFF&&data.charCodeAt(end)>=0xDC00&&data.charCodeAt(end)<=0xDFFF)end--;
+   parts.push(data.slice(i,end));i=end;
+  }
+  if(!parts.length||parts.length>500)return false;
+  for(let i=0;i<parts.length;i++)cache.put(H15S_CACHE_KEY_+':'+id+':'+i,parts[i],H15S_CACHE_SECONDS_);
+  cache.put(H15S_CACHE_KEY_,JSON.stringify({id,n:parts.length}),H15S_CACHE_SECONDS_);return true;
+ }catch(e){return false;}
+}
 /** 통계 조회(읽기 전용). refresh=true면 5분 캐시를 건너뛴다. */
 function hoja15StatsGet(refresh){
   const cache=CacheService.getScriptCache();
-  if(!refresh){const c=cache.get(H15S_CACHE_KEY_);if(c){const v=JSON.parse(c);v.cached=true;return v;}}
+  if(!refresh){const v=h15sCacheRead_(cache);if(v){v.cached=true;return v;}}
   const sh=h15sOpen_();
   if(!sh)return {needsSetup:true};
   h15sCheckHeader_(sh);
   const v=h15sCompute_(sh);
   try{v.sourceName=sh.getParent().getName();}catch(e){v.sourceName='';}   // shown in the app so the connected file is visible
-  try{cache.put(H15S_CACHE_KEY_,JSON.stringify(v),H15S_CACHE_SECONDS_);}catch(e){}
+  h15sCacheWrite_(cache,v);
   v.cached=false;return v;
 }

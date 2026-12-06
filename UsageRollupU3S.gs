@@ -24,7 +24,7 @@ const SMQ_USAGE_TOTALS_HEADERS_U3S = [
   'date','generationSeq','generation','schemaVersion',
   'eventCount','soloCount','teamCount',
   'team2Count','team3Count','team4Count','team5Count','team6Count',
-  'createdAt'
+  'createdAt','team7Count'
 ];
 
 const SMQ_USAGE_DIM_HEADERS_U3S = [
@@ -61,6 +61,15 @@ function smqUsageEnsureSheetU3S_(ss,name,headers){
 
   const width=Math.max(headers.length,sh.getLastColumn());
   const existing=sh.getRange(1,1,1,width).getDisplayValues()[0];
+  // Add N only after the existing M createdAt column; never shift legacy readers.
+  if(name===SMQ_USAGE_ROLLUP_TOTALS_SHEET_U3S&&headers[13]==='team7Count'&&
+     !String(existing[13]||'').trim()&&headers.slice(0,13).every((h,i)=>String(existing[i]||'').trim()===h)){
+    // Do not overwrite an unrelated data column.
+    if(sh.getLastRow()>1&&sh.getRange(2,14,sh.getLastRow()-1,1).getDisplayValues().some(r=>String(r[0]||'').trim()))
+      throw Error('USAGE_ROLLUP_TEAM7_COLUMN_OCCUPIED');
+    sh.getRange(1,14).setValue('team7Count');
+    existing[13]='team7Count';
+  }
   const mismatch=headers.some((h,i)=>String(existing[i]||'').trim()!==h);
   if(mismatch){
     throw new Error('USAGE_ROLLUP_HEADER_MISMATCH:'+name);
@@ -136,11 +145,12 @@ function smqUsageTimestampIsoU3S_(raw,display){
   return isNaN(parsed.getTime())?'':parsed.toISOString();
 }
 
-function smqUsageParseIdsU3S_(v){
+function smqUsageParseIdsU3S_(v,approved){
   const raw=smqUsageCanonicalTextU3S_(v,1000);
   if(!raw)return [];
   const ids=raw.split('|').map(x=>x.trim()).filter(Boolean);
-  if(ids.some(x=>!/^\d+$/.test(x)))return [];
+  if(ids.some(x=>approved?(!/^[a-z0-9][a-z0-9-]{2,63}$/.test(x)||/^\d+$/.test(x)):!/^\d+$/.test(x)))return [];
+  if(approved&&(ids.length>5||new Set(ids).size!==ids.length))return [];
   return ids;
 }
 
@@ -194,7 +204,7 @@ function smqUsageBuildRawSnapshotU3S_(eventSh,dateKey,cutoffLastRow){
   const cartridgeLabelChoice={};
 
   let solo=0,team=0;
-  const teamCounts={2:0,3:0,4:0,5:0,6:0};
+  const teamCounts={2:0,3:0,4:0,5:0,6:0,7:0};
 
   rawRows.forEach(row=>{
     const d=smqUsageCanonicalTextU3S_(row.display[2],20);
@@ -218,7 +228,8 @@ function smqUsageBuildRawSnapshotU3S_(eventSh,dateKey,cutoffLastRow){
     const cartridgeText=smqUsageCanonicalTextU3S_(row.display[8],1000);
     const cartridgeCount=Math.max(0,Math.floor(Number(row.display[9])||0));
     const teamCount=Math.floor(Number(row.display[10])||0);
-    const cartridgeIds=smqUsageParseIdsU3S_(row.display[11]);
+    const approved=String(row.display[13]||'').trim()==='A1';
+    const cartridgeIds=smqUsageParseIdsU3S_(row.display[11],approved);
     const repositoryNamespace=smqUsageCanonicalTextU3S_(row.display[12],300);
     const usageSchemaVersion=smqUsageCanonicalTextU3S_(row.display[13],50);
     const cartridgeTitles=smqUsageParseTitlesJsonU3S_(row.display[14]);
@@ -226,7 +237,7 @@ function smqUsageBuildRawSnapshotU3S_(eventSh,dateKey,cutoffLastRow){
     if(mode==='SOLO')solo++;
     else if(mode==='TEAM'){
       team++;
-      if(teamCount>=2&&teamCount<=6)teamCounts[teamCount]++;
+      if(teamCount>=2&&teamCount<=7)teamCounts[teamCount]++;
     }
 
     smqUsageMapIncU3S_(dims.GRADE,gradeLabel,1);
@@ -241,13 +252,19 @@ function smqUsageBuildRawSnapshotU3S_(eventSh,dateKey,cutoffLastRow){
       cartridgeTitles.length===cartridgeIds.length &&
       !!timestampIso;
 
-    if(u3Valid){
+    const a1Valid=approved&&/^APPROVED:[a-f0-9]{12}$/.test(repositoryNamespace)&&
+      cartridgeIds.length>0&&cartridgeIds.length===cartridgeCount&&
+      cartridgeTitles.length===cartridgeIds.length&&cartridgeTitles.every(Boolean)&&!!timestampIso;
+    if(approved&&!a1Valid)throw Error('USAGE_ROLLUP_INVALID_A1_ROW_'+row.rowNumber);
+    if(u3Valid||a1Valid){
+      // Historical field name retained for manifest compatibility: structured U3S1 or A1 event.
       sourceU3EventCount++;
 
       /* One multi-cartridge game contributes +1 to EACH selected public cartridge.
          Therefore CARTRIDGE dimension sum may exceed eventCount. */
       cartridgeIds.forEach((id,idx)=>{
-        const key=repositoryNamespace+'|SHEET:'+id;
+        // Approved revisions share one stable cartridge identity, not a source-commit namespace.
+        const key=a1Valid?'APPROVED|CARTRIDGE:'+id:repositoryNamespace+'|SHEET:'+id;
         smqUsageMapIncU3S_(dims.CARTRIDGE,key,1);
 
         const candidate={
@@ -341,7 +358,8 @@ function smqUsageBuildRawSnapshotU3S_(eventSh,dateKey,cutoffLastRow){
       team3Count:teamCounts[3],
       team4Count:teamCounts[4],
       team5Count:teamCounts[5],
-      team6Count:teamCounts[6]
+      team6Count:teamCounts[6],
+      team7Count:teamCounts[7]
     },
     dimensions:dimensionRows
   };
@@ -354,14 +372,28 @@ function smqUsageManifestRowsU3S_(manifestSh){
   ).getValues();
 }
 
-function smqUsageNextGenerationSeqU3S_(manifestSh,dateKey){
+function smqUsageNextGenerationSeqU3S_(manifestSh,dateKey,totalsSh,dimsSh){
+  // PREPARING/COMPLETE manifests are not the only occupied generation IDs:
+  // an interrupted or independently cleaned run can leave orphan totals/dimensions.
+  // Reserve under the same ScriptLock, never delete or reuse any such rows.
   let max=0;
-  smqUsageManifestRowsU3S_(manifestSh).forEach(r=>{
-    if(smqUsageStoredDateKeyU3S_(r[0])===dateKey){
-      const n=Number(r[1])||0;
-      if(n>max)max=n;
-    }
+  const prefix=dateKey.replace(/-/g,'')+'-g';
+  [manifestSh,totalsSh,dimsSh].forEach(sh=>{
+    if(!sh||sh.getLastRow()<2)return;
+    const rows=sh.getRange(2,1,sh.getLastRow()-1,3).getValues();
+    rows.forEach(r=>{
+      if(smqUsageStoredDateKeyU3S_(r[0])!==dateKey)return;
+      const seq=Number(r[1]),id=String(r[2]||'').trim();
+      if(Number.isSafeInteger(seq)&&seq>max)max=seq;
+      if(id.startsWith(prefix)){
+        const suffix=id.slice(prefix.length);
+        if(!/^\d+$/.test(suffix)||!Number.isSafeInteger(Number(suffix)))
+          throw Error('USAGE_ROLLUP_GENERATION_ID_INVALID');
+        if(Number(suffix)>max)max=Number(suffix);
+      }
+    });
   });
+  if(max>=Number.MAX_SAFE_INTEGER)throw Error('USAGE_ROLLUP_GENERATION_EXHAUSTED');
   return max+1;
 }
 
@@ -444,7 +476,8 @@ function smqUsageReadGenerationTotalsU3S_(sh,dateKey,generation){
     team3Count:Number(r[8])||0,
     team4Count:Number(r[9])||0,
     team5Count:Number(r[10])||0,
-    team6Count:Number(r[11])||0
+    team6Count:Number(r[11])||0,
+    team7Count:Number(r[13])||0
   };
 }
 
@@ -523,7 +556,7 @@ function runUsageRollupDateU3S1(dateKey){
     cutoffAcceptedAt=new Date();
     cutoffLastRow=eventSh.getLastRow();
 
-    generationSeq=smqUsageNextGenerationSeqU3S_(manifestSh,target);
+    generationSeq=smqUsageNextGenerationSeqU3S_(manifestSh,target,totalsSh,dimsSh);
     generation=smqUsageGenerationIdU3S_(target,generationSeq);
 
     manifestSh.appendRow([
@@ -552,7 +585,8 @@ function runUsageRollupDateU3S1(dateKey){
       snapshot.totals.team4Count,
       snapshot.totals.team5Count,
       snapshot.totals.team6Count,
-      createdAt
+      createdAt,
+      snapshot.totals.team7Count
     ]);
 
     if(snapshot.dimensions.length){

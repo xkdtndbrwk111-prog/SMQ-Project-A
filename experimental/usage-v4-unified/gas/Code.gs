@@ -143,7 +143,20 @@ function hojaListPublicCartridges() {
       // Only the verified live release opts into the extended LIST contract.
       if(src&&typeof hojaRemoteCatalogMemo_!=='undefined'&&hojaRemoteCatalogMemo_===qa&&qa!==HOJA_APPROVED_ACTIVE_CATALOG_){
         row.pkg.pinRelay=true;
-        row.display={sourceTitle:e.title,number:String(e.unit)+(e.subunit==null?'':'-'+e.subunit),title:e.title};
+        row.metadata={title:e.title,grade:e.grade,semester:e.semester,subject:e.subject,subjectLabel:e.subjectLabel,
+        publisher:e.publisher,author:e.author,unit:e.unit,subunit:e.subunit,questionCount:e.questionCount};
+        // Optional build-generated summary is used only for the exact pinned package.
+        const summary=typeof HOJA_QUESTION_TYPE_COUNTS_==='undefined'?null:HOJA_QUESTION_TYPE_COUNTS_[e.cartridgeId];
+        const counts=e.questionTypeCounts||(summary&&summary.sha256===e.packageSha256&&summary.questionCount===e.questionCount?summary.counts:null);
+        if(counts&&['MULTIPLE','SUBJECTIVE','OX'].every(k=>Number.isSafeInteger(counts[k])&&counts[k]>=0)&&
+          counts.MULTIPLE+counts.SUBJECTIVE+counts.OX===e.questionCount)row.metadata.typeCounts=counts;
+        const families=e.questionFamilySummary||(summary&&summary.sha256===e.packageSha256&&summary.questionCount===e.questionCount?summary.familySummary:null);
+        if(families&&Number.isSafeInteger(families.totalFamilies)&&families.totalFamilies>=1&&families.totalFamilies<=e.questionCount&&
+          Number.isSafeInteger(families.playableFamilies)&&families.playableFamilies>=0&&families.playableFamilies<=families.totalFamilies&&
+          Number.isSafeInteger(families.linkedFamilies)&&families.linkedFamilies>=0&&families.linkedFamilies<=families.totalFamilies&&
+          Number.isSafeInteger(families.linkedQuestions)&&families.linkedQuestions>=2*families.linkedFamilies&&families.linkedQuestions<=e.questionCount&&
+          (families.linkedFamilies>0||families.linkedQuestions===0))row.metadata.familyCount=families.playableFamilies;
+        row.display=hojaUsageApprovedDisplay_(e);
       }
       return row;});
   }
@@ -561,6 +574,36 @@ const SMQ_USAGE_HEADERS_U1 = [
 function hojaUsageText_(x,max){
   return String(x==null?'':x).replace(/[\r\n\t]+/g,' ').trim().slice(0,max);
 }
+// Approved card display overrides mirrored from the existing client, guarded by source title.
+// Future entries use catalog unit/subunit + title; keep the canonical title clean.
+// Do not use this label as a LIST/GET identifier, cache pin or ranking key.
+function hojaUsageApprovedDisplay_(e){
+  const number=String(e.unit)+(e.subunit==null?'':'-'+e.subunit);
+  const sourceTitle=String(e.title);
+  let title=sourceTitle;
+  if(e.subject==='english')title=title.replace(/^초등학교 영어 \d+ \([^)]*\) Lesson \d+\s+/u,'');
+  else if(e.subject==='math')title=title.replace(/^초등 수학 \d+-\d+ \d+단원\.\s*/u,'');
+  else if(e.subject==='korean')title=title.replace(/^\d+\.\s*/u,'');
+  else if(e.subject==='social'){
+    if(/^초등학교 사회 \d+-\d+ \(출판사 공통\)/u.test(title)){
+      const i=title.lastIndexOf(' - ');
+      if(i>=0)title=title.slice(i+3).replace(/ 생활 모습$/u,' 생활');
+    }else title=title.replace(/^초등 사회 \d+-\d+ \d+-\d+\.\s*/u,'').replace(/\s*\(3종 공통\)$/u,'');
+  }
+  return {sourceTitle,number,title};
+}
+function hojaUsageApprovedTitle_(e){
+  const d=hojaUsageApprovedDisplay_(e);
+  return d.number+'. '+d.title;
+}
+function hojaUsageApprovedPublisher_(e){
+  return e.subject==='english'?(String(e.publisher||'')+(e.author?'('+e.author+')':'')):'';
+}
+function hojaUsageApprovedPublicLabel_(e){
+  const pub=hojaUsageApprovedPublisher_(e);
+  return e.grade+'학년 '+(e.semester===1||e.semester===2?e.semester+'학기 ':'')+
+    e.subjectLabel+' · '+(pub?pub+' · ':'')+hojaUsageApprovedTitle_(e);
+}
 function hojaUsageClassification_(names){
   const meta=names.map(name=>{
     const m=/^([3-6])-(국어|영어|수학|사회)-([^-]+)-/.exec(name);
@@ -631,10 +674,10 @@ function recordUsageStartU1(payload){
     perf.catalog='EMBEDDED';
     fields={grade:hojaUsageCommon_(entries.map(e=>e.grade)),
       subject:hojaUsageCommon_(entries.map(e=>e.subjectLabel)),
-      publisher:hojaUsageCommon_(entries.map(e=>e.publisher||'')),
+      publisher:hojaUsageCommon_(entries.map(hojaUsageApprovedPublisher_)),
       cartridge:sorted.join(' + '),ids:sorted.join('|'),
       namespace:'APPROVED:'+String(cat.sourceCommit).slice(0,12),schema:'A1',
-      titles:JSON.stringify(entries.map(e=>e.title)),n:entries.length};
+      titles:JSON.stringify(entries.map(hojaUsageApprovedTitle_)),n:entries.length};
   }
   const statsId=String(props.getProperty(SMQ_USAGE_SPREADSHEET_ID_KEY_U1)||'').trim();
   if(!statsId)throw new Error('USAGE_STORAGE_NOT_CONFIGURED');
@@ -668,6 +711,21 @@ function recordUsageStartU1(payload){
       // commit watermark, all inside this same ScriptLock.
       result=hojaV4uWriterAppend_(v4,sh,usageRow);
     }else{
+      // A1 requests may be retried after a successful write or across midnight.
+      // Do the exact ID lookup and append under the same ScriptLock.
+      if(fields.schema==='A1'&&sh.getLastRow()>1){
+        const hits=sh.getRange(2,1,sh.getLastRow()-1,1).createTextFinder(eventId)
+          .matchEntireCell(true).findAll();
+        if(hits.length){
+          const same=hits.every(hit=>{
+            const old=sh.getRange(hit.getRow(),1,1,SMQ_USAGE_HEADERS_U1.length).getDisplayValues()[0];
+            return old[0]===eventId&&old[3]===mode&&old[4]==='PUBLIC'&&Number(old[9])===fields.n&&
+              Number(old[10])===teams&&old[11]===fields.ids&&old[13]==='A1';
+          });
+          if(!same)throw Error('USAGE_DUPLICATE_EVENT_ID_CONFLICT');
+          return {ok:true,duplicateIgnored:true,repositoryKind:'PUBLIC',cartridgeCount:fields.n,usageSchemaVersion:fields.schema};
+        }
+      }
       sh.appendRow(usageRow);
       SpreadsheetApp.flush();
       result={ok:true,repositoryKind:'PUBLIC',cartridgeCount:fields.n,usageSchemaVersion:fields.schema};

@@ -126,8 +126,62 @@ test('F1 extractConst reads JSON literals safely (strings with brackets, no eval
 
 /* ---------------- real approved source (committed, content-free report) ---------------- */
 const REPORT = DIR + '/approved-catalog/generated/approved-content-report.json';
-test('F1/F1-B REAL: 23 units / 732 questions packaged by three version-identified adapters', () => {
+// Immutable historical artifact from SMQ-Project-A commit fd22c4e. Keep the
+// original 23/732 assertions against those exact bytes; the live generated
+// report tracks a later, independently verified 29/899 source snapshot.
+const HISTORICAL_REPORT = DIR + '/approved-catalog/fixtures/approved-content-report-23-732.json';
+test('F1 committed 29/899 report matches the pinned source index', () => {
   const r = JSON.parse(readFileSync(REPORT, 'utf8'));
+  const index = JSON.parse(readFileSync(DIR + '/approved-catalog/generated/approved-source-index.json', 'utf8'));
+  assert.equal(r.sourceCommit, '43df08f9a1edebb0ff4ed8c7c651cba005bb2f3c');
+  assert.equal(index.sourceCommit, r.sourceCommit);
+  assert.deepEqual([r.units, r.ready, r.readyQuestions, r.blocked, r.blockedQuestions], [29, 29, 899, 0, 0]);
+  assert.deepEqual([index.approvalUnits, index.approvalQuestions], [29, 899]);
+  const sourceById = new Map(index.entries.map(e => [e.cartridgeId, e]));
+  assert.equal(sourceById.size, 29);
+  assert.equal(r.entries.length, 29);
+  assert.equal(new Set(r.entries.map(e => e.cartridgeId)).size, 29);
+  for (const e of r.entries) {
+    const src = sourceById.get(e.cartridgeId);
+    assert.ok(src, 'report unit must exist in the pinned index');
+    assert.equal(e.status, 'READY');
+    assert.equal(e.questionCount, src.questionCount);
+    assert.equal(e.effectiveSha256, src.effectiveSha256);
+  }
+  assert.equal(r.entries.reduce((n, e) => n + e.questionCount, 0), 899);
+  assert.ok(!/data:image|\"prompt\"|\"choices\"/.test(readFileSync(REPORT, 'utf8')));
+});
+
+test('F1 independently pinned R5 release catalog: 38 units / 1411 questions', () => {
+  const file = DIR + '/approved-catalog/fixtures/active-catalog-r5-38-1411.json';
+  const bytes = readFileSync(file);
+  assert.equal(sha256(bytes), '81eb395fa72df821eedc269613036bf6371443b8454286752963d1672d5d92f4');
+  const catalog = JSON.parse(bytes);
+  const deployment = JSON.parse(readFileSync(DIR + '/approved-catalog/deployment/hoja15-remote-release.json', 'utf8'));
+  assert.equal(catalog.deploymentId, 'HOJA15-REMOTE-38-20261129-R5');
+  assert.equal(catalog.sourceCommit, 'e633427ceda62f27c0cadef60f7b3253c52b3265');
+  assert.equal(deployment.sourceCommit, catalog.sourceCommit);
+  assert.equal(catalog.entries.length, 38);
+  assert.equal(catalog.entries.reduce((n, e) => n + e.questionCount, 0), 1411);
+  const approved = new Map(deployment.entries.map(e => [e.cartridgeId, e]));
+  assert.equal(approved.size, 38);
+  assert.equal(new Set(catalog.entries.map(e => e.cartridgeId)).size, 38);
+  for (const e of catalog.entries) {
+    const approval = approved.get(e.cartridgeId);
+    assert.ok(approval, 'R5 entry must be present in the 38-unit deployment manifest');
+    assert.equal(e.effectiveSha256, approval.effectiveSha256);
+    assert.equal(approval.teacherDeploymentApproval, 'APPROVED');
+    assert.equal(approval.questionValidationGate, 'PASS');
+    assert.equal(approval.rendererGate, 'PASS');
+    assert.equal(e.deploymentStatus, 'DEPLOYED');
+    assert.match(e.packageSha256, /^[a-f0-9]{64}$/);
+    assert.equal(e.contentPath, 'game-runtime/approved-packages/v1/' + e.cartridgeId + '.json');
+  }
+});
+
+test('F1/F1-B HISTORICAL: 23 units / 732 questions packaged by three version-identified adapters', () => {
+  assert.equal(sha256(readFileSync(HISTORICAL_REPORT)), '38456292e93f8125078067ca3c1d510d753caccd71067bbe4dc702bf26b869ae');
+  const r = JSON.parse(readFileSync(HISTORICAL_REPORT, 'utf8'));
   assert.equal(r.sourceCommit, '9573f91d2845a9667e2540df051f499d937dd94a');
   assert.deepEqual([r.units, r.ready, r.readyQuestions, r.blocked, r.blockedQuestions], [23, 23, 732, 0, 0]);
   const by = a => r.entries.filter(e => e.adapter === a);
@@ -154,8 +208,8 @@ test('F1/F1-B REAL: 23 units / 732 questions packaged by three version-identifie
   const dflt = r.entries.filter(e => e.renderTags === 'DERIVED_FROM_APPROVED_PAGE_DEFAULT_LAYOUT');
   assert.equal(dflt.length, 2, 'soc5 3-1/3-2: derived from the approved page rule, not labelled approved');
   assert.ok(dflt.every(e => e.visualParity === 'NOT_VERIFIED'));
-  const txt = readFileSync(REPORT, 'utf8');
-  assert.ok(!/data:image|"prompt"|"choices"/.test(txt), 'report carries no question content');
+  const txt = readFileSync(HISTORICAL_REPORT, 'utf8');
+  assert.ok(!/data:image|"prompt"|"choices"/.test(txt), 'historical report carries no question content');
 });
 
 /* ---------------- GAS runtime loader (mock engine) ---------------- */

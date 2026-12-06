@@ -59,8 +59,14 @@ var HOJA_USAGE_V4_CORE=(function(){
     if(Array.isArray(parsed))titles=parsed.map(x=>str(x,256));
    }catch(_err){} // malformed optional historical metadata is unresolved
   }
-  const units=ids.length&&namespace.startsWith('PUBLIC:')?
-   ids.map((id,i)=>({key:namespace+'|SHEET:'+id,label:titles[i]||('sheet '+id)})):[];
+  const approved=str(row[13],32)==='A1';
+  if(approved){
+   assert(/^APPROVED:[a-f0-9]{12}$/.test(namespace)&&ids.length>0&&ids.length===Number(row[9])&&
+    ids.every(id=>/^[a-z0-9][a-z0-9-]{2,63}$/.test(id)&&!/^\d+$/.test(id))&&
+    ids.join('|')===ids.slice().sort().join('|')&&combo===ids.join(' + ')&&titles.length===ids.length&&titles.every(Boolean),'INVALID_A1');
+  }
+  const units=approved?ids.map((id,i)=>({key:'APPROVED|CARTRIDGE:'+id,label:titles[i]})):
+   ids.length&&namespace.startsWith('PUBLIC:')?ids.map((id,i)=>({key:namespace+'|SHEET:'+id,label:titles[i]||('sheet '+id)})):[];
   return {
    eventId,date,mode,teamSize,grade:grade?grade+'학년':'기타',subject,publisher,
    combination:combo,units,unresolvedUnits:units.length===0

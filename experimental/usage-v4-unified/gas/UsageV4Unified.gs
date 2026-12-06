@@ -535,7 +535,7 @@ function getPublicUsageStatisticsV4(){
   cache.put(key,String(n+1),120);
   const view=HOJA_USAGE_V4_PUBLIC.publicView(hojaV4uComputePublic_(now),
    {generatedAt,ageSeconds:0,maxAgeSeconds:HOJA_V4U_LIMITS_.freshSeconds,
-    approvedTitles:new Map(hojaApprovedActive_().entries.map(e=>[e.cartridgeId,e.title]))});
+    approvedTitles:new Map(hojaApprovedActive_().entries.map(e=>[e.cartridgeId,hojaUsageApprovedPublicLabel_(e)]))});
   const json=JSON.stringify(view);
   cache.put(HOJA_V4U_CACHE_FRESH_,json,HOJA_V4U_LIMITS_.freshSeconds);
   cache.put(HOJA_V4U_CACHE_GOOD_,json,HOJA_V4U_LIMITS_.staleSeconds);
