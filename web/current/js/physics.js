@@ -111,8 +111,12 @@ window.HOJA_CREATE_PHYSICS = function (TILE) {
     if(!scene.hojaIsSitting&&(jumpPressed||jumpBuffered)&&scene.coyoteMs>0&&!scene.strongStomp&&!scene._jumpConsumedAirborne){
       scene.jumpBufferAt=-1e9;
       scene._jumpConsumedAirborne=true;
-      const ratio=Math.min(1,Math.abs(b.velocity.x)/P_CFG.runTop);
-      const H=P_CFG.jumpHeight*(1+P_CFG.runJumpBonus*ratio);
+      // Walking and standing share the base jump; only actual speed above the
+      // walking cap increases the launch, up to the original full-speed height.
+      const ratio=Math.max(0,Math.min(1,(Math.abs(b.velocity.x)-P_CFG.walkTop)/(P_CFG.runTop-P_CFG.walkTop)));
+      // The physics step samples a slightly lower apex than the ballistic target.
+      const baseHeight=134;
+      const H=baseHeight+(P_CFG.jumpHeight*(1+P_CFG.runJumpBonus)-baseHeight)*ratio;
       b.setVelocityY(-Math.sqrt(2*P_CFG.gravityUp*H));
       scene.coyoteMs=0;scene.jumpCut=false;
       scene.emitDust(scene.playerBody.x,b.bottom,4,24);

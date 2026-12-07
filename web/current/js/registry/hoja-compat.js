@@ -42,6 +42,10 @@
   // Features added after 6101 (D-2+). essential=false marks decoration that an
   // older engine may skip; essential features raise schemaVersion.
   const FEATURES=Object.freeze({
+    'terrain:recovery_tile':Object.freeze({since:6104,essential:true,label:'정본 지형 타일',match:o=>o?.type==='asset'&&typeof o.assetPath==='string'&&o.assetPath.startsWith('recovery:t01/terrain/')}),
+    'pickup:coin':Object.freeze({since:6103,essential:true,label:'코인 수집',objectType:'coin'}),
+    'pickup:fruit':Object.freeze({since:6103,essential:true,label:'과일 수집',objectType:'fruit'}),
+    'spring:strength':Object.freeze({since:6103,essential:true,label:'스프링 강도',match:o=>o?.type==='spring'&&o.springStrength!==undefined&&o.springStrength!=='normal'}),
     'prop:spike_direction':Object.freeze({since:6102,essential:true,label:'가시 방향(천장·벽 설치)',
       match:(o)=>isSpike(o)&&o.spikeDirection!==undefined&&o.spikeDirection!=='up'})
   });
@@ -97,6 +101,7 @@
     for(const [,o] of objectsOf(p)){
       if(!o||typeof o.type!=='string')continue;
       if(!objectTypes.includes(o.type))unknownTypes[o.type]=(unknownTypes[o.type]||0)+1;
+      else if(o.type==='spring'&&o.springStrength!==undefined&&!['weak','normal','strong'].includes(o.springStrength))errors.push(`스프링 강도 오류: ${String(o.springStrength)}`);
       else if(isSpike(o)&&o.spikeDirection!==undefined&&!SPIKE_DIRECTIONS.includes(o.spikeDirection))errors.push(`가시 방향 값 오류: ${String(o.spikeDirection)}`);
       else if(o.type==='gimmick'&&o.gimmick&&typeof o.gimmick.kind==='string'&&!gimmickKinds.includes(o.gimmick.kind))unknownKinds[o.gimmick.kind]=(unknownKinds[o.gimmick.kind]||0)+1;
     }

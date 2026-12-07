@@ -185,6 +185,7 @@ window.HOJA_CREATE_HUD=function(state){
 
     setDom('domQuiz',state.makerMode?'MAKER':`${String(state.run.found).padStart(2,'0')}/${state.totalQuestions}`);
     setDom('domFlower',`${scene.flowersGot||0}/${state.flowerCount}`);
+    setDom('domSpecialGauge',`${Math.max(0,Math.min(100,Number(state.run.specialGauge)||0))}%`);
     setDom('domTime',String(sec).padStart(3,'0'));
     document.getElementById('scoreHud')?.classList.toggle('timeLow',sec<=30);
   }

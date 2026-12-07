@@ -54,6 +54,20 @@
     if(!scene.load.isLoading())scene.load.start();
   }
 
+  // One shared calculation keeps Maker's preview aligned with the game.
+  // Coordinates are engine pixels; arrays have the engine's existing shape.
+  function goalHouseFlipped(x,y,solids,enemies){
+    const overlap=(left,right)=>{
+      const platformArea=solids.filter(s=>s.kind!=='ground').reduce((n,s)=>{
+        const w=Math.max(0,Math.min(right,s.x+s.w)-Math.max(left,s.x));
+        const h=Math.max(0,Math.min(y-48,s.y+s.h)-Math.max(y-192,s.y));return n+w*h;
+      },0);
+      const enemyCount=enemies.filter(e=>e.x>=left&&e.x<right&&e.y>=y-224&&e.y<y-48).length;
+      return platformArea+enemyCount*100000;
+    };
+    return overlap(x-160,x+64)<overlap(x-64,x+160);
+  }
+
   function goalHouse(scene,image,theme){
     stats.requested++;
     const e=themeEntry('goal','common:c07/house/',theme);
@@ -72,5 +86,5 @@
     return true;
   }
 
-  root.HOJA_THEME_DECOR=Object.freeze({goalHouse,themeEntry,stats:()=>({...stats}),requests:()=>requests.map((r)=>({...r}))});
+  root.HOJA_THEME_DECOR=Object.freeze({goalHouse,goalHouseFlipped,themeEntry,stats:()=>({...stats}),requests:()=>requests.map((r)=>({...r}))});
 })(typeof window!=='undefined'?window:globalThis);

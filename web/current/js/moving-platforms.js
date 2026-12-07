@@ -28,7 +28,37 @@ window.HOJA_CREATE_MOVING_PLATFORMS = function ({TILE, HOJA_MAKER_IMAGES, hojaV2
       if(!scene.anims.exists('hojaRisePlatformOn'))scene.anims.create({key:'hojaRisePlatformOn',frames:scene.anims.generateFrameNumbers('hojaRisePlatform',{start:0,end:3}),frameRate:8,repeat:-1});
     }
     scene.movingPlatforms=[];
+    const authoredPlatforms=scene.movingPlatforms;
     scene.movingPlatformGroup=scene.physics.add.group({allowGravity:false,immovable:true});
+
+    // C03 approved Maker platform artwork: visual swap only. Keep the existing
+    // 8px physics bodies, movement state, waypoints and existing-stage art.
+    const assets=window.HOJA_ASSETS,decor=window.HOJA_THEME_DECOR;
+    const entry=HOJA_MAKER_MODE&&STAGE.makerThemeId!=='industrial'&&decor?.themeEntry('terrain','common:c03/platform/',STAGE.theme);
+    const url=entry&&assets?.url(entry.id),canonicalKey=entry&&'hojaC03Platform:'+entry.id;
+    function useCanonical(){
+      if(!canonicalKey||scene.movingPlatforms!==authoredPlatforms||!scene.sys?.isActive()||!scene.textures.exists(canonicalKey))return;
+      const texture=scene.textures.get(canonicalKey);
+      for(let i=0;i<4;i++){const name=['single','left','mid','right'][i],r=assets.frameRect(entry.id,i);if(!r)return;if(!texture.has(name))texture.add(name,0,r.x,r.y,r.w,r.h)}
+      for(const platform of scene.movingPlatforms){
+        if(!platform.bodyObj?.active||!platform.tiles?.every(t=>t.makerArt))continue;
+        for(const tile of platform.tiles)tile.image.destroy();
+        const width=platform.cfg.w,count=Math.ceil(width/16),tiles=[];
+        for(let i=0;i<count;i++){
+          const offsetX=i*16,remaining=Math.min(16,width-offsetX),name=count===1?'single':i===0?'left':i===count-1?'right':'mid';
+          const image=scene.add.image(platform.bodyObj.x-width/2+offsetX,platform.bodyObj.y-platform.cfg.h/2,canonicalKey,name).setOrigin(0,0).setDepth(4);
+          image.__hojaPlatformAsset=entry.id;if(remaining<16)image.setCrop(0,0,remaining,16);
+          tiles.push({image,makerArt:true,offsetX,offsetY:0});
+        }
+        platform.tiles=tiles;
+      }
+    }
+    function scheduleCanonical(){
+      if(!url||!canonicalKey)return;
+      if(scene.textures.exists(canonicalKey)){useCanonical();return}
+      scene.load.once('filecomplete-image-'+canonicalKey,()=>{if(scene.sys?.isActive())useCanonical()});
+      scene.load.image(canonicalKey,url);if(!scene.load.isLoading())scene.load.start();
+    }
 
     MOVING_PLATFORMS.forEach((cfg,index)=>{
       const bodyObj=scene.add.rectangle(cfg.x+cfg.w/2,cfg.y+cfg.h/2,cfg.w,cfg.h,0xffffff,0);
@@ -102,6 +132,7 @@ window.HOJA_CREATE_MOVING_PLATFORMS = function ({TILE, HOJA_MAKER_IMAGES, hojaV2
         cfg,bodyObj,tiles,dir:index%2? -1:1
       });
     });
+    scheduleCanonical();
   }
 
   function updateMovingPlatforms(scene){

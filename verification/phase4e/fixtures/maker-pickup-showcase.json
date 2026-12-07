@@ -1,0 +1,351 @@
+{
+  "format": "HOJA_MAKER_PROJECT",
+  "schemaVersion": 6103,
+  "requiredFeatures": [
+    "pickup:coin",
+    "pickup:fruit",
+    "spring:strength"
+  ],
+  "title": "코인·과일·스프링 통합 시험",
+  "maps": [
+    {
+      "id": "pickup_showcase",
+      "name": "배치와 수집 시험",
+      "theme": "grassland",
+      "width": 128,
+      "height": 32,
+      "spawn": {
+        "x": 5,
+        "y": 24
+      },
+      "terrain": [
+        {
+          "id": "floor",
+          "kind": "ground",
+          "x": 0,
+          "y": 24,
+          "w": 128,
+          "h": 8
+        }
+      ],
+      "objects": [
+        {
+          "id": "coin_001",
+          "type": "coin",
+          "x": 9,
+          "y": 21,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_002",
+          "type": "coin",
+          "x": 11,
+          "y": 21,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_003",
+          "type": "coin",
+          "x": 13,
+          "y": 21,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_004",
+          "type": "coin",
+          "x": 15,
+          "y": 21,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_005",
+          "type": "coin",
+          "x": 17,
+          "y": 21,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_006",
+          "type": "coin",
+          "x": 21,
+          "y": 22,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_007",
+          "type": "coin",
+          "x": 23,
+          "y": 21,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_008",
+          "type": "coin",
+          "x": 25,
+          "y": 20,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_009",
+          "type": "coin",
+          "x": 27,
+          "y": 19,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_010",
+          "type": "coin",
+          "x": 29,
+          "y": 18,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_011",
+          "type": "coin",
+          "x": 33,
+          "y": 21,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_012",
+          "type": "coin",
+          "x": 35,
+          "y": 18,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_013",
+          "type": "coin",
+          "x": 37,
+          "y": 17,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_014",
+          "type": "coin",
+          "x": 39,
+          "y": 16,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_015",
+          "type": "coin",
+          "x": 41,
+          "y": 17,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_016",
+          "type": "coin",
+          "x": 43,
+          "y": 18,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_017",
+          "type": "coin",
+          "x": 45,
+          "y": 21,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_018",
+          "type": "coin",
+          "x": 58,
+          "y": 18,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_019",
+          "type": "coin",
+          "x": 57,
+          "y": 20,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_020",
+          "type": "coin",
+          "x": 56,
+          "y": 21,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_021",
+          "type": "coin",
+          "x": 54,
+          "y": 22,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_022",
+          "type": "coin",
+          "x": 52,
+          "y": 21,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_023",
+          "type": "coin",
+          "x": 51,
+          "y": 20,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_024",
+          "type": "coin",
+          "x": 50,
+          "y": 18,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_025",
+          "type": "coin",
+          "x": 51,
+          "y": 16,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_026",
+          "type": "coin",
+          "x": 52,
+          "y": 15,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_027",
+          "type": "coin",
+          "x": 54,
+          "y": 14,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_028",
+          "type": "coin",
+          "x": 56,
+          "y": 15,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_029",
+          "type": "coin",
+          "x": 57,
+          "y": 16,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_030",
+          "type": "coin",
+          "x": 62,
+          "y": 20,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_031",
+          "type": "coin",
+          "x": 63,
+          "y": 19,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_032",
+          "type": "coin",
+          "x": 64,
+          "y": 19,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_033",
+          "type": "coin",
+          "x": 65,
+          "y": 20,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "coin_034",
+          "type": "coin",
+          "x": 66,
+          "y": 21,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "fruit_1",
+          "type": "fruit",
+          "x": 70,
+          "y": 22,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "fruit_2",
+          "type": "fruit",
+          "x": 74,
+          "y": 22,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "spring_weak",
+          "type": "spring",
+          "x": 83,
+          "y": 23,
+          "w": 2,
+          "h": 1,
+          "springStrength": "weak"
+        },
+        {
+          "id": "spring_normal",
+          "type": "spring",
+          "x": 91,
+          "y": 23,
+          "w": 2,
+          "h": 1,
+          "springStrength": "normal"
+        },
+        {
+          "id": "spring_strong",
+          "type": "spring",
+          "x": 99,
+          "y": 23,
+          "w": 2,
+          "h": 1,
+          "springStrength": "strong"
+        }
+      ],
+      "events": []
+    }
+  ]
+}

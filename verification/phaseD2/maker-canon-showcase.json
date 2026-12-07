@@ -1,0 +1,360 @@
+{
+  "format": "HOJA_MAKER_PROJECT",
+  "schemaVersion": 6103,
+  "requiredFeatures": [
+    "pickup:coin",
+    "pickup:fruit",
+    "spring:strength"
+  ],
+  "title": "테마별 정본 연동 확인용",
+  "maps": [
+    {
+      "id": "sample_grassland",
+      "name": "포레스트 · 정본 확인",
+      "theme": "grassland",
+      "width": 128,
+      "height": 32,
+      "spawn": {
+        "x": 5,
+        "y": 24
+      },
+      "terrain": [
+        {
+          "id": "floor_grassland",
+          "kind": "ground",
+          "x": 0,
+          "y": 24,
+          "w": 128,
+          "h": 8
+        }
+      ],
+      "objects": [
+        {
+          "id": "coin_grassland",
+          "type": "coin",
+          "x": 9,
+          "y": 22,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "fruit_grassland",
+          "type": "fruit",
+          "x": 12,
+          "y": 22,
+          "w": 2,
+          "h": 2
+        },
+        {
+          "id": "goal_grassland",
+          "type": "maker_goal",
+          "x": 45,
+          "y": 20,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "sample_autumn",
+      "name": "가을숲 · 정본 확인",
+      "theme": "autumn",
+      "width": 128,
+      "height": 32,
+      "spawn": {
+        "x": 5,
+        "y": 24
+      },
+      "terrain": [
+        {
+          "id": "floor_autumn",
+          "kind": "ground",
+          "x": 0,
+          "y": 24,
+          "w": 128,
+          "h": 8
+        }
+      ],
+      "objects": [
+        {
+          "id": "coin_autumn",
+          "type": "coin",
+          "x": 9,
+          "y": 22,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "fruit_autumn",
+          "type": "fruit",
+          "x": 12,
+          "y": 22,
+          "w": 2,
+          "h": 2
+        },
+        {
+          "id": "goal_autumn",
+          "type": "maker_goal",
+          "x": 45,
+          "y": 20,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "sample_tropics",
+      "name": "열대 · 정본 확인",
+      "theme": "tropics",
+      "width": 128,
+      "height": 32,
+      "spawn": {
+        "x": 5,
+        "y": 24
+      },
+      "terrain": [
+        {
+          "id": "floor_tropics",
+          "kind": "ground",
+          "x": 0,
+          "y": 24,
+          "w": 128,
+          "h": 8
+        }
+      ],
+      "objects": [
+        {
+          "id": "coin_tropics",
+          "type": "coin",
+          "x": 9,
+          "y": 22,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "fruit_tropics",
+          "type": "fruit",
+          "x": 12,
+          "y": 22,
+          "w": 2,
+          "h": 2
+        },
+        {
+          "id": "goal_tropics",
+          "type": "maker_goal",
+          "x": 45,
+          "y": 20,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "sample_winter",
+      "name": "겨울 · 정본 확인",
+      "theme": "winter",
+      "width": 128,
+      "height": 32,
+      "spawn": {
+        "x": 5,
+        "y": 24
+      },
+      "terrain": [
+        {
+          "id": "floor_winter",
+          "kind": "ground",
+          "x": 0,
+          "y": 24,
+          "w": 128,
+          "h": 8
+        }
+      ],
+      "objects": [
+        {
+          "id": "coin_winter",
+          "type": "coin",
+          "x": 9,
+          "y": 22,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "fruit_winter",
+          "type": "fruit",
+          "x": 12,
+          "y": 22,
+          "w": 2,
+          "h": 2
+        },
+        {
+          "id": "goal_winter",
+          "type": "maker_goal",
+          "x": 45,
+          "y": 20,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "sample_cave",
+      "name": "지하 · 정본 확인",
+      "theme": "cave",
+      "width": 128,
+      "height": 32,
+      "spawn": {
+        "x": 5,
+        "y": 24
+      },
+      "terrain": [
+        {
+          "id": "floor_cave",
+          "kind": "ground",
+          "x": 0,
+          "y": 24,
+          "w": 128,
+          "h": 8
+        }
+      ],
+      "objects": [
+        {
+          "id": "coin_cave",
+          "type": "coin",
+          "x": 9,
+          "y": 22,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "id": "fruit_cave",
+          "type": "fruit",
+          "x": 12,
+          "y": 22,
+          "w": 2,
+          "h": 2
+        },
+        {
+          "id": "goal_cave",
+          "type": "maker_goal",
+          "x": 45,
+          "y": 20,
+          "w": 4,
+          "h": 4
+        },
+        {
+          "id": "cave_decor_0",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/rock-small",
+          "x": 15,
+          "y": 23,
+          "w": 1,
+          "h": 1,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_1",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/rock-pile",
+          "x": 18,
+          "y": 23,
+          "w": 2,
+          "h": 1,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_2",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/stalagmite-small",
+          "x": 21,
+          "y": 22,
+          "w": 1,
+          "h": 2,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_3",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/stalagmite-cluster",
+          "x": 24,
+          "y": 21,
+          "w": 2,
+          "h": 3,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_4",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/stalactite-small",
+          "x": 27,
+          "y": 22,
+          "w": 1,
+          "h": 2,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_5",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/stalactite-cluster",
+          "x": 30,
+          "y": 21,
+          "w": 2,
+          "h": 3,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_6",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/crystal-small",
+          "x": 33,
+          "y": 23,
+          "w": 1,
+          "h": 1,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_7",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/crystal-cluster",
+          "x": 36,
+          "y": 22,
+          "w": 2,
+          "h": 2,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        },
+        {
+          "id": "cave_decor_8",
+          "type": "asset",
+          "assetPath": "recovery:t04-cave/cave-mushrooms",
+          "x": 39,
+          "y": 23,
+          "w": 1,
+          "h": 1,
+          "collision": "pass",
+          "animationFps": 0,
+          "opacity": 1
+        }
+      ],
+      "events": []
+    }
+  ]
+}
