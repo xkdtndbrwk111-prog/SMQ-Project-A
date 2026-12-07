@@ -89,6 +89,14 @@
    "basis": "K1 + scene manifest licence: check redistribution rights before final integration"
   },
   {
+   "id": "recovery-20261205",
+   "match": ["restricted/themes/hoja_theme_recovery_20261205/**"],
+   "class": "unknown",
+   "source": "HOJA environment graphics recovered 2026-12-05 (T01 terrain v0.2, T02 cave/underwater v0.4, T04 cave decoration v0.5, T04 underwater decoration v0.3); PNG bytes extracted from the review HTML, original ZIP unavailable; manifest license_status: source_license_review_required",
+   "distribution": "restricted_local",
+   "basis": "Supervisor 2026-12-05: keep restricted_local until the source licence is confirmed (manifest distribution restricted_local)"
+  },
+  {
    "id": "third-party-zips",
    "match": ["restricted/industrial/*.zip"],
    "class": "third-party-restricted",
