@@ -17,6 +17,9 @@ export function loadRuntime(registrySource) {
   vm.createContext(ctx);
   for (const f of ['js/gimmicks/model.js', 'js/enemies/system.js', ...fs.readdirSync(path.join(web, 'js/enemies')).filter((f) => f !== 'system.js').sort().map((f) => 'js/enemies/' + f)])
     vm.runInContext(fs.readFileSync(path.join(web, f), 'utf8'), ctx, { filename: f });
+  // Asset registry first: skins backed by approved HOJA graphics ('factory:*')
+  // resolve their files through window.HOJA_ASSETS, exactly as in the game.
+  vm.runInContext(fs.readFileSync(path.join(web, 'js/registry/hoja-assets.js'), 'utf8'), ctx, { filename: 'hoja-assets.js' });
   vm.runInContext(registrySource ?? fs.readFileSync(path.join(web, 'js/registry/hoja-registry.js'), 'utf8'), ctx, { filename: 'hoja-registry.js' });
   return ctx.window;
 }
@@ -52,15 +55,52 @@ export function checkRegistry({ registrySource, makerSource, arcadeSource } = {}
   // Themes: engine base exists in themes.js.
   const themesSrc = fs.readFileSync(path.join(web, 'js/world/themes.js'), 'utf8');
   for (const [id, t] of Object.entries(REG.themes)) if (t.engine !== 'cave' && !new RegExp(`\\n\\s+${t.engine}:\\{`).test(themesSrc)) errors.push(`theme ${id}: engine theme ${t.engine} not in themes.js`);
-  // Industrial: every logical ID resolves to a decoded PNG in the audited pack.
+  // Industrial theme ids are checked by their source (pack), never by theme:
+  //  - third-party pack ids (decor stamps, and skin files while a skin still
+  //    uses that pack) -> every logical ID resolves to a decoded 16x16 PNG in
+  //    the audited third-party pack (unchanged check);
+  //  - asset-registry ids (approved HOJA factory v0.39 skin) -> the entry exists
+  //    in the asset registry, belongs to the skin's pack, stays restricted while
+  //    that pack is not release-approved, and has the size its role requires
+  //    (ground sheet = GROUND_ATLAS, platform piece = one tile, background
+  //    layers = one shared size).
   const indFiles = new Map(Object.entries(industrial.entries).flatMap(([pack, files]) => files.map((f) => [pack + '/' + f.name, f])));
-  const sk = REG.themes.industrial.skin, ids = new Set(REG.industrialDecor.map((d) => d.id));
-  for (const set of sk.terrainSets) REG.skinIds(REG.skinFiles(sk, set)).forEach((x) => ids.add(x));
+  const sk = REG.themes.industrial.skin, ids = new Set(REG.industrialDecor.map((d) => d.id)), roles = new Map();
+  const role = (id, r) => { if (!roles.has(id)) roles.set(id, new Set()); roles.get(id).add(r); };
+  for (const set of sk.terrainSets) {
+    const files = REG.skinFiles(sk, set);
+    REG.skinIds(files).forEach((x) => ids.add(x));
+    if (files.groundSheet) role(files.groundSheet, 'ground');
+    for (const id of Object.values(files.platform)) role(id, 'platform');
+    for (const l of files.backgroundLayers) role(l.id, 'background');
+    if (files.background) role(files.background, 'background');
+  }
+  const A = w.HOJA_ASSETS, skinPack = REG.packs[sk.pack], bgSizes = new Set();
+  let thirdParty = 0, assetRegistry = 0;
   for (const id of ids) {
-    const t = REG.textureFor(id), f = t && indFiles.get(t.path);
+    // Source is decided by the id's namespace, so a missing asset-registry
+    // entry is reported as such and never re-checked as a third-party file.
+    const t = REG.textureFor(id), ns = id.slice(0, id.indexOf(':'));
+    if (REG.packs[ns]?.assetRegistry || (t && t.source === 'asset_registry')) {
+      assetRegistry++;
+      const e = A.get(id), v = e && e.variants[e.defaultVariant], size = v && v.size, rs = roles.get(id) || new Set();
+      if (!e || !v || !v.src) { errors.push(`industrial ${id}: not in the asset registry`); continue; }
+      if (!t || t.pack !== sk.pack || e.pack !== sk.pack) errors.push(`industrial ${id}: asset pack ${e.pack} is not the skin pack ${sk.pack}`);
+      if (!skinPack || !skinPack.assetRegistry) errors.push(`industrial ${id}: skin pack ${sk.pack} is not an asset-registry pack`);
+      if (skinPack && skinPack.releaseApproved !== true && (!t?.restricted || e.license.distribution !== 'restricted_local')) errors.push(`industrial ${id}: pack ${sk.pack} is not release-approved but the asset is not restricted_local (${e.license.distribution})`);
+      if (!Array.isArray(size)) { errors.push(`industrial ${id}: no size in the asset registry`); continue; }
+      if (!rs.size) errors.push(`industrial ${id}: asset-registry id outside the skin`);
+      if (rs.has('ground') && (size[0] !== REG.GROUND_ATLAS.width || size[1] !== REG.GROUND_ATLAS.height)) errors.push(`industrial ${id}: ground sheet ${size.join('x')} is not ${REG.GROUND_ATLAS.width}x${REG.GROUND_ATLAS.height}`);
+      if (rs.has('platform') && (size[0] !== REG.GROUND_ATLAS.tile || size[1] !== REG.GROUND_ATLAS.tile)) errors.push(`industrial ${id}: platform piece ${size.join('x')} is not ${REG.GROUND_ATLAS.tile}x${REG.GROUND_ATLAS.tile}`);
+      if (rs.has('background')) { if (e.kind !== 'background') errors.push(`industrial ${id}: background layer has kind ${e.kind}`); bgSizes.add(size.join('x')); }
+      continue;
+    }
+    thirdParty++;
+    const f = t && indFiles.get(t.path);
     if (!f) errors.push(`industrial ${id}: no file ${t?.path} in audited pack`);
     else if (f.decodeError || f.width !== 16 || f.height !== 16) errors.push(`industrial ${id}: not a decodable 16x16 PNG`);
   }
+  if (bgSizes.size > 1) errors.push(`industrial skin: background layers differ in size (${[...bgSizes].join(', ')})`);
   // Pending content points at registered canonical assets.
   for (const [id, p] of Object.entries(REG.pending)) if (p.asset && ![...canon.keys()].some((k) => k === p.asset || k.startsWith(p.asset + '/'))) errors.push(`pending ${id}: asset ${p.asset} not in canonical graphics`);
   // No duplicated definitions left in the consumers.
@@ -71,7 +111,7 @@ export function checkRegistry({ registrySource, makerSource, arcadeSource } = {}
   if (/\[\['grassland','초원'\]/.test(maker)) errors.push('Maker: hardcoded theme select');
   if (!/<script src="js\/registry\/hoja-registry\.js"><\/script>/.test(arcade)) errors.push('Game: registry script not loaded');
   if (!/<script src="js\/registry\/hoja-registry\.js"><\/script>/.test(maker)) errors.push('Maker: registry script not loaded');
-  return { errors, links, counts: { themes: Object.keys(REG.themes).length, enemies: Object.keys(REG.enemies).length, gimmicks: Object.keys(REG.gimmicks).length, pending: Object.keys(REG.pending).length, industrialIds: ids.size } };
+  return { errors, links, counts: { themes: Object.keys(REG.themes).length, enemies: Object.keys(REG.enemies).length, gimmicks: Object.keys(REG.gimmicks).length, pending: Object.keys(REG.pending).length, industrialIds: ids.size, industrialThirdPartyIds: thirdParty, industrialAssetRegistryIds: assetRegistry } };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
