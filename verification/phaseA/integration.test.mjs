@@ -45,9 +45,17 @@ async function open(dir) {
   return { p, context, errors, close };
 }
 const canvasBox = (p) => p.locator('#cv').boundingBox();
+// The Maker board can be taller than the viewport (palette layout, 9da41d1), so
+// clicking a palette card low in the catalog scrolls the page. Like a user, bring
+// the tile into view first; then the point must lie on the canvas AND on screen
+// (the earlier check missed negative coordinates and clicked off-screen).
 async function clickTile(p, x, y) {
-  const b = await canvasBox(p), z = await p.evaluate(() => zoom), px = b.x + (x * 16 + 8) * z, py = b.y + (y * 16 + 8) * z;
-  assert.ok(px < b.x + b.width && py < b.y + b.height, `tile ${x},${y} is outside the visible canvas`);
+  const z = await p.evaluate(() => zoom), at = (b) => [b.x + (x * 16 + 8) * z, b.y + (y * 16 + 8) * z];
+  const vp = p.viewportSize();
+  let b = await canvasBox(p), [px, py] = at(b);
+  if (py < 0 || py >= vp.height || px < 0 || px >= vp.width) { await p.evaluate(([dx, dy]) => window.scrollBy(dx, dy), [px < 0 || px >= vp.width ? px - vp.width / 2 : 0, py - vp.height / 2]); b = await canvasBox(p); [px, py] = at(b); }
+  assert.ok(px >= b.x && px < b.x + b.width && py >= b.y && py < b.y + b.height, `tile ${x},${y} is outside the canvas`);
+  assert.ok(px >= 0 && px < vp.width && py >= 0 && py < vp.height, `tile ${x},${y} is not on screen`);
   await p.mouse.click(px, py);
 }
 async function save(p) {
@@ -59,10 +67,15 @@ async function load(p, project) {
   await p.waitForFunction((t) => project.title === t, project.title);
 }
 async function play(p, predicate, arg) {
+  const statusBefore = await p.evaluate(() => document.getElementById('status').textContent);
   const [game] = await Promise.all([p.waitForEvent('popup'), p.locator('#play').click()]);
   const gameErrors = [];
   game.on('pageerror', (e) => gameErrors.push(e.message));
-  await game.waitForFunction(predicate, arg, { timeout: 40000 });
+  // A map the game refuses never reaches the predicate: report the Maker's
+  // refusal message at once instead of waiting out the 40 s limit.
+  const refused = p.waitForFunction((before) => { const t = document.getElementById('status').textContent; return t !== before && /불러오기 실패/.test(t); }, statusBefore, { timeout: 40000 })
+    .then(async () => { throw Error('game refused the map: ' + await p.locator('#status').innerText()); }, () => {});
+  await Promise.race([game.waitForFunction(predicate, arg, { timeout: 40000 }), refused]);
   return { game, gameErrors };
 }
 
@@ -75,7 +88,7 @@ test('A-4 general path: registry -> palette -> place -> save -> load -> play -> 
     await p.getByRole('button', { name: '적', exact: true }).click();
     const enemyCards = await p.locator('#catalog .asset-card[data-type="enemy"]').allInnerTexts();
     assert.deepEqual(enemyCards.map((t) => t.trim()), ['JUMPY', 'OWL', 'HERMIE', 'ROACH', 'BLANKEY', 'BALLOONEY', 'MARTIAN', 'ROBOT', 'CIRCUIT']);
-    for (const tab of ['지형', '장치', '적']) {
+    for (const tab of ['지형', '장식', '장치', '적']) {
       await p.getByRole('button', { name: tab, exact: true }).click();
       const names = (await p.locator('#catalog').innerText()).toLowerCase();
       for (const bad of ['grizzly', 'penguin', '변신 아이템', 'push', 'crab']) assert.ok(!names.includes(bad), `${tab} palette must not offer ${bad}`);
@@ -84,8 +97,10 @@ test('A-4 general path: registry -> palette -> place -> save -> load -> play -> 
     const opt = p.locator('#mt option[value="industrial"]');
     assert.equal(await opt.isDisabled(), true);
     assert.match(await opt.innerText(), /에셋 미설치/);
-    // Approved palette tabs are unchanged where the restricted pack is absent.
-    assert.deepEqual(await p.locator('#paletteTabs button').allInnerTexts(), ['지형', '장치', '적']);
+    // Approved palette tabs where the restricted pack is absent. Premise updated
+    // 2026-12-08 (supervisor directive): Maker added the '장식' (decoration) tab
+    // (recovered cave decorations, 8f63e49); no factory tab outside factory maps.
+    assert.deepEqual(await p.locator('#paletteTabs button').allInnerTexts(), ['지형', '장식', '장치', '적']);
 
     // Representative elements placed through the real palette and canvas.
     await p.evaluate(() => { const m = map(); m.height = 40; m.spawn = { x: 6, y: 30 }; m.terrain = [{ id: 'floor', x: 0, y: 30, w: 128, h: 10, kind: 'ground' }, { id: 'ledge', x: 40, y: 22, w: 8, h: 2, kind: 'platform' }]; m.objects = []; project.extensionProbe = { keep: [1, 2, 3] }; m.unknownMapField = 'keep-me'; refresh(); });
@@ -148,7 +163,11 @@ test('A-4 underwater map: submerged floor, rock and walls use the shared autotil
   const { p, errors, close } = await open('dist-current-test');
   try {
     await p.evaluate(() => {
-      const m = map(); m.height = 40; m.hojaGroundStyle = 'seasonal'; m.spawn = { x: 4, y: 20 };
+      // Spawn on the submerged floor (2026-12-08): the approved Maker bottom rule
+      // puts the lowest boundary 3 tiles below the ground under the spawn, so a
+      // spawn on the bank (anchor Y 20 -> boundary 23) made the 12-tile-deep pool
+      // invalid and the game refused the map. Terrain and pool are unchanged.
+      const m = map(); m.height = 40; m.hojaGroundStyle = 'seasonal'; m.spawn = { x: 12, y: 33 };
       m.terrain = [
         { id: 'bankL', x: 0, y: 20, w: 10, h: 20, kind: 'ground' }, { id: 'floor', x: 10, y: 34, w: 30, h: 6, kind: 'ground' },
         { id: 'rock', x: 20, y: 30, w: 4, h: 4, kind: 'ground' }, { id: 'step', x: 30, y: 32, w: 3, h: 2, kind: 'ground' },
@@ -214,18 +233,20 @@ test('A-4 industrial path (local restricted build): pack -> registry -> Maker ->
   const { p, errors, close } = await open('dist-current-restricted');
   fs.mkdirSync(restrictedShots, { recursive: true });
   try {
-    await p.getByRole('button', { name: '공장', exact: true }).click();
-    const decorCount = await p.evaluate(() => REG.industrialDecor.length);
-    await p.waitForFunction((n) => document.querySelectorAll('#catalog .asset-card[data-type="asset"]').length === n, decorCount);
+    // Premise updated 2026-12-08 (supervisor directive): the Maker factory
+    // palette is factory-only and empty until approved factory parts exist
+    // (9da41d1): no '공장' tab on other themes, no third-party stamps, and no
+    // terrain-set selector. Terrain set and decor stamps already recorded in a
+    // project are still kept, saved and played; this path now covers them as
+    // project data instead of placing them through the removed palette.
     assert.equal(await p.locator('#mt option[value="industrial"]').isDisabled(), false);
+    assert.equal(await p.getByRole('button', { name: '공장', exact: true }).count(), 0, 'no factory tab outside factory maps');
     await p.evaluate(() => { const m = map(); m.height = 40; m.width = 96; m.spawn = { x: 6, y: 30 }; m.terrain = [{ id: 'floor', x: 0, y: 30, w: 96, h: 10, kind: 'ground' }, { id: 'block', x: 30, y: 24, w: 6, h: 3, kind: 'ground' }, { id: 'ledge', x: 44, y: 22, w: 8, h: 1, kind: 'platform' }]; m.objects = []; refresh(); });
     await p.locator('#mt').selectOption('industrial');
-    await p.locator('#mits').selectOption('rust');
+    assert.equal(await p.locator('#mits').count(), 0, 'no terrain-set selector in the Maker');
     await p.getByRole('button', { name: '공장', exact: true }).click();
-    await p.locator('#catalog .asset-card[title*="industrial:props/toolbox"]').click();
-    await clickTile(p, 12, 29);
-    await p.locator('#catalog .asset-card[title*="industrial:machinery/boiler"]').click();
-    await clickTile(p, 20, 29);
+    assert.equal(await p.locator('#catalog .asset-card').count(), 0, 'factory palette offers no third-party stamps');
+    await p.evaluate(() => { const m = map(); m.industrialTerrainSet = 'rust'; m.objects.push({ id: 'legacy_toolbox', type: 'asset', assetPath: 'industrial:props/toolbox', x: 12, y: 29, w: 1, h: 1 }, { id: 'legacy_boiler', type: 'asset', assetPath: 'industrial:machinery/boiler', x: 20, y: 29, w: 1, h: 1 }); refresh(); });
     await p.getByRole('button', { name: '적', exact: true }).click();
     await p.locator('#catalog .asset-card[data-type="enemy"]', { hasText: 'ROBOT' }).click();
     await clickTile(p, 40, 27);

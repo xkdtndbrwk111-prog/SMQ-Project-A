@@ -55,8 +55,12 @@ test('game: Play Test with an unknown object type plays and reports the warning;
   const st = await game.evaluate(() => window.HOJA_V061_STATUS());
   assert.equal(st.compatWarnings.length, 1); assert.match(st.compatWarnings[0], /future_thing/);
   // Direct engine validation (what a newer Maker could send).
-  const refusal = await game.evaluate((p) => { const q = structuredClone(p); q.schemaVersion = 6103; q.requiredFeatures = ['obj:stalactite']; return window.HOJA_TEST_PROBE.validateProject(q); }, s);
-  assert.match(refusal, /6103/); assert.match(refusal, /obj:stalactite/);
+  // Premise updated 2026-12-08 (supervisor directive): 6103 became the current
+  // schema (coin/fruit/spring strength), so the "newer Maker" case uses an
+  // unsupported version above the engine's current maximum.
+  const { future, refusal } = await game.evaluate((p) => { const future = window.HOJA_COMPAT.SCHEMA_MAX + 1, q = structuredClone(p); q.schemaVersion = future; q.requiredFeatures = ['obj:stalactite']; return { future, refusal: window.HOJA_TEST_PROBE.validateProject(q) }; }, s);
+  assert.ok(future > 6103, 'future version is above the current schema 6103');
+  assert.match(refusal, new RegExp(String(future))); assert.match(refusal, /obj:stalactite/);
   // Existing map still validates exactly as before.
   assert.equal(await game.evaluate((p) => window.HOJA_TEST_PROBE.validateProject(p), s), true);
   assert.deepEqual(errors, []);
