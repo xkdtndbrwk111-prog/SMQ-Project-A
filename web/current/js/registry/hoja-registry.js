@@ -56,39 +56,49 @@ window.HOJA_REGISTRY = (() => {
     cave:      { label: '동굴', engine: 'cave',      status: 'implemented', distribution: 'release' },
     industrial: {
       label: '공장', engine: 'grassland', status: 'local_dev', distribution: 'restricted_local_only',
-      requiresPack: 'industrial',
+      // E-1 (2026-12-05): terrain and background come from the approved HOJA
+      // Factory v0.39 graphics (asset registry pack 'factory', restricted_local,
+      // release licence not yet classified). The third-party interim tiles are
+      // no longer used by this skin (the 'industrial' pack still backs the
+      // Maker "공장 장식" decor stamps below until those are retired).
+      requiresPack: 'factory',
       skin: {
-        // Logical asset IDs only. Which image backs an ID is decided by the
-        // pack's textureSource below, so a future HOJA-made replacement swaps
-        // the source without touching engine, Maker or saved project JSON.
-        pack: 'industrial', sky: '#2d3440',
-        background: 'industrial:background/brick_bg',
+        // Logical asset IDs only (resolved through window.HOJA_ASSETS), so the
+        // engine, Maker and saved project JSON never name a file.
+        pack: 'factory', sky: '#2d3440',
         // HOJA factory materials (IDs are permanent; saved as map.industrialTerrainSet).
+        // Same four IDs and meaning as before E-1: old maps load unchanged.
         terrainSets: ['steel', 'hazard', 'rust', 'girder'],
         terrainSetLabels: { steel: '기본 청회색 철제', hazard: '안전 경고선', rust: '녹슨 철제', girder: '철골 구조' },
         defaultTerrainSet: 'steel',
-        // Interim only (local tests with the restricted pack). A HOJA-made sheet
-        // per material replaces this through groundAtlasId; 'girder' has no
-        // faithful counterpart in the pack ('tech' is a stand-in).
-        interimPackSets: { steel: 'steel', hazard: 'concrete', rust: 'rust', girder: 'tech' },
         // Ground uses the SAME connection system as the seasonal themes
-        // (js/world/ground-autotile.js, GROUND_ATLAS below). A theme supplies a
-        // sheet in that atlas layout, either directly (`groundAtlasId`, the
-        // intended form for a HOJA-made remake) or, for this restricted pack,
-        // composed per set from single tiles (`groundCompose`). The engine and
-        // Maker never depend on the pack's own tile shapes.
-        groundAtlasId: null,
-        groundPieceId: 'industrial:terrain/{set}_{piece}',
-        groundCompose: {
-          '3,1': 'tl', '4,1': 'top', '5,1': 'tr',
-          '3,2': 'left', '4,2': 'center', '4,3': 'center', '4,4': 'center', '4,5': 'center', '5,2': 'right',
-          '3,6': 'bl', '4,6': 'bottom', '5,6': 'br',
-          '3,3': 'center', '5,3': 'center',            // inner corners: not in this pack (gap noted in spec)
-          '6,3': 'top', '2,3': 'top',                  // floor meeting a taller wall
-          '9,3': ['tl', 'bl'], '10,3': ['top', 'bottom'], '12,3': ['top', 'bottom'], '13,3': ['tr', 'br'], '15,3': 'block'
+        // (js/world/ground-autotile.js, GROUND_ATLAS below): one 272x112 sheet
+        // per material in that atlas layout. Collision is unchanged (terrain
+        // rectangles on the 16px grid); only the picture differs.
+        groundAtlasId: 'factory:variant/industrial_ground_{set}',
+        // One-way platform strip: v0.39 left/right end pieces + middle tile.
+        platformIds: {
+          left: 'factory:variant/industrial_platform_{set}_left',
+          mid: 'factory:scene/{set}',
+          right: 'factory:variant/industrial_platform_{set}_right'
         },
-        platformId: 'industrial:platforms/{set}_plat_{piece}',
-        platformPieces: ['left', 'mid', 'right']
+        platformPieces: ['left', 'mid', 'right'],
+        // Parallax background variants (v0.39 scene manifest `backgroundVariants`).
+        // Per-map choice is a later step (no Maker field yet): every map uses
+        // `defaultBackground`. Layer order = far -> near.
+        defaultBackground: 'mixed',
+        backgrounds: {
+          mixed:   { label: '기존 종합 공장', layers: ['factory:scene/parallax_far', 'factory:scene/parallax_machines', 'factory:scene/parallax_supports'] },
+          pipe:    { label: '배관 정비 구역', layers: ['factory:scene/pipe_far', 'factory:scene/pipe_machines', 'factory:scene/pipe_supports'] },
+          power:   { label: '발전 설비 구역', layers: ['factory:scene/power_far', 'factory:scene/power_machines', 'factory:scene/power_supports'] },
+          furnace: { label: '용광로 구역', layers: ['factory:scene/furnace_far', 'factory:scene/furnace_machines', 'factory:scene/furnace_supports'] }
+        },
+        // TEST VALUES — the only place they are written. Horizontal parallax
+        // ratio per layer relative to terrain (terrain = 1.00, i.e. 100%).
+        // Source: Notion 04 (v0.39) test values 15/35/62/100% = scene manifest
+        // controls.parallax. Not a confirmed design value; vertical parallax is
+        // not designed, so layers stay vertically fixed (factor 0).
+        parallaxTest: { status: 'test_value', x: [0.15, 0.35, 0.62], terrain: 1, y: [0, 0, 0] }
       }
     }
   };
@@ -130,6 +140,17 @@ window.HOJA_REGISTRY = (() => {
         factory: { restricted: true, tileSize: 16, path: (local) => 'factory/PNG/native/' + local + '.png' }
       },
       installCommand: 'node tools/restricted/industrial.mjs install <HOJA-GAME-ASSETS>'
+    },
+    // Approved HOJA Factory v0.39. Files, sizes and distribution class are
+    // described by the asset registry (js/registry/hoja-assets.js, pack
+    // 'factory'); ids 'factory:*' resolve through window.HOJA_ASSETS, so this
+    // entry names no files. restricted_local until the release licence check.
+    factory: {
+      label: 'HOJA 공장 그래픽 v0.39 (승인 그래픽 · 출시 라이선스 미분류)',
+      distribution: 'blocked',
+      releaseApproved: false,
+      assetRegistry: true,
+      installCommand: 'node tools/restricted/assets-local.mjs install <HOJA-GAME-ASSETS>'
     }
   };
 
@@ -222,9 +243,12 @@ window.HOJA_REGISTRY = (() => {
   // this file. Release/normal builds never define it (enforced by the build).
   function packInstalled(id) {
     const env = typeof window !== 'undefined' ? window.HOJA_RESTRICTED_LOCAL : null;
-    return !!(env && env[id] && env[id].installed === true && typeof env[id].base === 'string');
+    // Third-party packs sit at the top level of the hook; asset-registry packs
+    // (e.g. 'factory') under `packs` (tools/build_current.mjs restricted hook).
+    const p = env && (packs[id]?.assetRegistry ? env.packs?.[id] : env[id]);
+    return !!(p && p.installed === true && typeof p.base === 'string');
   }
-  function packBase(id) { return packInstalled(id) ? window.HOJA_RESTRICTED_LOCAL[id].base : null; }
+  function packBase(id) { return packInstalled(id) ? (packs[id]?.assetRegistry ? window.HOJA_RESTRICTED_LOCAL.packs[id].base : window.HOJA_RESTRICTED_LOCAL[id].base) : null; }
 
   /** Theme availability for the current environment. */
   function themeState(id) {
@@ -256,27 +280,42 @@ window.HOJA_REGISTRY = (() => {
     if (k < 1) return null;
     const ns = id.slice(0, k), local = id.slice(k + 1);
     const pack = Object.entries(packs).find(([, p]) => p.namespace === ns);
-    if (!pack || !/^[a-z0-9_]+(\/[a-z0-9_]+)*$/.test(local)) return null;
+    if (!/^[a-z0-9_]+(\/[a-z0-9_]+)*$/.test(local)) return null;
+    if (!pack) {
+      // Asset-registry packs (approved HOJA graphics such as 'factory').
+      const A = typeof window !== 'undefined' ? window.HOJA_ASSETS : null;
+      const e = A && packs[ns]?.assetRegistry ? A.get(id) : null;
+      const v = e && e.variants[e.defaultVariant];
+      if (!v || !v.src) return null;
+      return { id, pack: ns, source: 'asset_registry', restricted: e.license.distribution !== 'public_approved', path: v.src.slice(ns.length + 1) };
+    }
     const src = pack[1].textureSources[pack[1].textureSource];
     return { id, pack: pack[0], source: pack[1].textureSource, restricted: !!src.restricted, path: src.path(local) };
   }
   function textureUrl(id) {
-    const t = textureFor(id), base = t && packBase(t.pack);
+    const t = textureFor(id);
+    if (t && t.source === 'asset_registry') return window.HOJA_ASSETS.url(id);
+    const base = t && packBase(t.pack);
     return base ? base.replace(/\/?$/, '/') + t.path.split('/').map(encodeURIComponent).join('/') : null;
   }
-  /** Logical IDs of a skin for one terrain set. */
-  /** Logical IDs of a skin for one terrain set. `ground` = atlas recipe. */
+  /** Logical IDs of a skin for one terrain set. `ground` = atlas recipe
+   *  (composed sheets) or `groundSheet` (one ready-made GROUND_ATLAS sheet);
+   *  `backgroundLayers` = parallax layers far -> near with their factors. */
   function skinFiles(skin, set) {
-    const out = { background: skin.background, ground: [], platform: {} };
+    const out = { background: skin.background || null, backgroundLayers: [], ground: [], platform: {} };
     const packSet = skin.interimPackSets?.[set] || set;
-    const piece = (p) => skin.groundPieceId.replace('{set}', packSet).replace('{piece}', p);
     if (skin.groundAtlasId) out.groundSheet = skin.groundAtlasId.replace('{set}', set);
-    else for (const [cell, v] of Object.entries(skin.groundCompose)) out.ground.push({ cell: cell.split(',').map(Number), top: piece(Array.isArray(v) ? v[0] : v), bottom: piece(Array.isArray(v) ? v[1] : v) });
-    for (const p of skin.platformPieces) out.platform[p] = skin.platformId.replace('{set}', packSet).replace('{piece}', p);
+    else {
+      const piece = (p) => skin.groundPieceId.replace('{set}', packSet).replace('{piece}', p);
+      for (const [cell, v] of Object.entries(skin.groundCompose)) out.ground.push({ cell: cell.split(',').map(Number), top: piece(Array.isArray(v) ? v[0] : v), bottom: piece(Array.isArray(v) ? v[1] : v) });
+    }
+    for (const p of skin.platformPieces) out.platform[p] = (skin.platformIds?.[p] || skin.platformId.replace('{piece}', p)).replace('{set}', packSet);
+    const bg = skin.backgrounds?.[skin.defaultBackground];
+    if (bg) out.backgroundLayers = bg.layers.map((id, i) => ({ id, xFactor: skin.parallaxTest.x[i], yFactor: skin.parallaxTest.y[i] }));
     return out;
   }
   function skinIds(files) {
-    return [...new Set([files.background, files.groundSheet, ...files.ground.flatMap((g) => [g.top, g.bottom]), ...Object.values(files.platform)].filter(Boolean))];
+    return [...new Set([files.background, ...(files.backgroundLayers || []).map((l) => l.id), files.groundSheet, ...files.ground.flatMap((g) => [g.top, g.bottom]), ...Object.values(files.platform)].filter(Boolean))];
   }
   /** Draw a skin's ground sheet in GROUND_ATLAS layout onto a 2D context
    *  (game and Maker share this). Returns the IDs whose image was missing. */
@@ -353,7 +392,13 @@ window.HOJA_REGISTRY = (() => {
       if (!/^[A-H]$/.test(p.phase)) err(`pending ${id}: phase`);
     }
     for (const d of industrialDecor) if (!textureFor(d.id)) err(`decor ${d.id}: unresolvable asset id`);
-    for (const [id, p] of Object.entries(packs)) if (!p.textureSources?.[p.textureSource]) err(`pack ${id}: texture source`);
+    for (const [id, p] of Object.entries(packs)) if (!p.assetRegistry && !p.textureSources?.[p.textureSource]) err(`pack ${id}: texture source`);
+    for (const [id, t] of Object.entries(themes)) {
+      const sk = t.skin;
+      if (!sk?.backgrounds) continue;
+      if (!sk.backgrounds[sk.defaultBackground]) err(`theme ${id}: default background`);
+      for (const [b, v] of Object.entries(sk.backgrounds)) if (v.layers.length !== sk.parallaxTest?.x?.length || v.layers.length !== sk.parallaxTest?.y?.length) err(`theme ${id}: background ${b} parallax factors`);
+    }
     return errors;
   }
 

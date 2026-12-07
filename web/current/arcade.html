@@ -3353,22 +3353,42 @@ class HojaScene extends Phaser.Scene{
     }
   }
 
-  // Registry visual skin (e.g. local-only industrial theme): images come from
-  // HOJA_MAKER_IMAGES, filled only by a restricted local build. Returns false
-  // when the skin is unavailable so the engine theme renders unchanged.
+  // Registry visual skin (local-only factory theme, HOJA Factory v0.39): images
+  // come from HOJA_MAKER_IMAGES, filled only by a restricted local build. A
+  // missing skin image is an error; the engine theme's art is never substituted.
   hojaSkinImage(id){return HOJA_MAKER_IMAGES.get(id)||null;}
   hojaSkinBackground(){
-    const skin=STAGE.makerSkin,img=this.hojaSkinImage(skin.background);
-    if(!img)return false;
+    const skin=STAGE.makerSkin,files=window.HOJA_REGISTRY.skinFiles(skin,skin.terrainSet);
+    const layers=files.backgroundLayers||[];
+    // No automatic fallback to older/engine-theme art: a skin without its
+    // approved background is an error (hojaMakerPreload normally refuses first).
+    const missing=layers.filter(l=>!this.hojaSkinImage(l.id)).map(l=>l.id);
+    if(!layers.length||missing.length)throw new Error('스킨 배경 누락: '+(missing.join(', ')||skin.pack));
     if(this.bgLayers)for(const layer of this.bgLayers)layer.sprite.destroy();
     this.bgLayers=null;
     if(this.hojaSkinBg){this.hojaSkinBg.destroy();this.hojaSkinBg=null;}
-    const key='hojaSkinBg_'+skin.pack;
-    if(!this.textures.exists(key))this.textures.addImage(key,img);
     this.cameras.main.setBackgroundColor(skin.sky);
-    this.hojaSkinBg=this.add.tileSprite(0,0,WORLD_W,STAGE.makerHeight+160,key).setOrigin(0,0).setDepth(-49).setTint(0x9aa3b4);
-    this.hojaSkinBg.__hojaSkin=skin.pack;
-    this.bgLayerScale=1;this.bgBaseY=VIEW_H/2;this.bgInitialScrollY=0;
+    // E-1: approved factory parallax layers (far -> near) through the same
+    // screen-space TileSprite path and update loop as the seasonal themes.
+    // xFactor/yFactor come from the registry skin's marked test values.
+    for(const l of layers){const key='hojaSkinBg_'+l.id;if(!this.textures.exists(key))this.textures.addImage(key,this.hojaSkinImage(l.id));}
+    const srcH=this.hojaSkinImage(layers[0].id).height||288;
+    const zoomReserve=VIEW_H/0.90,verticalReserve=Math.max(96,VIEW_H*0.18);
+    this.bgCoverHeight=Math.ceil(zoomReserve+verticalReserve);
+    this.bgCoverWidth=Math.ceil(VIEW_W/0.90+Math.max(240,VIEW_W*0.22));
+    this.bgLayerScale=this.bgCoverHeight/srcH;
+    this.bgBaseY=VIEW_H/2;
+    this.bgParallaxLimit=Math.max(42,Math.min(72,(this.bgCoverHeight-VIEW_H)*0.28));
+    this.bgInitialScrollY=Math.max(0,(STAGE.makerParallaxAnchorY===null?STAGE.makerSpawnY:STAGE.makerParallaxAnchorY)-VIEW_H*.68);
+    this.bgLayers=layers.map((l,i)=>{
+      const key='hojaSkinBg_'+l.id;
+      const sprite=this.add.tileSprite(VIEW_W*RS/2,VIEW_H*RS/2,this.bgCoverWidth,this.bgCoverHeight,key)
+        .setOrigin(.5,.5).setScrollFactor(0,0).setDepth(-50+i*4).setTileScale(this.bgLayerScale,this.bgLayerScale);
+      sprite.__hojaSkin=skin.pack;sprite.__hojaSkinLayer=l.id;
+      return {sprite,xFactor:l.xFactor,yFactor:l.yFactor,cloudDrift:0,anchorTop:false,key};
+    });
+    this.applyLightBackground();
+    this.lastPaletteBand=-1;
     return true;
   }
   // Ground under a skin uses the shared seasonal autotile (same neighbour
@@ -3387,7 +3407,8 @@ class HojaScene extends Phaser.Scene{
     const skin=STAGE.makerSkin,files=window.HOJA_REGISTRY.skinFiles(skin,skin.terrainSet);
     const cols=Math.round(s.w/TILE);
     if(!cols)return true;
-    for(let c=0;c<cols;c++)if(!this.hojaSkinImage(window.HOJA_REGISTRY.platformPiece(files,cols,c)))return false;
+    // No automatic fallback to the default platform art when a skin piece is missing.
+    for(let c=0;c<cols;c++){const id=window.HOJA_REGISTRY.platformPiece(files,cols,c);if(!this.hojaSkinImage(id))throw new Error('스킨 발판 누락: '+id);}
     const canvas=document.createElement('canvas');canvas.width=cols*TILE;canvas.height=TILE;
     const ctx=canvas.getContext('2d',{alpha:true});ctx.imageSmoothingEnabled=false;
     for(let c=0;c<cols;c++)ctx.drawImage(this.hojaSkinImage(window.HOJA_REGISTRY.platformPiece(files,cols,c)),0,0,TILE,TILE,c*TILE,0,TILE,TILE);
@@ -3399,7 +3420,7 @@ class HojaScene extends Phaser.Scene{
   }
 
   createBackground(){
-    if(HOJA_MAKER_MODE&&STAGE.makerSkin&&this.hojaSkinBackground())return;
+    if(HOJA_MAKER_MODE&&STAGE.makerSkin){this.hojaSkinBackground();return;}
     if(this.hojaSkinBg){this.hojaSkinBg.destroy();this.hojaSkinBg=null;}
     if(STAGE.theme==='cave'){
       if(this.caveBackground)this.caveBackground.destroy();
