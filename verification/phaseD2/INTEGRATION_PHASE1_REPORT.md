@@ -7,11 +7,13 @@
 | 순서 | 커밋 | 내용 |
 |---|---|---|
 | 1 | `411337b` | Track A 병합(`claude/track-a-registry-c9768f` `6fe1360`). 39개 등록, 라이선스와 제한 정책 유지 |
-| 2 | `d483e6a` | Codex Maker 병합(`codex/maker-editor-20261205` `9947fd3`, 백업 번들에서 가져옴). 충돌 없음. A와 바이트가 같은 13개 파일은 병합 뒤에도 A와 같고, 중복된 내용은 없다 |
-| 3 | `cc94c00` | Codex 문서 `MAKER_CANON_ASSET_STATUS.md`에 있던 로컬 계정 경로를 가림 |
-| 4 | `4bf2cae` | E-1 병합(`claude/track-e1-factory-51152b` `7967138`). `maker.html`을 수동으로 해결(§2) |
-| 5 | `c99f3cd` | B1 병합(문서만: 분석, B2/B3 계획, `xref.mjs`). 랜덤 맵 제품 코드는 그대로 둠 |
-| 6 | `56e0c4f` | `check_registry.mjs` 근본 수정(§3) |
+| 2 | `7e0e701` | Codex Maker 병합(`codex/maker-editor-20261205` `9947fd3`, 백업 번들에서 가져옴). 충돌 없음. A와 바이트가 같은 13개 파일은 병합 뒤에도 A와 같고, 중복된 내용은 없다. Codex 문서 `MAKER_CANON_ASSET_STATUS.md`에 로컬 계정 경로가 있어 이력 검사(`scan_history`)를 통과하지 못했다. 그래서 그 한 줄만 가린 사본 `import/codex-maker-editor-20261205-masked`를 병합했다(`8f63e49`→`5a66cd5`, `9947fd3`→`4af3113`, 나머지 Codex 커밋 7개는 해시 그대로). Codex 작업 폴더와 원래 브랜치는 건드리지 않았다 |
+| 3 | `722772b` | E-1 병합(`claude/track-e1-factory-51152b` `7967138`). `maker.html`을 수동으로 해결(§2) |
+| 4 | `8add6c3` | B1 병합(문서만: 분석, B2/B3 계획, `xref.mjs`). 랜덤 맵 제품 코드는 그대로 둠 |
+| 5 | `c84f03a` | `check_registry.mjs` 근본 수정(§3) |
+| 6 | 이 문서 | 통합 보고 |
+
+처음 만든 통합 이력(가리기 전 Codex를 병합한 것)은 로컬 브랜치 `hoja2/integration-phase1-unmasked`로 보존했고, 원격에는 올리지 않는다. 최종 트리는 지금 브랜치와 똑같다(`git diff` 차이 없음). 따라서 §4의 시험 결과가 그대로 적용된다.
 
 통합 브랜치 밖에서 보존한 것:
 - **Codex 백업** `.local-evidence/codex-maker-backup-20261207/` (git 무시):
