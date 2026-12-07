@@ -232,7 +232,7 @@ test('A-4 industrial path (local restricted build): pack -> registry -> Maker ->
     await p.waitForTimeout(300);
     await p.locator('#cv').screenshot({ path: path.join(restrictedShots, 'industrial-maker.png') });
     const ICELLS = [[30, 24], [31, 24], [35, 24], [35, 26], [29, 30], [30, 30], [36, 30], [10, 31]];
-    await p.waitForFunction(() => imageCache.has('skinGround_industrial_rust'));
+    await p.waitForFunction(() => imageCache.has('skinGround_factory_rust')); // E-1: v0.39 sheet (was skinGround_industrial_rust)
     const makerPieces = await p.evaluate((c) => c.map(([x, y]) => editorGroundGrid.pieces(x, y)), ICELLS);
     assert.ok(makerPieces.every(Boolean));
     const saved = await save(p);
@@ -249,10 +249,14 @@ test('A-4 industrial path (local restricted build): pack -> registry -> Maker ->
     await game.waitForTimeout(1000);
     const info = await game.evaluate(() => HOJA_TEST_PROBE.registryInfo());
     assert.equal(info.themeId, 'industrial');
-    assert.deepEqual(info.skin, { pack: 'industrial', set: 'rust' });
-    assert.equal(info.skinBackground?.visible, true);
-    assert.equal(info.bgLayers, 0);
-    assert.deepEqual(info.groundSheets, ['hojaSkinGround_industrial_rust'], 'ground uses the shared autotile with the skin sheet only');
+    // E-1 (2026-12-05): terrain/background moved from the third-party interim pack
+    // to the approved HOJA Factory v0.39 pack: skin pack 'factory', the single
+    // tiled brick background became 3 parallax layers (was skinBackground visible,
+    // bgLayers 0). Detailed checks: verification/phaseD2/factory-terrain-e1.test.mjs.
+    assert.deepEqual(info.skin, { pack: 'factory', set: 'rust' });
+    assert.equal(info.skinBackground, null);
+    assert.equal(info.bgLayers, 3);
+    assert.deepEqual(info.groundSheets, ['hojaSkinGround_factory_rust'], 'ground uses the shared autotile with the skin sheet only');
     assert.equal(info.skinSolids, 1, 'one-way platform strip');
     assert.deepEqual(await game.evaluate((c) => HOJA_TEST_PROBE.groundPieces(c), ICELLS), makerPieces, 'Maker and game choose identical connection pieces');
     assert.equal(info.industrialDecor, 2);

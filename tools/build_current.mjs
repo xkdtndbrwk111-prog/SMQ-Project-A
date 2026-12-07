@@ -109,7 +109,9 @@ if(restricted){
  const ctx={window:{}};vm.createContext(ctx);
  vm.runInContext(fs.readFileSync(path.join(source,'js/registry/hoja-registry.js'),'utf8'),ctx);
  const REG=ctx.window.HOJA_REGISTRY,sk=REG.themes.industrial.skin,ids=new Set(REG.industrialDecor.map(d=>d.id));
- for(const set of sk.terrainSets)REG.skinIds(REG.skinFiles(sk,set)).forEach(x=>ids.add(x));
+ // E-1: the factory skin now uses asset-registry ids ('factory:*', copied with that pack below);
+ // only skins still backed by the third-party pack add files here.
+ if(sk.pack==='industrial')for(const set of sk.terrainSets)REG.skinIds(REG.skinFiles(sk,set)).forEach(x=>ids.add(x));
  for(const id of [...ids].sort()){
   const t=REG.textureFor(id),src=path.join(LOCAL_DIR,t.path);
   if(!fs.existsSync(src))throw Error('제한 에셋 파일 없음: '+id+' -> '+t.path);

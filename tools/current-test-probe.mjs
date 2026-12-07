@@ -71,6 +71,7 @@ export function instrumentArcade(input, {keepProductionCave=false}={}) {
   A.edit('window.HOJA_CONNECT_ARCADE_HOST({', 'window.HOJA_STEP134_DIAG=HOJA_STEP134_DIAG;window.HOJA_STEP135_DIAG=HOJA_STEP135_DIAG;window.HOJA_STEP136_DIAG=HOJA_STEP136_DIAG;\nwindow.HOJA_CONNECT_ARCADE_HOST({');
   if(!keepProductionCave)A.edit(caveRenderProductionSource,caveRenderTestSource);
   A.edit('let ACTIVE_SCENE=null;', 'let ACTIVE_SCENE=null;window.HOJA_TEST_PROBE=Object.freeze({' +
+    'sceneRef(){return ACTIVE_SCENE;},stageRef(){return STAGE;},makerImagesRef(){return HOJA_MAKER_IMAGES;},' +
     'timePolicy(n){return hojaCreateTimeSettings(n);},timeSettings(){return {...RUN_TIME_SETTINGS};},setDuration(n){startStage(0,true,"start",n);},palette(ms){return hojaPaletteBand(ms,STAGE.theme);},' +
     'clockStep(ms,kind){const s=ACTIVE_SCENE,old=[s.manualPaused,s.quizActive,s.dying];s.manualPaused=kind==="pause";s.quizActive=kind==="quiz";s.dying=kind==="death";try{s.update(s.time.now,ms);return {ms:s.remainingMs,timeUp:s.timeUp,reason:RUN.endReason||null};}finally{[s.manualPaused,s.quizActive,s.dying]=old;}},' +
     'clockVisual(sec){const s=ACTIVE_SCENE;s.remainingMs=sec*1000;RUN.remainingMs=s.remainingMs;s.radarLastDrawAt=-1e9;s.updateQuestionRadar(s.time.now);s.updateSurfaceStreetLamps();return {radar:s.questionRadarRoot?.style.display,lamps:(s.surfaceStreetLamps||[]).map(x=>({key:x.art.texture.key,visible:x.glow.visible}))};},' +

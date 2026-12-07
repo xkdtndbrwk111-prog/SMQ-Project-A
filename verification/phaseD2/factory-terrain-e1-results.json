@@ -1,0 +1,90 @@
+{
+ "schema": "hoja-e1-factory-v1",
+ "build": "0f9c3bc286",
+ "sets": {
+  "steel": {
+   "groundSheet": "hojaSkinGround_factory_steel",
+   "bgLayers": [
+    {
+     "file": "factory/scene/parallax_far.png",
+     "xFactor": 0.15
+    },
+    {
+     "file": "factory/scene/parallax_machines.png",
+     "xFactor": 0.35
+    },
+    {
+     "file": "factory/scene/parallax_supports.png",
+     "xFactor": 0.62
+    }
+   ],
+   "solids": 4,
+   "oneWay": 2,
+   "collisionEqualsBaseline": true,
+   "pageErrors": 0
+  },
+  "hazard": {
+   "groundSheet": "hojaSkinGround_factory_hazard",
+   "bgLayers": [
+    {
+     "file": "factory/scene/parallax_far.png",
+     "xFactor": 0.15
+    },
+    {
+     "file": "factory/scene/parallax_machines.png",
+     "xFactor": 0.35
+    },
+    {
+     "file": "factory/scene/parallax_supports.png",
+     "xFactor": 0.62
+    }
+   ],
+   "solids": 4,
+   "oneWay": 2,
+   "collisionEqualsBaseline": true,
+   "pageErrors": 0
+  },
+  "rust": {
+   "groundSheet": "hojaSkinGround_factory_rust",
+   "bgLayers": [
+    {
+     "file": "factory/scene/parallax_far.png",
+     "xFactor": 0.15
+    },
+    {
+     "file": "factory/scene/parallax_machines.png",
+     "xFactor": 0.35
+    },
+    {
+     "file": "factory/scene/parallax_supports.png",
+     "xFactor": 0.62
+    }
+   ],
+   "solids": 4,
+   "oneWay": 2,
+   "collisionEqualsBaseline": true,
+   "pageErrors": 0
+  },
+  "girder": {
+   "groundSheet": "hojaSkinGround_factory_girder",
+   "bgLayers": [
+    {
+     "file": "factory/scene/parallax_far.png",
+     "xFactor": 0.15
+    },
+    {
+     "file": "factory/scene/parallax_machines.png",
+     "xFactor": 0.35
+    },
+    {
+     "file": "factory/scene/parallax_supports.png",
+     "xFactor": 0.62
+    }
+   ],
+   "solids": 4,
+   "oneWay": 2,
+   "collisionEqualsBaseline": true,
+   "pageErrors": 0
+  }
+ }
+}
