@@ -1,6 +1,7 @@
 // Track E-1: factory terrain and background use the approved HOJA Factory v0.39
 // graphics (asset registry pack 'factory') instead of the third-party interim tiles.
-// Rendering change only: collision must equal the pre-E-1 behaviour.
+// Rendering change only: collision must equal the pre-E-1 behaviour, with the
+// approved Maker bottom rule (anchor + 3 tiles, 2026-12-08) as the only change.
 //
 // Prerequisites (local only; the restricted build is git-ignored):
 //   node tools/restricted/industrial.mjs install <HOJA-GAME-ASSETS>
@@ -24,6 +25,12 @@ const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const dist = path.resolve(repo, process.env.E1_DIST || 'dist-current-restricted');
 const writeBaseline = process.env.E1_WRITE_BASELINE === '1';
 const baselineFile = path.join(repo, 'verification/phaseD2/factory-e1-collision-baseline.json');
+// 2026-12-08 (supervisor directive): the approved Maker bottom rule (lowest map
+// boundary = floor anchor + 3 tiles) applies to factory maps too. The pre-E-1
+// baseline above is kept unchanged; this second baseline records the collision
+// with the rule applied. Capture: E1_WRITE_BASELINE_3TILE=1 node --test <this file>
+const baseline3File = path.join(repo, 'verification/phaseD2/factory-e1-collision-baseline-3tile.json');
+const writeBaseline3 = process.env.E1_WRITE_BASELINE_3TILE === '1';
 const resultsFile = path.join(repo, 'verification/phaseD2/factory-terrain-e1-results.json');
 const evidence = path.join(repo, '.local-evidence/e1-factory');
 const SETS = ['steel', 'hazard', 'rust', 'girder'];
@@ -43,6 +50,21 @@ function makeMap(m, theme, set) {
   m.objects = [];
   m.theme = theme;
   if (set) m.industrialTerrainSet = set; else delete m.industrialTerrainSet;
+}
+
+// Floor anchor exactly as the game defines it (hojaMakerToStage): the highest
+// solid/one-way terrain top under the spawn column, at or below the spawn.
+function floorAnchor(m) {
+  const tops = m.terrain.filter((t) => m.spawn.x >= t.x && m.spawn.x < t.x + t.w && t.y >= m.spawn.y && t.y < m.height).map((t) => t.y);
+  return Math.min(...tops);
+}
+// The bottom rule applied to a collision snapshot: the world ends 3 tiles below
+// the anchor; bodies are cut at that line (bodies wholly below it disappear).
+// Everything else (x, y, width, kind, order, one-way strips) must be unchanged.
+function applyBottomRule(c, anchorTile) {
+  const bottom = Math.min(c.world[1], (anchorTile + 3) * 16);
+  const clip = (rs) => rs.filter((r) => r[1] < bottom).map((r) => [r[0], r[1], r[2], Math.min(r[1] + r[3], bottom) - r[1], r[4]]);
+  return { solid: clip(c.solid), oneWay: clip(c.oneWay), world: [c.world[0], bottom] };
 }
 
 async function open(root) {
@@ -160,6 +182,7 @@ if (writeBaseline) {
 } else {
   test('E-1 factory map renders v0.39 terrain + parallax background, collision unchanged', { skip }, async () => {
     const baseline = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
+    const baseline3 = writeBaseline3 ? null : JSON.parse(fs.readFileSync(baseline3File, 'utf8')), captured3 = {};
     const summary = { schema: 'hoja-e1-factory-v1', build: JSON.parse(fs.readFileSync(path.join(dist, 'BUILD.json'), 'utf8')).gameVersion, sets: {} };
     const shipped = fs.readdirSync(path.join(dist, 'restricted/industrial/factory/PNG/native')).sort();
     assert.ok(!shipped.some((d) => ['terrain', 'platforms', 'background'].includes(d)), 'restricted build no longer carries third-party terrain/platform/background files: ' + shipped);
@@ -189,7 +212,14 @@ if (writeBaseline) {
       assert.deepEqual(thirdParty, [], set + ': third-party interim tiles not loaded');
       // Rendering change only: identical collision to the pre-E-1 build and to the
       // same map under the grassland engine theme; identical connection pieces.
-      assert.deepEqual(r.collision, baseline.collision[set], set + ': collision equals pre-E-1 behaviour');
+      // Collision: the pre-E-1 baseline with only the approved bottom rule applied
+      // (derived, so every other body must be unchanged), and the recorded
+      // 3-tile baseline. Both baselines are read, never rewritten here.
+      const m = {}; makeMap(m, 'industrial', set);
+      const expected = applyBottomRule(baseline.collision[set], floorAnchor(m));
+      if (writeBaseline3) captured3[set] = r.collision;
+      else assert.deepEqual(baseline3.collision[set], expected, set + ': recorded 3-tile baseline = pre-E-1 baseline + bottom rule only');
+      assert.deepEqual(r.collision, expected, set + ': collision equals pre-E-1 behaviour with the bottom rule applied');
       assert.deepEqual(r.collision, grass.collision, set + ': collision equals the engine theme (grassland)');
       assert.deepEqual(r.pieces, baseline.pieces, set + ': game ground connection pieces unchanged');
       assert.deepEqual(r.makerPieces, r.pieces, set + ': Maker and game pick identical connection pieces');
@@ -197,6 +227,7 @@ if (writeBaseline) {
       assert.match(r.missingArt.message, /스킨 배경 누락: factory:scene\/parallax_far/);
       summary.sets[set] = { groundSheet: R.groundSheets[0], bgLayers: R.bgLayers.map((l) => ({ file: l.src.replace(/^.*\/restricted\//, ''), xFactor: l.xFactor })), solids: r.collision.solid.length, oneWay: r.collision.oneWay.length, collisionEqualsBaseline: true, pageErrors: 0 };
     }
-    fs.writeFileSync(resultsFile, JSON.stringify(summary, null, 1) + '\n');
+    if (writeBaseline3) fs.writeFileSync(baseline3File, JSON.stringify({ capturedFrom: 'integration restricted build (hoja2/integration-phase1), factory v0.39 skin', rule: 'Maker bottom rule: world height = (floor anchor + 3) x 16 px; bodies cut at that line', derivedFrom: 'factory-e1-collision-baseline.json (kept unchanged)', build: summary.build, collision: captured3 }, null, 1) + '\n');
+    else fs.writeFileSync(resultsFile, JSON.stringify(summary, null, 1) + '\n');
   });
 }

@@ -1,0 +1,216 @@
+{
+ "capturedFrom": "integration restricted build (hoja2/integration-phase1), factory v0.39 skin",
+ "rule": "Maker bottom rule: world height = (floor anchor + 3) x 16 px; bodies cut at that line",
+ "derivedFrom": "factory-e1-collision-baseline.json (kept unchanged)",
+ "build": "591183fe64",
+ "collision": {
+  "steel": {
+   "solid": [
+    [
+     0,
+     480,
+     1536,
+     48,
+     "ground"
+    ],
+    [
+     480,
+     384,
+     96,
+     96,
+     "ground"
+    ],
+    [
+     896,
+     320,
+     80,
+     16,
+     "ground"
+    ],
+    [
+     1056,
+     288,
+     16,
+     16,
+     "ground"
+    ]
+   ],
+   "oneWay": [
+    [
+     704,
+     352,
+     128,
+     16,
+     "platform"
+    ],
+    [
+     1152,
+     384,
+     16,
+     16,
+     "platform"
+    ]
+   ],
+   "world": [
+    1536,
+    528
+   ]
+  },
+  "hazard": {
+   "solid": [
+    [
+     0,
+     480,
+     1536,
+     48,
+     "ground"
+    ],
+    [
+     480,
+     384,
+     96,
+     96,
+     "ground"
+    ],
+    [
+     896,
+     320,
+     80,
+     16,
+     "ground"
+    ],
+    [
+     1056,
+     288,
+     16,
+     16,
+     "ground"
+    ]
+   ],
+   "oneWay": [
+    [
+     704,
+     352,
+     128,
+     16,
+     "platform"
+    ],
+    [
+     1152,
+     384,
+     16,
+     16,
+     "platform"
+    ]
+   ],
+   "world": [
+    1536,
+    528
+   ]
+  },
+  "rust": {
+   "solid": [
+    [
+     0,
+     480,
+     1536,
+     48,
+     "ground"
+    ],
+    [
+     480,
+     384,
+     96,
+     96,
+     "ground"
+    ],
+    [
+     896,
+     320,
+     80,
+     16,
+     "ground"
+    ],
+    [
+     1056,
+     288,
+     16,
+     16,
+     "ground"
+    ]
+   ],
+   "oneWay": [
+    [
+     704,
+     352,
+     128,
+     16,
+     "platform"
+    ],
+    [
+     1152,
+     384,
+     16,
+     16,
+     "platform"
+    ]
+   ],
+   "world": [
+    1536,
+    528
+   ]
+  },
+  "girder": {
+   "solid": [
+    [
+     0,
+     480,
+     1536,
+     48,
+     "ground"
+    ],
+    [
+     480,
+     384,
+     96,
+     96,
+     "ground"
+    ],
+    [
+     896,
+     320,
+     80,
+     16,
+     "ground"
+    ],
+    [
+     1056,
+     288,
+     16,
+     16,
+     "ground"
+    ]
+   ],
+   "oneWay": [
+    [
+     704,
+     352,
+     128,
+     16,
+     "platform"
+    ],
+    [
+     1152,
+     384,
+     16,
+     16,
+     "platform"
+    ]
+   ],
+   "world": [
+    1536,
+    528
+   ]
+  }
+ }
+}
