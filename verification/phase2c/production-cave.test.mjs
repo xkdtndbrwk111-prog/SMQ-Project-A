@@ -28,7 +28,7 @@ test('production cave culling creates and runs its default rendering path',async
  try {
   const page=await browser.newPage();
   const errors=[];page.on('pageerror',error=>errors.push(String(error)));
-  await page.addInitScript(()=>{sessionStorage.setItem('HOJA_TEST_SEED','314159');window.HOJA_V047_FOV_SOFT=false;window.HOJA_V046_PREFERRED_VISION='probe';});
+  await page.addInitScript(()=>{sessionStorage.setItem('HOJA_TEST_SEED','314159');});
   const params=new URLSearchParams({m:'s',c:'test-joseon-a',cv:'19065b1d0fc5',gv:info.gameVersion,s:'spring'});
   await page.goto('http://127.0.0.1:'+server.address().port+'/play.html?'+params,{waitUntil:'load'});
   await page.locator('#hojaStudentStart:not([disabled])').click({timeout:30000});
@@ -41,7 +41,8 @@ test('production cave culling creates and runs its default rendering path',async
   await page.waitForTimeout(400);
   const result=await game.evaluate(()=>window.HOJA_TEST_PROBE.caveRenderState());
   assert.equal(result.stage,4);
-  assert.deepEqual(await game.evaluate(()=>window.HOJA_TEST_PROBE.caveSettings()),{mode:'terrain',soft:true},'production ignores diagnostic overrides');
+  // Supervisor 2026-12-08: cave vision (FOV) removed; replaces the former production vision-settings check.
+  assert.deepEqual((await game.evaluate(()=>window.HOJA_TEST_PROBE.b3Info())).vision,{sceneState:false,methods:[],dom:[],algorithm:'undefined'},'cave vision removed');
   assert.ok(result.culled>0,'cave scenery is present');
   assert.ok(result.collision.every(visible=>!visible),'collision-only graphics are hidden');
   assert.deepEqual(errors,[]);

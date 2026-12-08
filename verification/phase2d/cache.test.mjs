@@ -13,7 +13,7 @@ test('cached old scripts cannot mask changed content',async()=>{
  const temp=await mkdtemp(path.join(tmpdir(),'hoja-cache-test-'));let server,browser;
  try{
   await mkdir(path.join(temp,'tools'),{recursive:true});
-  for(const file of ['build_current.mjs','current-test-probe.mjs','current-baseline-hashes.json','check_module_order.mjs','current-test-benchmarks.mjs','current-test-cave-render.mjs','current-test-profiler.mjs','current-test-actions.mjs','current-test-controls.mjs','current-test-dialogue.mjs','current-test-control-methods.mjs','current-test-vision-metrics.mjs','current-test-fps.mjs'])await cp(path.join(root,'tools',file),path.join(temp,'tools',file));
+  for(const file of ['build_current.mjs','current-test-probe.mjs','current-baseline-hashes.json','check_module_order.mjs','current-test-benchmarks.mjs','current-test-cave-render.mjs','current-test-profiler.mjs','current-test-actions.mjs','current-test-controls.mjs','current-test-dialogue.mjs','current-test-control-methods.mjs','current-test-fps.mjs'])await cp(path.join(root,'tools',file),path.join(temp,'tools',file));
   await cp(path.join(root,'web/current'),path.join(temp,'web/current'),{recursive:true});
   function build(){const r=spawnSync(process.execPath,['tools/build_current.mjs'],{cwd:temp,encoding:'utf8',env:{...process.env,HOJA_TEST_PROBE:'0'}});assert.equal(r.status,0,r.stderr)}
   build();const dir=path.join(temp,'dist-current');

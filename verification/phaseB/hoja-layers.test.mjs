@@ -29,13 +29,16 @@ const b64 = (s) => Buffer.from(s, 'base64');
 // on the popup's built-in boot stage. Hoja must start on land, so the land left of
 // the pool is now low ground at the pool floor (Y 27 -> boundary 30) with a 2-tile
 // bank wall holding the pool; pool, right bank and basin are unchanged. The spawn
-// is at x 2: the game auto-places a street lamp on the pool floor (bulb at 208,326)
+// is at x 2: the game auto-placed a street lamp on the pool floor (bulb at 208,326)
 // and at x 4 on the low ground Hoja would be 167 px from it (light radius 175), so
 // the day/sunset/night comparison spot would no longer be unlit as it was before.
+// Street lamps are placed by hand since 2026-12-08: the same lamp is now a maker_lamp
+// at the same spot (centre x 208, ground 432 -> bulb 208,326), so the scene is unchanged.
 const labMap = (id, theme, extra = {}) => ({ id, name: id, theme, hojaGroundStyle: 'seasonal', width: 64, height: 32, spawn: { x: 2, y: 27 },
   terrain: [{ id: 'l', kind: 'ground', x: 0, y: 27, w: 8, h: 5 }, { id: 'lb', kind: 'ground', x: 8, y: 15, w: 2, h: 17 }, { id: 'r', kind: 'ground', x: 20, y: 15, w: 44, h: 17 }, { id: 'b', kind: 'ground', x: 10, y: 27, w: 10, h: 5 }],
-  objects: [{ id: 'pool', type: 'water', waterType: 'swim', x: 10, y: 15, w: 10, h: 12, collision: 'pass' }], events: [], ...extra });
-const project = { format: 'HOJA_MAKER_PROJECT', schemaVersion: 6101, title: 'Hoja lab', maps: [labMap('lab', 'grassland'), labMap('labcave', 'cave')] };
+  objects: [{ id: 'pool', type: 'water', waterType: 'swim', x: 10, y: 15, w: 10, h: 12, collision: 'pass' }, ...(theme === 'cave' ? [] : [{ id: 'lamp', type: 'maker_lamp', x: 12, y: 19, w: 2, h: 8 }])], events: [], ...extra });
+// The surface lab map uses a hand-placed street lamp, so the project is stamped 6105 with env:street_lamp (as the Maker saves it).
+const project = { format: 'HOJA_MAKER_PROJECT', schemaVersion: 6105, requiredFeatures: ['env:street_lamp'], title: 'Hoja lab', maps: [labMap('lab', 'grassland'), labMap('labcave', 'cave')] };
 
 async function start() {
   const root = path.join(repo, 'dist-current-restricted');

@@ -1,5 +1,4 @@
 import {fpsInit,fpsWall,fpsWorst,fpsUi} from './current-test-fps.mjs';
-import {visionMetricsMethods,visionMetricsInit} from './current-test-vision-metrics.mjs';
 import {controlMethods,c1ButtonUpdate,seamTimer} from './current-test-control-methods.mjs';
 import {dialogueButtons,dialoguePreviewBindings} from './current-test-dialogue.mjs';
 import {controlsBeforeSound,controlsAfterSound,controlButtons} from './current-test-controls.mjs';
@@ -25,10 +24,6 @@ export function instrumentArcade(input, {keepProductionCave=false}={}) {
   A.edit('window.HOJA_V2_NEXT_STAGE=function(...args){if(HOJA_MAKER_MODE)HOJA_RANK_TEST_MODE_=true;return original.apply(this,args);};',
     'window.HOJA_V2_NEXT_STAGE=function(...args){HOJA_RANK_TEST_MODE_=true;return original.apply(this,args);};');
 
-  if(!keepProductionCave){
-    A.edit("this.caveVisionMode='terrain';","this.caveVisionMode=window.HOJA_V046_PREFERRED_VISION||'terrain';");
-    A.edit('this.caveFovSoft=true;','this.caveFovSoft=window.HOJA_V047_FOV_SOFT!==false;');
-  }
   // Legacy reference is selected only inside the instrumented test build.
   A.edit("    const isGround=(!HOJA_MAKER_MODE||s.hojaGroundStyle==='seasonal')&&!isCave&&s.kind==='ground'&&!s.cave;","    const isGround=(!HOJA_MAKER_MODE||s.hojaGroundStyle==='seasonal')&&!isCave&&s.kind==='ground'&&!s.cave&&sessionStorage.getItem('HOJA_TEST_OLD_GROUND')!=='1';");
   A.edit("function startStage(index,fresh,spawn='start',durationSeconds=900){", "function startStage(index,fresh,spawn='start',durationSeconds=sessionStorage.getItem('HOJA_TEST_LEGACY_TIME')==='1'?600:900){");
@@ -42,10 +37,7 @@ export function instrumentArcade(input, {keepProductionCave=false}={}) {
   A.edit('async function boot(){',profilerSource+'async function boot(){');
   A.edit('  respawnNow(){',emergencyReturnMethod+'  respawnNow(){');
   A.edit('  prepareStaticCulling(){',controlMethods+'\n  prepareStaticCulling(){');
-  A.edit('  applyUrgencyState(){',visionMetricsMethods+'\n  applyUrgencyState(){');
   A.edit('  applyLightBackground(){',hojaLabMethods+monsterLabMethods+'\n  applyLightBackground(){');
-  A.edit('  initCaveFov(){','  initCaveFov(){\n'+visionMetricsInit);
-  A.edit('    this.updateFps(time,delta);','    this.updateFps(time,delta);\n    this.updateVisionBenchmark(time,delta);');
 
   A.edit('class HojaScene extends Phaser.Scene{',c1ButtonUpdate+'\nclass HojaScene extends Phaser.Scene{');
   A.edit('    this.createQuestionRadar();',seamTimer+'    this.createQuestionRadar();');
@@ -60,14 +52,6 @@ export function instrumentArcade(input, {keepProductionCave=false}={}) {
   A.edit('<main>',dialogueButtons+'\n<main>');
   A.edit("  nextEl.addEventListener('click',advance);",dialoguePreviewBindings+"  nextEl.addEventListener('click',advance);");
 
-  A.edit('// V0.32 PALETTE SHIFTS', `window.HOJA_V2_TOGGLE_CAVE_VISIBILITY=function(){
-    if(STAGE.theme!=='cave'||!ACTIVE_SCENE)return;
-    const scene=ACTIVE_SCENE;
-    scene.caveVisionEnabled=!scene.caveVisionEnabled;
-    document.getElementById('gameViewport')?.classList.toggle('caveVisionOff',!scene.caveVisionEnabled);
-    if(scene.caveVisionEnabled)scene.updateCaveVisibility(true);
-  };
-  // V0.32 PALETTE SHIFTS`);
   A.edit('window.HOJA_CONNECT_ARCADE_HOST({', 'window.HOJA_STEP134_DIAG=HOJA_STEP134_DIAG;window.HOJA_STEP135_DIAG=HOJA_STEP135_DIAG;window.HOJA_STEP136_DIAG=HOJA_STEP136_DIAG;\nwindow.HOJA_CONNECT_ARCADE_HOST({');
   if(!keepProductionCave)A.edit(caveRenderProductionSource,caveRenderTestSource);
   A.edit('let ACTIVE_SCENE=null;', 'let ACTIVE_SCENE=null;window.HOJA_TEST_PROBE=Object.freeze({' +
@@ -81,10 +65,7 @@ export function instrumentArcade(input, {keepProductionCave=false}={}) {
     'freezeCover(){clearInterval(window.__coverHold);ACTIVE_SCENE.scene.pause();},' +
     'inHiddenCave(){return ACTIVE_SCENE.inCave();},' +
     'goalInfo(){const d=ACTIVE_SCENE?.doors?.find(d=>d.kind!=="entry");if(!d)return null;return {x:d.x,y:d.y,kind:d.kind,goal:GOAL_X,worldWidth:WORLD_W,frame:d.house?.frame?.name,houseHasBody:!!d.house?.body,flipped:!!d.house?.flipX,bubble:!!d.bubble,text:d.comeIn?.text,textVisible:d.comeIn?.visible,bubbleAlpha:d.bubble?.alpha};},' +
-    'caveVision(){return !!ACTIVE_SCENE?.caveVisionEnabled;},' +
-    'visionSamples(){return ACTIVE_SCENE?.visionFrameStats?.terrain?.length||0;},' +
     'fpsDiagnostic(){return {count:ACTIVE_SCENE?.hojaFps5sSamples?.length||0,display:!!ACTIVE_SCENE?.fpsDisplay};},' +
-    'caveSettings(){return {mode:ACTIVE_SCENE?.caveVisionMode,soft:ACTIVE_SCENE?.caveFovSoft};},' +
     'caveRandom(){return CAVE_EXPERIMENT_ENABLED;},' +
     'caveRenderState(){const s=ACTIVE_SCENE;return {stage:STAGE_INDEX,collision:(s.hojaStep136CollisionOnly||[]).filter(o=>o?.active).map(o=>!!o.visible),culled:(s.hojaStep136Cullables||[]).filter(o=>o?.active).length};},' +
 
@@ -106,7 +87,7 @@ export function instrumentArcade(input, {keepProductionCave=false}={}) {
     'perfInfo(){const s=ACTIVE_SCENE;return {quality:window.HOJA_QUALITY.stats(),monitor:window.HOJA_FRAME_MONITOR.summary(),totals:window.HOJA_FRAME_MONITOR.totals(),pool:s?window.HOJA_POOL.stats(s):null,vfx:window.HOJA_VFX.stats(),weather:s?.weather?{total:s.weather.length,visible:s.weather.filter(p=>p.obj.visible).length}:null,lampMode:s?.hojaQualityLampMode??null,children:s?.children?.list?.length??0,textures:s?Object.keys(s.textures.list).length:0,tweens:s?s.tweens.getTweens().length:0};},' +
     'perfFx(kind,n){const s=ACTIVE_SCENE,x=s.playerBody.x,y=s.playerBody.body.bottom;for(let i=0;i<(n||1);i++){if(kind==="dust")s.emitDust(x,y,6,34);else if(kind==="burst")s.emitBurst(x,y-20,6);else if(kind==="sparkle")s.emitClearSparkle(x,y-30,10);else if(kind==="leaf")s.emitLeaf(x,y-20);}return window.HOJA_POOL.stats(s);},' +
     'perfPause(on){ACTIVE_SCENE.manualPaused=!!on;},' +
-    'b3Info(){const s=ACTIVE_SCENE;if(!s)return null;const L=l=>({id:l.id??null,x:l.x,y:l.y,radius:l.radius??175,intensity:l.intensity??1,color:l.color??null,maker:!!l.maker,glowAlpha:l.glow?+l.glow.alpha.toFixed(3):null,glowVisible:l.glow?l.glow.visible:null,glowSize:l.glow?Math.round(l.glow.displayWidth):null,glowTint:l.glow?l.glow.tintTopLeft:null});return {theme:STAGE.theme,maker:HOJA_MAKER_MODE,stageLights:(STAGE.makerLights||[]).map(l=>({...l})),stageWalls:(STAGE.makerSecretWalls||[]).map(w=>({...w})),caveLanterns:(s.caveLanterns||[]).map(L),surfaceLights:(s.makerSurfaceLights||[]).map(L),falseWalls:(s.caveFalseWalls||[]).map(w=>({id:w.id??null,x:w.x,y:w.y,w:w.w,h:w.h,alpha:(w.objs||[w.obj]).map(o=>o?+o.alpha.toFixed(3):null),keys:(w.objs||[w.obj]).map(o=>o?.texture?.key||null),groundSheet:(w.objs||[]).map(o=>o.__hojaGroundSheet||null),depth:(w.objs||[w.obj]).map(o=>o?.depth??null)})),lampIntensity:s.lampIntensity??0,baseLight:HOJA_MAKER_CAVE_BASE_LIGHT,caveExtras:(s.hojaStep135Extras||[]).length,solids:SOLIDS.map(q=>[q.x,q.y,q.w,q.h,q.kind]),customTerrain:(STAGE.makerTerrainCustom||[]).map(t=>t.id)};},' +
+    'b3Info(){const s=ACTIVE_SCENE;if(!s)return null;const L=l=>({id:l.id??null,x:l.x,y:l.y,radius:l.radius??175,intensity:l.intensity??1,color:l.color??null,maker:!!l.maker,glowAlpha:l.glow?+l.glow.alpha.toFixed(3):null,glowVisible:l.glow?l.glow.visible:null,glowSize:l.glow?Math.round(l.glow.displayWidth):null,glowTint:l.glow?l.glow.tintTopLeft:null});return {theme:STAGE.theme,maker:HOJA_MAKER_MODE,stageLights:(STAGE.makerLights||[]).map(l=>({...l})),stageWalls:(STAGE.makerSecretWalls||[]).map(w=>({...w})),caveLanterns:(s.caveLanterns||[]).map(L),surfaceLights:(s.makerSurfaceLights||[]).map(L),falseWalls:(s.caveFalseWalls||[]).map(w=>({id:w.id??null,x:w.x,y:w.y,w:w.w,h:w.h,alpha:(w.objs||[w.obj]).map(o=>o?+o.alpha.toFixed(3):null),keys:(w.objs||[w.obj]).map(o=>o?.texture?.key||null),groundSheet:(w.objs||[]).map(o=>o.__hojaGroundSheet||null),depth:(w.objs||[w.obj]).map(o=>o?.depth??null)})),lampIntensity:s.lampIntensity??0,baseLight:HOJA_MAKER_CAVE_BASE_LIGHT,stageLamps:(STAGE.makerLamps||[]).map(l=>({...l})),streetLamps:(s.surfaceStreetLamps||[]).map(l=>({x:l.x,y:l.y,key:l.art.texture.key,artY:l.art.y,glowVisible:l.glow.visible,pickup:!!l.pickup})),vision:{sceneState:"caveFov" in s||"caveVisionEnabled" in s,methods:["initCaveFov","updateCaveVisibility","recomputeTerrainVision"].filter(k=>typeof s[k]==="function"),dom:["caveFovMask","caveVision"].filter(id=>document.getElementById(id)),algorithm:typeof window.HojaCaveVision45},caveExtras:(s.hojaStep135Extras||[]).length,solids:SOLIDS.map(q=>[q.x,q.y,q.w,q.h,q.kind]),customTerrain:(STAGE.makerTerrainCustom||[]).map(t=>t.id)};},' +
     'stageReady(){const s=ACTIVE_SCENE;return !!s&&s.hojaStageRef===STAGE&&!!s.playerBody?.body;},' +
     'spikeInfo(){const s=ACTIVE_SCENE,b=(o)=>o.body?{x:o.body.x,y:o.body.y,w:o.body.width,h:o.body.height}:null;return {images:s.children.list.filter(o=>o.__hojaAssetPath===\'Free/Traps/Spikes/Idle.png\').map(o=>({x:o.x,y:o.y,angle:o.angle,originX:o.originX,dir:o.__hojaSpikeDirection||\'up\',body:b(o)})),zones:s.children.list.filter(o=>o.__hojaSpikeHazard).map(o=>({dir:o.__hojaSpikeHazard,body:b(o)})),dying:!!s.dying,deaths:s.deaths??null,hit:s.hojaGimmickHit};},' +
     // 2026-12-08: the game's canonical-or-old sound selector, for the graphics-independent sound test.
@@ -123,8 +104,6 @@ export function instrumentArcade(input, {keepProductionCave=false}={}) {
     'makerTextures(){const k=ACTIVE_SCENE.textures.getTextureKeys().filter(x=>x.startsWith("v061MakerAsset:")).sort();return {keys:k,total:ACTIVE_SCENE.textures.getTextureKeys().length,anims:ACTIVE_SCENE.anims.toJSON().anims.map(a=>a.key).filter(x=>x.startsWith("v061MakerAsset:")).sort()};},' +
     'setMakerAssetData(path,fromPath){HOJA_V061_PA1_ASSETS[path]=HOJA_V061_PA1_ASSETS[fromPath];return !!HOJA_V061_PA1_ASSETS[path];},' +
     'makerAssetImages(){return ACTIVE_SCENE.children.list.filter(o=>o.__hojaAssetPath).map(o=>{const src=o.texture.getSourceImage().src||"";const want=(HOJA_MAKER_IMAGES.get(o.__hojaAssetPath)||{}).src||"";return {path:o.__hojaAssetPath,key:o.texture.key,match:src===want,same:o.texture.getSourceImage()===HOJA_MAKER_IMAGES.get(o.__hojaAssetPath),anim:o.anims?.currentAnim?.key||null,fps:o.anims?.currentAnim?.frameRate||null,srcTail:src.slice(-24),wantTail:want.slice(-24)};});},' +
-    'caveFovAt(px,py,cells){const s=ACTIVE_SCENE;s.playerBody.body.reset(px,py);s.updateCamera(s.time.now);s.updateCaveVisibility(true);const f=s.caveFov;if(!f)return null;const w=f.map.width;const view=s.cameraWorldView(),sw=f.screen.width,sh=f.screen.height;return {w,h:f.map.height,hero:[Math.floor(s.playerBody.x/TILE),Math.floor(s.playerBody.y/TILE)],cells:cells.map(([x,y])=>{const sx=Math.floor(((x+.5)*TILE-view.left)/view.width*sw),sy=Math.floor(((y+.5)*TILE-view.top)/view.height*sh);const on=sx>=0&&sx<sw&&sy>=0&&sy<sh;return {x,y,alpha:x<w?f.maskAlpha[y*w+x]:null,screen:on?f.ctx.getImageData(sx,sy,1,1).data[3]:null};})};},' +
-    'caveFovStats(n){const s=ACTIVE_SCENE,f=s.caveFov;if(!f)return null;const t=[];for(let i=0;i<n;i++){s.recomputeTerrainVision(true);t.push(f.lastComputeMs);}t.sort((a,b)=>a-b);const w=f.map.width,h=f.map.height;return {w,h,medianMs:+t[t.length>>1].toFixed(2),maxMs:+t[t.length-1].toFixed(2),bytes:{grid:f.map.cells.byteLength,maskAlpha:f.maskAlpha.byteLength,maskCanvas:f.mask.width*f.mask.height*4},heap:performance.memory?performance.memory.usedJSHeapSize:null};},' +
     'worldInfo(){const s=ACTIVE_SCENE,w=s.physics.world;return {bodies:w.bodies.size,staticBodies:w.staticBodies.size,colliders:w.colliders.getActive().length,enemies:(s.enemies||[]).filter(e=>e&&e.alive!==false).length,deaths:RUN.deaths||0,dying:!!s.dying};},' +
     'leakInfo(){const s=ACTIVE_SCENE,g=s.game,c=s.time,ln=(e)=>e?e.eventNames().reduce((n,k)=>n+e.listenerCount(k),0):0;const snd=window.HOJA_SOUND?window.HOJA_SOUND.stats():null;const pool=window.HOJA_POOL?window.HOJA_POOL.stats(s):null;return {scenes:g.scene.scenes.length,children:s.children.list.length,timers:(c._active||[]).length+(c._pendingInsertion||[]).length,tweens:s.tweens.getTweens().length,anims:s.anims.toJSON().anims.length,textures:s.textures.getTextureKeys().length,gameListeners:ln(g.events),sceneListeners:ln(s.sys.events),sceneListenersBy:Object.fromEntries(s.sys.events.eventNames().map(k=>[String(k),s.sys.events.listenerCount(k)])),inputListeners:ln(s.input),keyboardListeners:s.input.keyboard?ln(s.input.keyboard):0,soundVoices:snd?snd.voices.length:null,soundPlayed:snd?snd.played:null,sound:snd?{played:snd.played,dropped:snd.dropped,suspended:snd.suspended,failed:snd.failed,collapsed:snd.collapsed,offscreen:snd.offscreen,byId:Object.keys(snd.byId||{}).length}:null,pool:pool?{created:pool.created,reused:pool.reused,released:pool.released,live:Object.values(pool.pools||{}).reduce((n,p)=>n+(p.live||0),0)}:null,vfx:window.HOJA_VFX&&window.HOJA_VFX.stats?window.HOJA_VFX.stats():null};},' +
     'childKinds(){const m={};for(const o of ACTIVE_SCENE.children.list){const k=o.type+":"+(o.texture?.key||"")+(o.__hojaRelease?":pool":"")+(o.visible?"":":hidden");m[k]=(m[k]||0)+1;}return m;},' +
@@ -202,7 +181,6 @@ export function instrumentArcade(input, {keepProductionCave=false}={}) {
     TEST ONLY · <button id="hojaTestDeath">쓰러짐 유도</button>
     <div id="hojaFpsDisplay" role="status" aria-live="off"></div>
     <style>#hojaFpsDisplay[style*="block"]{display:block!important;pointer-events:none}</style>
-    <span id="visionMetric">시야 A/B</span>
     <div id="hojaSeamMeasurePanel" style="display:none" role="status"></div>
     <style>#hojaSeamMeasurePanel[style*="block"]{display:block!important;pointer-events:none}</style>
     ${controlButtons}
@@ -218,13 +196,11 @@ export function instrumentArcade(input, {keepProductionCave=false}={}) {
     <button id="renderBenchBtn" type="button">지상 렌더 비교</button>
     <div id="hojaV053Panel" style="display:none" role="status" aria-live="polite"></div>
     <style>#hojaV053Panel[style*="block"]{display:block!important;white-space:pre-wrap;color:#000;background:#fff;pointer-events:none}</style>
-    <button id="hojaTestCaveVision">동굴 시야 전환</button>
     <button id="hojaTestNextStage">시험 맵 전환</button>
     <button id="hojaTestQuiz">문제 열기</button>
     <button id="hojaTestTimeout">2초 후 종료</button>
   </div><script>
   document.getElementById('hojaTestDeath').onclick=()=>window.HOJA_TEST_PROBE.death();
-  document.getElementById('hojaTestCaveVision').onclick=()=>window.HOJA_V2_TOGGLE_CAVE_VISIBILITY();
   document.getElementById('hojaTestNextStage').onclick=()=>window.HOJA_V2_NEXT_STAGE();
   document.getElementById('hojaTestQuiz').onclick=()=>window.HOJA_TEST_PROBE.quiz();
   document.getElementById('hojaTestTimeout').onclick=()=>window.HOJA_TEST_PROBE.setTime(2);

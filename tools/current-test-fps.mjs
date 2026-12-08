@@ -66,24 +66,6 @@ export const fpsUi = `    if(this.fpsDisplay){
       diagFps.dataset.fpsState=fps>=55?'ok':fps>=40?'warning':'slow';
       diagInfo.textContent=\`\${avg.toFixed(1)}ms/프레임 · \${STAGE.theme==='cave'?'지하':'지상'} · ×\${RS.toFixed(2)}\`;
     }
-    // STEP13-3: no additional timers/RAF loops. Reflect the actual cave
-    // vision state in the existing 500-ms FPS update, not a second observer.
-    const fovTools=document.getElementById('hojaStep133CaveCompare');
-    if(fovTools){
-      const inCave=STAGE.theme==='cave';
-      fovTools.style.display=inCave?'flex':'none';
-      if(inCave){
-        const fovButton=document.getElementById('hojaStep133FovButton');
-        const fovStatus=document.getElementById('hojaStep133FovStatus');
-        if(fovButton){
-          fovButton.textContent=this.caveVisionEnabled?'시야 잠시 끄기 · 비교':'시야 다시 켜기 · 복원';
-          fovButton.setAttribute('aria-pressed',String(!this.caveVisionEnabled));
-        }
-        if(fovStatus)fovStatus.textContent=this.caveVisionEnabled?
-          '시야 ON (기본) · 정지 상태 FPS 기록':'시야 OFF (진단용) · 다시 켜서 복원';
-      }
-    }
-
     // STEP13-4: read counters at the existing 2Hz FPS cadence. No extra RAF.
     const comparison=document.getElementById('hojaStep134Panel');
     if(comparison){

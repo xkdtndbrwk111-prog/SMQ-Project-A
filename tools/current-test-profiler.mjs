@@ -21,7 +21,7 @@ const HOJA_V050_PROFILE={
       const p=this.methods[name];return {name,avgMs:+(p.total/Math.max(1,p.n)).toFixed(3),maxMs:+p.max.toFixed(2),calls:p.n};
     });
     return {fps:+fps.toFixed(1),stage:STAGE_INDEX+1,active:this.enabled,
-      visionMode:ACTIVE_SCENE?.caveVisionMode,renderScale:RS,
+      renderScale:RS,
       chunksVisible:ACTIVE_SCENE?.caveTerrainChunks?.filter(it=>it.visible).length??0,
       chunksTotal:ACTIVE_SCENE?.caveTerrainChunks?.length??0,
       methods:parts.sort((a,b)=>b.avgMs-a.avgMs)};
@@ -32,11 +32,11 @@ const HOJA_V050_PROFILE={
     const s=this.snapshot();
     const rows=s.methods.slice(0,9).map(p=>\`\${p.name.padEnd(25)} \${String(p.avgMs).padStart(7)}ms 평균 · 최대 \${p.maxMs}ms (\${p.calls}회)\`);
     el.textContent=\`V0.54 · CPU 프로파일 (J 종료) | 맵 \${s.stage} | 실제 FPS \${s.fps} | 렌더 \${s.renderScale.toFixed(2)}×\\n\`+
-      \`동굴 청크 \${s.chunksVisible}/\${s.chunksTotal}, 시야 \${s.visionMode||'-'}\\n\`+
+      \`동굴 청크 \${s.chunksVisible}/\${s.chunksTotal}\\n\`+
       (rows.length?rows.join('\\n'):'처리 중…')+'\\n※ 숫자는 해당 함수의 JS 실행시간입니다. GPU 렌더링 시간은 포함되지 않습니다.';
   }
 };
-for(const method of ['update','updateCaveVisibility','updateCaveLanternLight','updateStaticCulling',
+for(const method of ['update','updateCaveLanternLight','updateStaticCulling',
     'updateCamera','updateWorldPalette','updateEnemies','updateWeather','updateMovingPlatforms']){
   const original=HojaScene.prototype[method];if(typeof original!=='function')continue;
   HojaScene.prototype[method]=function(...args){

@@ -61,6 +61,8 @@
   }
   const FEATURES=Object.freeze({
     'decor:light':Object.freeze({since:6105,essential:true,label:'장식 광원',match:o=>o?.light!==undefined}),
+    // Street lamps are placed by hand (supervisor 2026-12-08): no automatic lamp placement in Maker maps.
+    'env:street_lamp':Object.freeze({since:6105,essential:true,label:'가로등',objectType:'maker_lamp'}),
     'terrain:secret':Object.freeze({since:6105,essential:true,label:'가짜 벽',terrain:true,match:t=>t?.secret===true}),
     'terrain:recovery_tile':Object.freeze({since:6104,essential:true,label:'정본 지형 타일',match:o=>o?.type==='asset'&&typeof o.assetPath==='string'&&o.assetPath.startsWith('recovery:t01/terrain/')}),
     'pickup:coin':Object.freeze({since:6103,essential:true,label:'코인 수집',objectType:'coin'}),

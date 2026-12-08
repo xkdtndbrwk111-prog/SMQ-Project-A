@@ -59,25 +59,7 @@ button:hover{background:#334454}
 #gameViewport.isNight #nightOverlay{display:none;opacity:0;}
 /* V0.32: no whole-screen darkness overlay. Pixel palettes render the sunset. */
 #nightOverlay{display:none!important;}
-/* V0.47: A/B cave FOV overlays are separate from HUD and sprites.
-   The tile mask canvas only redraws when camera transform changes; visibility
-   is computed on tile/occluder changes, never on camera movement. */
-#caveVision{display:none;position:absolute;left:50%;top:50%;z-index:7;
- pointer-events:none;width:78%;height:80%;border-radius:50%;
- transform:translate(-50%,-50%);
- background:radial-gradient(ellipse at center,
- rgba(0,0,0,0) 0%,rgba(0,0,0,0) 61%,rgba(0,0,0,.22) 73%,
- rgba(0,0,0,.76) 91%,rgba(0,0,0,1) 100%);
- box-shadow:0 0 0 3000px #000;will-change:transform;
-}
-#caveFovMask{position:absolute;inset:0;width:100%;height:100%;
- z-index:7;pointer-events:none;display:none;image-rendering:auto;
-}
-#gameViewport.inCave.visionCircle #caveVision{display:block;}
-#gameViewport.inCave.visionTerrain #caveFovMask{display:block;}
-#gameViewport.caveVisionOff #caveVision,
-#gameViewport.caveVisionOff #caveFovMask{display:none!important;}
-#visionMetric{font:11px ui-monospace,monospace;color:#b1dbeb;white-space:nowrap}
+/* Cave vision (FOV) rule removed (supervisor 2026-12-08): caves are linear maps like the other themes. */
 /* V0.39: street lights render in Phaser world space with their lamp sprites. */
 #scoreHud .hudMetric.flower .hudValue{transition:transform 160ms,color 160ms,text-shadow 160ms;}
 #scoreHud .hudMetric.flower.flowerCollected .hudValue{
@@ -907,10 +889,6 @@ main{max-width:none!important;width:100%!important;height:100dvh!important;
 #hojaStep131FpsPanel .fpsDetails{font:700 12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#e5f3f7;white-space:nowrap}
 /* STEP13-3: Cave FOV A/B control lives in the screen-fixed TEST FPS panel.
    It never alters production data, stage position, map, scoring or save data. */
-#hojaStep133CaveCompare{display:none;flex-direction:column;gap:5px;margin-top:7px;padding-top:7px;border-top:1px solid #37515e}
-#hojaStep133FovButton{width:100%;min-height:34px;padding:6px 8px;border-radius:5px;border:1px solid #88b9ca;background:#244757;color:#fff;font:800 12px system-ui,-apple-system,'Malgun Gothic',sans-serif;cursor:pointer}
-#hojaStep133FovButton:focus-visible{outline:2px solid #ffe18c;outline-offset:2px}
-#hojaStep133FovStatus{font:600 11px/1.35 system-ui,-apple-system,'Malgun Gothic',sans-serif;color:#b7d4dd}
 
 /* STEP13-4: in-game zoom / renderer backing-size A-B controls (TEST ONLY). */
 #hojaStep134Panel{display:none;flex-direction:column;gap:6px;margin-top:7px;padding-top:7px;border-top:1px solid #37515e}
@@ -943,7 +921,6 @@ main{max-width:none!important;width:100%!important;height:100dvh!important;
 #hojaStep131FpsPanel.is-collapsed #hojaStep136Panel{display:none!important}
 @media(max-width:500px){#hojaStep131FpsPanel:has(#hojaStep134Panel[style*="flex"]){width:min(244px,calc(100% - 14px))}}
 
-#hojaStep131FpsPanel.is-collapsed #hojaStep133CaveCompare{display:none!important}
 #hojaStep131FpsPanel.is-collapsed{width:auto;min-width:0;padding:4px 5px;background:rgba(8,23,36,.87)}
 #hojaStep131FpsPanel.is-collapsed .fpsHeading,#hojaStep131FpsPanel.is-collapsed .fpsValues{display:none}
 #hojaStep131FpsPanel.is-collapsed .fpsToggle{min-width:48px}
@@ -1029,8 +1006,6 @@ main{max-width:none!important;width:100%!important;height:100dvh!important;
   <div class="gameViewport" id="gameViewport" data-boot="loading">
     <div id="phaserRoot"></div>
     <div id="nightOverlay" aria-hidden="true"></div>
-    <div id="caveVision" aria-hidden="true"></div>
-    <canvas id="caveFovMask" aria-hidden="true"></canvas>
     <div id="questionRadar" aria-hidden="true"></div>
     <div id="scoreHud" aria-label="게임 점수판"><div id="hojaArcadeSharedControls" role="group" aria-label="아케이드 내비게이션"><button id="hojaArcadeBack" type="button">◀ 이전</button><button id="hojaArcadeMusic" type="button" aria-pressed="true">♫ 음악</button><button id="hojaArcadeSfx" type="button" aria-pressed="true">♪ 효과음</button></div>
       <div class="hudMetric score"><div class="hudLabel">점수</div><div class="hudValue" id="domScore">0</div></div>
@@ -1637,73 +1612,6 @@ const SURFACE_VIEW_BOTTOM=F+7*TILE;   // camera floor while above ground (= V0.2
 // ---------------------------------------------------------------------------
 const THEMES = window.HOJA_CREATE_THEMES();
 
-/* V0.45 FOV algorithm, embedded in V0.46 A/B test. */
-/* HOJA V0.45 — Tile-based recursive shadowcasting vision prototype.
- * Input: V0.44 map.cells; wall=1, air=0. A wall blocks further sight.
- * Independent from Phaser/game rendering. No frames recomputed on camera-only changes.
- */
-(function(root,factory){
- const api=factory();
- if(typeof module==='object'&&module.exports)module.exports=api;
- else root.HojaCaveVision45=api;
-})(typeof globalThis!=='undefined'?globalThis:this,function(){
-'use strict';
-const OCTANTS=[
- [1,0,0,1],[0,1,1,0],[0,1,-1,0],[-1,0,0,1],
- [-1,0,0,-1],[0,-1,-1,0],[0,-1,1,0],[1,0,0,-1]
-];
-function compute(map,playerX,playerY,range=32){
- const w=map.width,h=map.height,cells=map.cells;
- const px=Math.floor(playerX),py=Math.floor(playerY),radius=Math.max(1,Math.min(128,Math.floor(range)));
- const visible=new Uint8Array(w*h);
- let checks=0,marked=0;
- const inBounds=(x,y)=>x>=0&&x<w&&y>=0&&y<h;
- function lit(x,y){if(!inBounds(x,y))return;const i=y*w+x;
-  if(!visible[i]){visible[i]=1;marked++;}}
- function solid(x,y){checks++;return !inBounds(x,y)||cells[y*w+x]!==0;}
- function cast(row,start,end,xx,xy,yx,yy){
-  if(start<end)return;
-  let nextStart=start;
-  for(let dist=row;dist<=radius;dist++){
-   let blocked=false;
-   const dy=-dist;
-   for(let dx=-dist;dx<=0;dx++){
-    const x=px+dx*xx+dy*xy, y=py+dx*yx+dy*yy;
-    const left=(dx-.5)/(dy+.5),right=(dx+.5)/(dy-.5);
-    if(start<right)continue;
-    if(end>left)break;
-    if(dx*dx+dy*dy<=radius*radius)lit(x,y);
-    const wall=solid(x,y);
-    if(blocked){
-      if(wall){nextStart=right;continue;}
-      blocked=false;start=nextStart;
-    }else if(wall&&dist<radius){
-      blocked=true;
-      cast(dist+1,start,left,xx,xy,yx,yy);
-      nextStart=right;
-    }
-   }
-   if(blocked)break;
-  }
- }
- lit(px,py);
- for(const [xx,xy,yx,yy] of OCTANTS)cast(1,1,0,xx,xy,yx,yy);
- return {visible,x:px,y:py,radius,checks,marked};
-}
-function circle(map,x,y,radius=19){
- const px=Math.floor(x),py=Math.floor(y),range=radius*radius;
- const visible=new Uint8Array(map.width*map.height);
- for(let y0=Math.max(0,py-radius);y0<=Math.min(map.height-1,py+radius);y0++)
-  for(let x0=Math.max(0,px-radius);x0<=Math.min(map.width-1,px+radius);x0++)
-   if((x0-px)**2+(y0-py)**2<=range)visible[y0*map.width+x0]=1;
- return {visible,x:px,y:py,radius};
-}
-function shouldUpdate(prev,x,y,version){
- return !prev||prev.x!==Math.floor(x)||prev.y!==Math.floor(y)||prev.version!==version;
-}
-return {compute,circle,shouldUpdate};
-});
-
 const CAVE_SIDE=128*TILE;
 const CAVE_PORTALS=[
   // Four fixed destinations on distant ledges in the four cave quadrants.
@@ -2231,6 +2139,7 @@ function hojaMakerToStage(source,i){
     // B3 (2026-12-08): fake walls (terrain flag `secret`) and decoration lights come
     // only from the map data. A fake wall never collides and is drawn with the map's
     // canonical ground; it is not custom terrain (no older terrain atlas).
+    makerLamps:objects.filter(o=>o.type==='maker_lamp').map(o=>({id:o.id,x:tx(o.x+o.w/2),ground:tx(o.y+o.h)})),
     makerSecretWalls:m.terrain.filter(t=>t.secret===true).map(t=>({id:t.id,x:tx(t.x),y:tx(t.y),w:tx(t.w),h:tx(t.h)})),
     makerLights:objects.filter(o=>o.light!==undefined).map(o=>{const l=window.HOJA_COMPAT.lightOf(o);return {id:o.id,x:tx(o.x+o.w/2),y:tx(o.y+o.h/2),radius:l.radius,color:l.color,intensity:l.intensity};}),
     makerTerrainCustom:m.terrain.filter(t=>hojaMakerCustomTerrain(t)&&t.secret!==true),makerId:m.id,makerName:m.name,makerHeight:tx(m.height),makerAuthoredHeight:tx(authoredHeight),makerFloorAnchorY:tx(anchor),makerSpawnY:tx(m.spawn?.y??(m.height-5)),makerParallaxAnchorY:Number.isFinite(m.parallaxAnchorY)?tx(m.parallaxAnchorY):null,makerObjects:objects,makerCave:m.theme==='cave',
@@ -3008,19 +2917,8 @@ class HojaScene extends Phaser.Scene{
   }
   create(){
     try{
-    // V2 cave-only isolation: start with the DOM black FOV compositor disabled.
-    // The baseline cave shadowcasting implementation is preserved and can be
-    // re-enabled with the small button; the surface stages are unaffected.
     this.hojaCloudStartAt=this.time.now;
-    this.caveVisionEnabled=true; // Restore V0.58 terrain-based cave visibility by default.
-    this.caveVisionMode='terrain';
-    // V0.47: turn on gentle edge feathering by default.
-    this.caveFovSoft=true;
     this.caveGlowEnabled=true;
-    const visionViewport=document.getElementById('gameViewport');
-    visionViewport?.classList.toggle('caveVisionOff',!this.caveVisionEnabled);
-    visionViewport?.classList.toggle('visionTerrain',this.caveVisionMode==='terrain');
-    visionViewport?.classList.toggle('visionCircle',this.caveVisionMode==='circle');
       this.registerEmbeddedTextures();
     // STEP13-4: no diagnostic render state persists across a stage restart.
     HOJA_STEP134_DIAG.resetOnStageChange();
@@ -3191,7 +3089,6 @@ class HojaScene extends Phaser.Scene{
     cam.centerOn(VIEW_W/2,initialY+VIEW_H/2);
     this.configureC1CameraTrial();
     cam.setBackgroundColor(THEME.sky);
-    this.initCaveFov();
 
     this.checkpointIndex=0;
     if(this.hojaCheckpoint){
@@ -3235,7 +3132,8 @@ class HojaScene extends Phaser.Scene{
     // A restarted scene keeps its fields: drop the previous run's (destroyed) lamp copy
     // when this map has no lamp light, so nothing touches a destroyed sprite.
     this.lampHero=null;
-    if(STAGE.theme==='cave'||this.surfaceStreetLamps?.length)this.createCaveActorLight();
+    // Surface Maker decoration lights (B3) also light Hoja, now that no street lamp is placed automatically.
+    if(STAGE.theme==='cave'||this.surfaceStreetLamps?.length||this.makerSurfaceLights?.length)this.createCaveActorLight();
     this.foundStage=this.mem.found;
     this.stageQuestions=stageQuestionCount(STAGE);
     this.correctQuizCount=RUN.correctQuiz;
@@ -3617,6 +3515,13 @@ class HojaScene extends Phaser.Scene{
     if(HOJA_MAKER_MODE){
       this.createMakerSecretWalls(true);
       this.caveLanterns=(STAGE.makerLights||[]).map(l=>this.createMakerLight(l,true));
+      // A hand-placed street lamp in a cave: same lamp art and foot geometry as on the surface
+      // (2x art, 4 px buried), always lit; its light is a default decoration light at the bulb.
+      for(const l of STAGE.makerLamps||[]){
+        this.add.image(l.x,l.ground+6,'hojaStreetLampOn').setOrigin(.5,1).setScale(2).setDepth(-0.5);
+        const L=window.HOJA_COMPAT.LIGHT;
+        this.caveLanterns.push(this.createMakerLight({id:l.id,x:l.x,y:l.ground-106,radius:L.radius.default,color:L.color,intensity:L.intensity.default},true));
+      }
     }else{
     // Three separate cavern biomes; distant shafts and alcoves are tinted.
     this.add.rectangle(64*TILE,15*TILE,105*TILE,17*TILE,0x1a2249,.13).setDepth(-39);
@@ -4865,9 +4770,9 @@ class HojaScene extends Phaser.Scene{
       }
       return site;
     };
-    const place=(site)=>{
+    const place=(site,groundY)=>{
       occupied.push(site);
-      const ground=groundTopAt(site);
+      const ground=groundY??groundTopAt(site);
       // R3.14: Ground-contact correction verified against the user's 2x
       // camera screenshot. The previous R3.10 origin-only compensation STILL
       // left about one source pixel of blue sky under the lamp foot. Treat a
@@ -4901,11 +4806,17 @@ class HojaScene extends Phaser.Scene{
     };
     // Pass 1: clear spots only. Pass 2: keep at least 5 lamps per map for
     // the sunset/night lighting, searching more broadly for clear spots.
-    const left=[];
-    for(const goal of preferred){const site=pick(goal,false);if(site===null)left.push(goal);else place(site);}
-    for(const goal of left){
-      if(this.surfaceStreetLamps.length>=5)break;
-      const site=pick(goal,true);if(site!==null)place(site);
+    if(HOJA_MAKER_MODE){
+      // Supervisor 2026-12-08: Maker street lamps are placed by hand (object type maker_lamp,
+      // feet at the object's bottom edge). No automatic placement in Maker maps.
+      for(const l of STAGE.makerLamps||[])place(l.x,l.ground);
+    }else{
+      const left=[];
+      for(const goal of preferred){const site=pick(goal,false);if(site===null)left.push(goal);else place(site);}
+      for(const goal of left){
+        if(this.surfaceStreetLamps.length>=5)break;
+        const site=pick(goal,true);if(site!==null)place(site);
+      }
     }
     this.lampSurfaceMode=-1;
     const lampBtn=document.getElementById('lampPerfBtn');
@@ -6839,7 +6750,6 @@ class HojaScene extends Phaser.Scene{
 
     VIEW_W=w;
     VIEW_H=h;
-    this.resizeCaveFovCanvas();
 
     const cam=this.cameras.main;
     cam.setSize(VIEW_W*RS,VIEW_H*RS);
@@ -7060,7 +6970,6 @@ class HojaScene extends Phaser.Scene{
 
     this.updateFixedHUD(cam);
     this.updateStaticCulling(time);
-    this.updateCaveVisibility();
   }
 
   updateEnemies(time, delta) {
@@ -8151,15 +8060,6 @@ class HojaScene extends Phaser.Scene{
       cam.stopFollow();
       cam.centerOn(x,gy-21);
       this.configureC1CameraTrial();
-      this.lastVisionDrawAt=-Infinity;
-      if(this.caveFov){
-        this.caveFov.lastTileX=null;this.caveFov.lastTileY=null;
-        this.caveFov.lastViewKey='';
-      }
-      const aperture=document.getElementById('caveVision');
-      if(aperture){aperture.style.left='50%';aperture.style.top='50%';}
-      // Worldview geometry settles on Phaser's next camera update.
-      this.time.delayedCall(0,()=>this.updateCaveVisibility(true));
     }
     this.lastMoveInputAt=this.time.now;
     this._emergencyHeldSince=undefined;
@@ -8374,13 +8274,14 @@ class HojaScene extends Phaser.Scene{
     // only after updatePlayerVisual, eliminating previous-frame lampHero ghosts.
     if(this._lastLanternFrameTime===time)return;
     this._lastLanternFrameTime=time;
+    // Fake walls fade whether or not the map has any light.
+    if(this.hoja)this.updateHojaFalseWalls(time);
     if(!this.lampHero||!this.hoja)return;
     if(this.transitioning){this.lampHero.setVisible(false);return;}
     const isCave=STAGE.theme==='cave';
     const makerSurface=!isCave&&this.makerSurfaceLights?.length?this.makerSurfaceLights:null;
     const lights=isCave?(this.caveLanterns||[]):makerSurface?(this.surfaceStreetLamps||[]).concat(makerSurface):(this.surfaceStreetLamps||[]);
     if(!isCave)this.updateSurfaceStreetLamps();
-    this.updateHojaFalseWalls(time);
     const base=HOJA_MAKER_MODE&&isCave?HOJA_MAKER_CAVE_BASE_LIGHT:0;
     if(!lights.length&&!base)return;
     if(time-(this.lampLastCalc??-1000)>=110){
@@ -8443,207 +8344,6 @@ class HojaScene extends Phaser.Scene{
       for(const o of w.objs||[w.obj])o?.setAlpha(inWall ? .19 : 1);
     }
   }
-
-  initCaveFov(){
-    if(STAGE.theme!=='cave'){this.caveFov=null;return;}
-    // D-1 Q16: the grid covers the whole cave. The fixed cave is 128x128;
-    // Maker caves may be up to 512x256 tiles (previously cut at 128: no
-    // occlusion or darkness past tile 128).
-    const w=HOJA_MAKER_MODE?Math.ceil(WORLD_W/TILE):128,h=HOJA_MAKER_MODE?Math.ceil(STAGE.makerHeight/TILE):128,grid=new Uint8Array(w*h);
-    // Cave ground is fully blocking; one-way platform faces are traversable
-    // and therefore do not completely obstruct the player's line of sight.
-    for(const solid of SOLIDS){
-      if(solid.kind!=='ground')continue;
-      const x0=Math.max(0,Math.floor(solid.x/TILE));
-      const y0=Math.max(0,Math.floor(solid.y/TILE));
-      const x1=Math.min(w,Math.ceil((solid.x+solid.w)/TILE));
-      const y1=Math.min(h,Math.ceil((solid.y+solid.h)/TILE));
-      for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)grid[y*w+x]=1;
-    }
-    // IMPORTANT: false walls are artwork, not physical rock. They are left
-    // transparent to FOV until a visionOpaque contract exists for secrets.
-    const mask=document.createElement('canvas');mask.width=w;mask.height=h;
-    this.caveFov={map:{width:w,height:h,cells:grid},mask,
-      maskContext:mask.getContext('2d',{willReadFrequently:true}),
-      screen:document.getElementById('caveFovMask'),recomputes:0,
-      lastComputeMs:0,lastPaintMs:0,lastTileX:null,lastTileY:null,
-      lastRadius:-1,lastViewKey:'',renderCount:0,
-      maskAlpha:new Uint8Array(w*h),
-      heroProbeCount:0,heroProbeSkipped:0,heroProbeLastMs:-Infinity,
-      heroProbeRecomputes:-1,heroProbeIntervalMs:350};
-    this.resizeCaveFovCanvas();
-    this.updateCaveVisibility(true);
-  }
-
-  resizeCaveFovCanvas(){
-    const f=this.caveFov;
-    if(!f||!f.screen)return;
-    // Fixed low-resolution mask; compositor scales to display size. Keep
-    // 0.5 logical pixel ratio for performance, never device-pixel-ratio.
-    const w=Math.max(160,Math.round(VIEW_W/2));
-    const h=Math.max(120,Math.round(VIEW_H/2));
-    if(f.screen.width!==w)f.screen.width=w;
-    if(f.screen.height!==h)f.screen.height=h;
-    f.ctx=f.screen.getContext('2d',{alpha:true,desynchronized:true});
-    f.ctx.imageSmoothingEnabled=this.caveFovSoft;
-    f.screen.style.imageRendering=this.caveFovSoft?'auto':'pixelated';
-    f.lastViewKey='';
-  }
-
-  recomputeTerrainVision(force=false){
-    const f=this.caveFov;if(!f||!this.playerBody)return;
-    const view=this.cameraWorldView();
-    const x=Math.floor(this.playerBody.x/TILE);
-    // Center sight at the body center, not foot/visual anchor.
-    const y=Math.floor(this.playerBody.y/TILE);
-    // Range extends beyond the entire current viewport so an artificial
-    // circular distance cutoff cannot enter the camera view.
-    const radius=Math.min(128,Math.max(32,Math.ceil(
-      Math.hypot(view.width,view.height)/TILE)+2));
-    if(!force&&f.lastTileX===x&&f.lastTileY===y&&f.lastRadius===radius)return;
-    const before=performance.now();
-    const result=HojaCaveVision45.compute(f.map,x,y,radius);
-    const width=f.map.width,height=f.map.height;
-    const data=f.maskContext.createImageData(width,height),px=data.data;
-    const visible=result.visible;
-    // V0.47: pre-feather only the VISIBLE side of FOV edges.
-    // Completely unseen tiles remain 100% black (alpha 255): no light leaks
-    // through solid walls. A 3x3 weighted neighborhood creates a soft falloff
-    // of <1 tile without any expensive per-frame blur or shader.
-    const weights=[1,2,1,2,4,2,1,2,1];
-    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-      const i=y*width+x,j=i*4;
-      let alpha=255;
-      if(visible[i]){
-        alpha=0;
-        if(this.caveFovSoft){
-          let blockedWeight=0,k=0;
-          for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++,k++){
-            const xx=x+dx,yy=y+dy;
-            if(xx<0||xx>=width||yy<0||yy>=height||!visible[yy*width+xx])
-              blockedWeight+=weights[k];
-          }
-          // Keep most visible pixels clear, feather the tile boundary only.
-          alpha=Math.round(150*blockedWeight/16);
-        }
-      }
-      px[j]=0;px[j+1]=0;px[j+2]=0;px[j+3]=alpha;
-      f.maskAlpha[i]=alpha; // Same source as the Canvas image, no readback.
-    }
-    f.maskContext.putImageData(data,0,0);
-    f.lastTileX=x;f.lastTileY=y;f.lastRadius=radius;
-    f.recomputes++;f.lastComputeMs=performance.now()-before;
-    f.lastViewKey='';
-  }
-
-  updateCaveVisibility(force=false){
-    if(STAGE.theme!=='cave'||!this.caveVisionEnabled||!this.playerBody)return;
-    const f=this.caveFov;
-    let view=this.cameraWorldView();
-    // The C1 camera and Phaser's first-frame worldView can disagree until
-    // preRender. Use the true camera inverse when hero lies outside the
-    // calculated viewport, or we could draw an all-black mask over the hero.
-    if(view&&this.playerBody&&(
-      this.playerBody.x<view.left-2||this.playerBody.x>view.right+2||
-      this.playerBody.y<view.top-2||this.playerBody.y>view.bottom+2)){
-      const cam=this.cameras.main;
-      if(typeof cam.getWorldPoint==='function'){
-        const a=cam.getWorldPoint(cam.x,cam.y),
-              b=cam.getWorldPoint(cam.x+cam.width,cam.y+cam.height);
-        if(Number.isFinite(a.x)&&Number.isFinite(b.x)&&b.x>a.x&&b.y>a.y)
-          view={left:a.x,top:a.y,right:b.x,bottom:b.y,width:b.x-a.x,height:b.y-a.y};
-      }
-    }
-    if(!view||view.width<=0||view.height<=0)return;
-    if(this.caveVisionMode==='circle'){
-      const el=document.getElementById('caveVision');if(!el)return;
-      const vx=Phaser.Math.Clamp((this.playerBody.x-view.left)/view.width,0,1);
-      const vy=Phaser.Math.Clamp((this.playerBody.y-view.top)/view.height,0,1);
-      const left=(vx*100).toFixed(2)+'%',top=(vy*100).toFixed(2)+'%';
-      if(el.style.left!==left)el.style.left=left;
-      if(el.style.top!==top)el.style.top=top;
-      return;
-    }
-    if(!f||!f.screen||!f.ctx)return;
-    this.recomputeTerrainVision(force);
-    // Scene camera can track continuously while the visibility field stays
-    // cached on the player's tile. Render ONE offscreen mask image per frame.
-    const key=[view.left.toFixed(2),view.top.toFixed(2),
-      view.width.toFixed(2),view.height.toFixed(2),f.recomputes,
-      f.screen.width,f.screen.height].join('/');
-    if(!force&&key===f.lastViewKey)return;
-    const before=performance.now();
-    const c=f.ctx,sw=f.screen.width,sh=f.screen.height;
-    c.clearRect(0,0,sw,sh);
-    // Crop to the current view BEFORE scaling: drawing the entire 2048px
-    // world mask every frame can regress performance, despite low resolution.
-    const mw=f.map.width,mh=f.map.height;
-    const sx=Phaser.Math.Clamp(view.left/TILE,0,mw);
-    const sy=Phaser.Math.Clamp(view.top/TILE,0,mh);
-    const ex=Phaser.Math.Clamp(view.right/TILE,0,mw);
-    const ey=Phaser.Math.Clamp(view.bottom/TILE,0,mh);
-    if(ex>sx&&ey>sy){
-      const dx=(sx*TILE-view.left)/view.width*sw;
-      const dy=(sy*TILE-view.top)/view.height*sh;
-      const dw=(ex-sx)*TILE/view.width*sw;
-      const dh=(ey-sy)*TILE/view.height*sh;
-      c.drawImage(f.mask,sx,sy,ex-sx,ey-sy,dx,dy,dw,dh);
-    }
-    // Safety diagnostic: if FOV considers the hero's cell visible yet the
-    // resulting DOM mask covers the hero, avoid the old entirely-black
-    // screen. Only clear the immediate hero footprint; occlusion elsewhere
-    // is still the baseline terrain shadowcast. Mark fallback for diagnostics.
-    const fx=Math.floor(this.playerBody.x/TILE),fy=Math.floor(this.playerBody.y/TILE);
-    // STEP13-0: Canvas getImageData() can synchronously flush pending GPU
-    // rendering. The old version called it on almost every camera frame.
-    // The source tile alpha is cached on the exact same shadowcast pass.
-    // Keep a bounded live-screen validation (on tile changes and periodically)
-    // so camera/crop regressions still trigger the original safe fallback.
-    if(fx>=0&&fx<mw&&fy>=0&&fy<mh&&f.maskAlpha[fy*mw+fx]<200){
-      const now=performance.now();
-      const probeDue=force||f.heroProbeRecomputes!==f.recomputes||
-        now-f.heroProbeLastMs>=f.heroProbeIntervalMs;
-      if(probeDue){
-        f.heroProbeLastMs=now;
-        f.heroProbeRecomputes=f.recomputes;
-        const hx=Math.floor((this.playerBody.x-view.left)/view.width*sw),
-              hy=Math.floor((this.playerBody.y-view.top)/view.height*sh);
-        if(hx>=0&&hx<sw&&hy>=0&&hy<sh){
-          f.heroProbeCount++;
-          const a=c.getImageData(hx,hy,1,1).data[3];
-          if(a>225){
-            this.hojaV2FovFallbackCount=(this.hojaV2FovFallbackCount||0)+1;
-            // Preserve the previous fallback shadowcast reconstruction.
-            // Never reveal cells whose source alpha is fully opaque.
-            const maskPixels=f.maskAlpha;
-            c.clearRect(0,0,sw,sh);c.fillStyle='#000';c.fillRect(0,0,sw,sh);
-            c.save();c.globalCompositeOperation='destination-out';
-            const x0=Math.max(0,Math.floor(view.left/TILE));
-            const x1=Math.min(mw,Math.ceil(view.right/TILE));
-            const y0=Math.max(0,Math.floor(view.top/TILE));
-            const y1=Math.min(mh,Math.ceil(view.bottom/TILE));
-            const cellW=TILE/view.width*sw,cellH=TILE/view.height*sh;
-            for(let ty=y0;ty<y1;ty++)for(let tx=x0;tx<x1;tx++){
-              const opacity=maskPixels[ty*mw+tx];
-              if(opacity>=255)continue;
-              c.fillStyle='rgba(0,0,0,'+((255-opacity)/255)+')';
-              c.fillRect((tx*TILE-view.left)/view.width*sw,
-                         (ty*TILE-view.top)/view.height*sh,
-                         cellW+.5,cellH+.5);
-            }
-            c.restore();
-          }
-        }
-      }else{
-        f.heroProbeSkipped++;
-      }
-    }
-    f.lastPaintMs=performance.now()-before;
-    f.renderCount++;f.lastViewKey=key;
-  }
-
-
-
 
   applyUrgencyState(){
     this.updateWorldPalette();

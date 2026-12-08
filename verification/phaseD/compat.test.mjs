@@ -19,7 +19,7 @@ test('this build: base schema 6101, every Phase C object type and gimmick kind i
   // Later features: 6103 coin/fruit/spring strength, 6104 canonical T01 tile (Codex,
   // the table had outgrown this assertion), 6105 B3 decoration light and fake wall.
   assert.equal(C.SCHEMA_MAX, 6105);
-  assert.deepEqual(Object.keys(C.FEATURES).sort(), ['decor:light', 'pickup:coin', 'pickup:fruit', 'prop:spike_direction', 'spring:strength', 'terrain:recovery_tile', 'terrain:secret']);
+  assert.deepEqual(Object.keys(C.FEATURES).sort(), ['decor:light', 'env:street_lamp', 'pickup:coin', 'pickup:fruit', 'prop:spike_direction', 'spring:strength', 'terrain:recovery_tile', 'terrain:secret']);
   const all = C.OBJECT_TYPES.map((type, i) => ({ id: 'o' + i, type, x: 1, y: 1, w: 1, h: 1, ...(type === 'gimmick' ? { gimmick: { kind: 'saw' } } : {}) }));
   const r = C.check(project(all));
   assert.equal(r.ok, true); assert.deepEqual([...r.warnings], []);

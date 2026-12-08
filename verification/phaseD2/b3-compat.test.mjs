@@ -37,11 +37,15 @@ test('only maps that use a light or a fake wall require the B3 features', () => 
 });
 
 test('an older engine (without the B3 features) refuses a map that uses them', () => {
-  const old = Object.fromEntries(Object.entries(C.FEATURES).filter(([id]) => id !== 'decor:light' && id !== 'terrain:secret'));
+  // The engine before 6105: none of the 6105 features (lights, fake walls, hand-placed street lamps).
+  const old = Object.fromEntries(Object.entries(C.FEATURES).filter(([, f]) => f.since < 6105));
   const lit = C.stamp(project([torch({ light: {} })]));
   const r = C.check(lit, { features: old });
   assert.equal(r.ok, false);
   assert.match(r.errors.join(' '), /더 새로운 HOJA 버전\(규격 6105\)/);
+  const lamp = C.stamp(project([{ id: 'l1', type: 'maker_lamp', x: 4, y: 20, w: 2, h: 8 }]));
+  assert.equal(JSON.stringify([lamp.schemaVersion, lamp.requiredFeatures]), JSON.stringify([6105, ['env:street_lamp']]));
+  assert.match(C.check(lamp, { features: old }).errors.join(' '), /더 새로운 HOJA 버전\(규격 6105\)/, 'hand-placed street lamp needs 6105');
   // The same old engine still plays a map that uses neither.
   assert.equal(C.check(C.stamp(project([torch()])), { features: old }).ok, true);
 });

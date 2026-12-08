@@ -49,13 +49,15 @@ test('Maker switching x25 with D-2 assets: no growth in listeners, timers, textu
           { id: 'a1', type: 'asset', assetPath: 'Free/Items/Boxes/Box1/Idle.png', x: 16, y: F - 2, w: 2, h: 2 }, { id: 'a2', type: 'asset', assetPath: 'Free/Traps/Fire/On (16x32).png', x: 50, y: F - 2, w: 1, h: 2, animationFps: 10 }, { id: 's1', type: 'spring', x: 14, y: F - 1, w: 1, h: 1 }]; },
       cave: (F) => { const m = map(); m.theme = 'cave'; m.width = 120; m.height = 40; m.spawn = { x: 10, y: F };
         m.terrain = [{ id: 'floor', x: 0, y: F, w: 120, h: 10, kind: 'ground' }, { id: 'wall', x: 60, y: 10, w: 2, h: 20, kind: 'ground' }];
-        m.objects = [{ id: 'e1', type: 'enemy', enemyType: 'MARTIAN', x: 30, y: F - 3, w: 2, h: 2 }, { id: 'a1', type: 'asset', assetPath: 'Free/Background/Pink.png', x: 20, y: F - 4, w: 2, h: 2 }]; },
+        m.objects = [{ id: 'e1', type: 'enemy', enemyType: 'MARTIAN', x: 30, y: F - 3, w: 2, h: 2 }, { id: 'a1', type: 'asset', assetPath: 'Free/Background/Pink.png', x: 20, y: F - 4, w: 2, h: 2 }, { id: 'l1', type: 'maker_lamp', x: 40, y: F - 8, w: 2, h: 8 }]; },
       water: (F) => { const m = map(); m.theme = 'grassland'; m.width = 120; m.height = 40; m.spawn = { x: 10, y: F };
         m.terrain = [{ id: 'floor', x: 0, y: F, w: 120, h: 10, kind: 'ground' }];
         m.objects = [{ id: 'w1', type: 'water', x: 14, y: F - 4, w: 20, h: 4 }, { id: 'e1', type: 'enemy', enemyType: 'OWL', x: 40, y: F - 8, w: 2, h: 2 }]; },
       weather: (F) => { const m = map(); m.theme = 'winter'; m.width = 160; m.height = 40; m.spawn = { x: 10, y: F };
         m.terrain = [{ id: 'floor', x: 0, y: F, w: 160, h: 10, kind: 'ground' }];
-        m.objects = [{ id: 'w1', type: 'water', x: 40, y: F - 3, w: 8, h: 3, waterType: 'swim' }, { id: 's1', type: 'spring', x: 20, y: F - 1, w: 1, h: 1 }, { id: 'e1', type: 'enemy', enemyType: 'JUMPY', x: 60, y: F - 3, w: 2, h: 2 }]; },
+        m.objects = [{ id: 'w1', type: 'water', x: 40, y: F - 3, w: 8, h: 3, waterType: 'swim' }, { id: 's1', type: 'spring', x: 20, y: F - 1, w: 1, h: 1 }, { id: 'e1', type: 'enemy', enemyType: 'JUMPY', x: 60, y: F - 3, w: 2, h: 2 },
+          // Street lamps are placed by hand since 2026-12-08 (no automatic lamps in Maker maps).
+          { id: 'l1', type: 'maker_lamp', x: 79, y: F - 8, w: 2, h: 8 }, { id: 'l2', type: 'maker_lamp', x: 119, y: F - 8, w: 2, h: 8 }]; },
       newgim: (F) => { const m = map(); m.theme = 'autumn'; m.width = 120; m.height = 40; m.spawn = { x: 10, y: F };
         m.terrain = [{ id: 'floor', x: 0, y: F, w: 120, h: 10, kind: 'ground' }];
         const S = 'Free/Traps/Spikes/Idle.png';
