@@ -47,9 +47,9 @@ const settleLamp = (g) => g.waitForTimeout(350); // light is recomputed every 11
 test('bottom band: other objects become default ground, pipe body / water / terrain stay, below the boundary is cut', async () => {
   const { p, errors, close } = await start();
   try {
-    // 64x34, floor Y 29-31 under the spawn: band = Y 29..31, runtime boundary 32 (rows 32-33 are cut).
+    // 112x34, floor Y 29-31 under the spawn: band = Y 29..31, runtime boundary 32 (rows 32-33 are cut).
     // The floor stops at X 16 so each replacement stands alone and is not merged into the floor's solid.
-    const m = { id: 'band', name: 'band', theme: 'grassland', hojaGroundStyle: 'seasonal', width: 64, height: 34, spawn: { x: 4, y: 29 },
+    const m = { id: 'band', name: 'band', theme: 'grassland', hojaGroundStyle: 'seasonal', width: 112, height: 34, spawn: { x: 4, y: 29 },
       terrain: [{ id: 'floor', kind: 'ground', x: 0, y: 29, w: 16, h: 3 }],
       objects: [
         { id: 'e-above', type: 'enemy', enemyType: 'JUMPY', x: 10, y: 27, w: 2, h: 2, facing: 'left' },
@@ -59,7 +59,17 @@ test('bottom band: other objects become default ground, pipe body / water / terr
         { id: 'falls', type: 'water', x: 30, y: 20, w: 3, h: 14, waterType: 'opaque' },
         { id: 'pipe-body', type: 'pipe', x: 40, y: 25, w: 4, h: 4, orientation: 'up', pipeLength: 7 },
         { id: 'pipe-long', type: 'pipe', x: 58, y: 24, w: 4, h: 4, orientation: 'up', pipeLength: 10 },
-        { id: 'pipe-head', type: 'pipe', x: 50, y: 28, w: 4, h: 4, orientation: 'up' }] , events: [] };
+        { id: 'pipe-head', type: 'pipe', x: 50, y: 28, w: 4, h: 4, orientation: 'up' },
+        // Follow-up decisions: platform gimmicks, doors and event areas stay whole in the band.
+        { id: 'goal', type: 'maker_goal', x: 62, y: 28, w: 4, h: 4 },
+        { id: 'door', type: 'maker_start', x: 68, y: 28, w: 4, h: 4 },
+        { id: 'area', type: 'trigger', x: 74, y: 28, w: 5, h: 4, dialogue: [{ speaker: '호자', text: '시험' }] },
+        { id: 'crumble', type: 'crumble', x: 80, y: 29, w: 3, h: 1 },
+        { id: 'sink', type: 'sinking', x: 84, y: 29, w: 4, h: 1 },
+        { id: 'steps', type: 'gimmick', x: 88, y: 29, w: 6, h: 2, gimmick: { kind: 'stepping_blocks', count: 3, steps: 3, direction: 'right', interval: 1000 } },
+        // All movement paths are allowed; points below the boundary stop at it (boundary - height).
+        { id: 'lift', type: 'moving', x: 100, y: 25, w: 4, h: 1, standable: true, speed: 40, patrol: { mode: 'pingpong', waypoints: [{ x: 100, y: 25 }, { x: 100, y: 33 }] } },
+        { id: 'saw', type: 'saw', x: 106, y: 20, w: 2, h: 2, patrol: { mode: 'pingpong', waypoints: [{ x: 106, y: 20 }, { x: 106, y: 33 }] } }] , events: [] };
     const g = await play(p, project([m], 'band'), errors);
     const b = await g.evaluate(() => HOJA_TEST_PROBE.bandInfo());
     assert.deepEqual(b.fills, [
@@ -67,10 +77,16 @@ test('bottom band: other objects become default ground, pipe body / water / terr
       { of: 'c-band', type: 'coin', x: 24, y: 30, w: 1, h: 1 },
       { of: 'box-band', type: 'asset', x: 26, y: 29, w: 2, h: 1 },
       { of: 'pipe-head', type: 'pipe', x: 50, y: 29, w: 4, h: 3 }]);
-    assert.deepEqual(b.objectIds, ['e-above', 'falls', 'pipe-body', 'pipe-long']);
+    assert.deepEqual(b.objectIds, ['e-above', 'falls', 'pipe-body', 'pipe-long', 'goal', 'door', 'area', 'crumble', 'sink', 'steps', 'lift', 'saw']);
+    assert.deepEqual(b.paths, [{ id: 'lift', ys: [25, 31] }, { id: 'saw', ys: [20, 30] }], 'paths allowed, stopped at the boundary');
     assert.deepEqual(b.pipes, [{ id: 'pipe-body', y: 25, pipeLength: 7 }, { id: 'pipe-long', y: 24, pipeLength: 8 }], 'pipe bodies kept; a body past the boundary is cut there');
     assert.deepEqual(b.water, [{ id: 'falls', y: 20, h: 12 }], 'waterfall kept, cut at the boundary');
     for (const f of b.fills) assert.ok(b.solids.some((q) => q[0] === f.x * T && q[1] === f.y * T && q[2] === f.w * T && q[3] === f.h * T && q[4] === 'ground'), `ground at ${f.of}`);
+    // The Maker's floor guide marks exactly the objects the game replaced (same shared rule).
+    const marked = await p.evaluate(() => { const g = floorGuide(map()); render(); return { replaced: g.replaced.map((r) => ({ of: r.id, type: r.type, x: r.x, y: r.y, w: r.w, h: r.h })), buttons: [...document.querySelectorAll('#floorGuideWarnings [data-bottom-fill]')].map((x) => x.dataset.bottomFill), status: document.getElementById('floorGuideStatus').textContent }; });
+    assert.deepEqual(marked.replaced, b.fills);
+    assert.deepEqual(marked.buttons, b.fills.map((f) => f.of));
+    assert.match(marked.status, /기본 지형으로 바뀜 4개/);
     await g.close();
     assert.deepEqual(errors, []);
   } finally { await close(); }

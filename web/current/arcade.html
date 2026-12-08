@@ -1339,6 +1339,7 @@ main{max-width:none!important;width:100%!important;height:100dvh!important;
 <script src="js/registry/hoja-assets.js"></script>
 <script src="js/registry/hoja-compat.js"></script>
 <script src="js/registry/hoja-map-assets.js"></script>
+<script src="js/world/bottom-band.js"></script>
 <script src="js/hoja/eye-layer.js"></script>
 <script src="js/keyboard.js"></script>
 <script src="js/quiz-normalizer.js"></script>
@@ -2107,19 +2108,17 @@ function hojaMakerToStage(source,i){
   const candidates=m.terrain.filter(t=>supports(t)&&spawn&&Number.isFinite(spawn.x)&&Number.isFinite(spawn.y)&&spawn.x>=t.x&&spawn.x<t.x+t.w&&t.y>=spawn.y&&t.y<m.height);
   if(!candidates.length)throw Error(`${m.name||m.id}: 바닥 앵커 확인 필요 (시작점 아래 충돌 지형이 없습니다)`);
   const anchor=Math.min(...candidates.map(t=>t.y)),bottom=Math.min(m.height,anchor+3);
-  // Bottom band (supervisor 2026-12-08): the rows from the ground under the spawn down to the
-  // boundary may hold only atlas terrain (terrain, recovery T01 tiles), water (waterfalls), empty
-  // space and pipe BODIES. Anything else there (a pipe HEAD included: the 4x4 pipe object) is
-  // replaced by default ground on the cells it covers inside the band; parts below the boundary
-  // are cut (a kept pipe's body too). A movement path that leaves the map is still refused (no cells to replace).
-  const band=Math.min(anchor,bottom),bandAllowed=o=>o.type==='water'||(o.type==='asset'&&typeof o.assetPath==='string'&&o.assetPath.startsWith('recovery:t01/terrain/'));
+  // Bottom band: the rule lives in js/world/bottom-band.js, shared with the Maker's floor guide.
+  // Movement paths (moving platforms, saws) are all allowed (supervisor 2026-12-08); like every other
+  // part below the boundary, path points are cut there: the object stops at the boundary.
+  const band=Math.min(anchor,bottom),BB=window.HOJA_BOTTOM_BAND;
   const bottomFills=[],kept=[];
-  for(const o of m.objects||[]){
-    if(o.patrol?.waypoints?.some(p=>p.y+o.h>bottom))throw Error(`${m.name||m.id}: ${o.id} 이동 경로가 최저 맵 경계 Y ${bottom}을 넘습니다`);
-    if(bandAllowed(o)){if(o.y<bottom)kept.push(o.y+o.h>bottom?{...o,h:bottom-o.y}:o);continue;}
-    if(o.y+o.h<=band){const up=o.type==='pipe'&&(o.orientation||'up')==='up';kept.push(up&&o.y+(o.pipeLength??4)>bottom?{...o,pipeLength:bottom-o.y}:o);continue;}
-    const y0=Math.max(o.y,band),y1=Math.min(o.y+o.h,bottom);
-    if(y1>y0)bottomFills.push({id:'bottom-fill:'+o.id,kind:'ground',x:o.x,y:y0,w:o.w,h:y1-y0,bottomFillOf:o.id,bottomFillType:o.type});
+  for(const src of m.objects||[]){
+    const o=src.patrol?.waypoints?.some(p=>p.y+src.h>bottom)?{...src,patrol:{...src.patrol,waypoints:src.patrol.waypoints.map(p=>p.y+src.h>bottom?{...p,y:Math.max(0,bottom-src.h)}:p)}}:src;
+    const c=BB.classify(o,band,bottom);
+    if(c.action==='cut')kept.push({...o,h:bottom-o.y});
+    else if(c.action==='keep'){const up=o.type==='pipe'&&(o.orientation||'up')==='up';kept.push(up&&o.y+(o.pipeLength??4)>bottom?{...o,pipeLength:bottom-o.y}:o);}
+    else if(c.action==='replace')bottomFills.push({id:'bottom-fill:'+o.id,kind:'ground',...c.fill,bottomFillOf:o.id,bottomFillType:o.type});
   }
   m.objects=kept;
   m.height=bottom;

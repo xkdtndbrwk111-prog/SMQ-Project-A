@@ -9,6 +9,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '../phase2/harness/node_modules/playwright/index.mjs';
+import { trackBrowser, closeBrowser } from '../tools/browser-teardown.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('../../dist-current-restricted/', import.meta.url)));
 const T = 16;
@@ -17,11 +18,12 @@ const project = (maps, title) => ({ format: 'HOJA_MAKER_PROJECT', schemaVersion:
 async function start() {
   const server = createServer(async (req, res) => { try { const f = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(root + path.sep)) throw Error(); res.setHeader('Content-Type', ({ '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.ogg': 'audio/ogg' })[path.extname(f)] || 'text/html'); res.end(await readFile(f)); } catch { res.writeHead(404).end(); } });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader'] });
+  const browser = await trackBrowser(await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader'] }));
   const p = await browser.newPage({ viewport: { width: 1280, height: 800 } }); const errors = [];
   p.on('pageerror', (e) => errors.push(e.message)); p.on('dialog', (d) => d.accept());
   await p.goto(`http://127.0.0.1:${server.address().port}/maker-compat.html`); await p.locator('#newProject').click();
-  const close = async () => { await browser.close(); server.closeAllConnections(); await new Promise((r) => server.close(r)); };
+  // Bounded teardown: browser.close() hangs here about half the time after all assertions (report §12.5).
+  const close = async () => { await closeBrowser(browser); server.closeAllConnections(); await new Promise((r) => server.close(r)); };
   return { p, errors, close };
 }
 // Opens a NEW game window (new boot, new boot-seed cave) for the project.

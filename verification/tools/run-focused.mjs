@@ -12,6 +12,8 @@
 //    the runner goes on with the next file;
 //  - each file's result is appended to results.jsonl right after it ends, and
 //    its full output is kept in <out>/<n>-<name>.log.
+//  - a file whose assertions all passed but whose browser had to be killed at teardown
+//    (browser-teardown.mjs marker) is PASS_FORCED_CLOSE, counted apart from PASS.
 // Exit code: 1 if any file failed or timed out.
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -73,14 +75,14 @@ function runOne(file, n) {
       const failed = [...text.matchAll(/^✖ (.+?) \(\d/gm)].map((m) => m[1]).filter((x, i, a) => a.indexOf(x) === i && x !== 'failing tests:');
       const r = {
         file, run: n, ms: Date.now() - t0, exit: code, signal,
-        status: timedOut ? 'TIMEOUT' : code === 0 ? 'PASS' : 'FAIL',
+        status: timedOut ? 'TIMEOUT' : code !== 0 ? 'FAIL' : text.includes('[teardown] FORCED_BROWSER_CLOSE') ? 'PASS_FORCED_CLOSE' : 'PASS',
         tests: num('tests'), pass: num('pass'), fail: num('fail'), skipped: num('skipped'), cancelled: num('cancelled'),
         failed, killedLeftoverBrowsers: leftovers.length,
         timeoutCause: timedOut ? { limitMin: opt.timeoutMin, lastOutput: text.trim().split('\n').slice(-15) } : undefined,
         log: path.relative(process.cwd(), log)
       };
       fs.appendFileSync(jsonl, JSON.stringify(r) + '\n');
-      console.log(`${r.status.padEnd(7)} ${String(Math.round(r.ms / 1000)).padStart(4)}s  ${file}${r.failed.length ? '  ✖ ' + r.failed.join(' | ') : ''}${leftovers.length ? `  (killed ${leftovers.length} leftover browsers)` : ''}`);
+      console.log(`${r.status.padEnd(r.status.length > 7 ? r.status.length : 7)} ${String(Math.round(r.ms / 1000)).padStart(4)}s  ${file}${r.failed.length ? '  ✖ ' + r.failed.join(' | ') : ''}${leftovers.length ? `  (killed ${leftovers.length} leftover browsers)` : ''}`);
       resolve(r);
     });
   });
@@ -89,7 +91,7 @@ function runOne(file, n) {
 const all = [];
 let n = 0;
 for (let rep = 0; rep < opt.repeat; rep++) for (const f of files) all.push(await runOne(f, ++n));
-const sum = { label: opt.label, files: files.length, repeat: opt.repeat, runs: all.length, pass: all.filter((r) => r.status === 'PASS').length, fail: all.filter((r) => r.status === 'FAIL').length, timeout: all.filter((r) => r.status === 'TIMEOUT').length };
+const sum = { label: opt.label, files: files.length, repeat: opt.repeat, runs: all.length, pass: all.filter((r) => r.status === 'PASS').length, passForcedClose: all.filter((r) => r.status === 'PASS_FORCED_CLOSE').length, fail: all.filter((r) => r.status === 'FAIL').length, timeout: all.filter((r) => r.status === 'TIMEOUT').length };
 fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify({ ...sum, results: all }, null, 1) + '\n');
 console.log(JSON.stringify(sum), '\nresults:', path.relative(process.cwd(), out));
 process.exit(sum.fail || sum.timeout ? 1 : 0);
