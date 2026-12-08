@@ -2107,12 +2107,23 @@ function hojaMakerToStage(source,i){
   const candidates=m.terrain.filter(t=>supports(t)&&spawn&&Number.isFinite(spawn.x)&&Number.isFinite(spawn.y)&&spawn.x>=t.x&&spawn.x<t.x+t.w&&t.y>=spawn.y&&t.y<m.height);
   if(!candidates.length)throw Error(`${m.name||m.id}: 바닥 앵커 확인 필요 (시작점 아래 충돌 지형이 없습니다)`);
   const anchor=Math.min(...candidates.map(t=>t.y)),bottom=Math.min(m.height,anchor+3);
+  // Bottom band (supervisor 2026-12-08): the rows from the ground under the spawn down to the
+  // boundary may hold only atlas terrain (terrain, recovery T01 tiles), water (waterfalls), empty
+  // space and pipe BODIES. Anything else there (a pipe HEAD included: the 4x4 pipe object) is
+  // replaced by default ground on the cells it covers inside the band; parts below the boundary
+  // are cut (a kept pipe's body too). A movement path that leaves the map is still refused (no cells to replace).
+  const band=Math.min(anchor,bottom),bandAllowed=o=>o.type==='water'||(o.type==='asset'&&typeof o.assetPath==='string'&&o.assetPath.startsWith('recovery:t01/terrain/'));
+  const bottomFills=[],kept=[];
   for(const o of m.objects||[]){
-    const extra=o.type==='pipe'&&(o.orientation||'up')==='up'?Math.max(0,(o.pipeLength??4)-4):0;
-    if(o.y+o.h+extra>bottom||o.patrol?.waypoints?.some(p=>p.y+o.h>bottom))throw Error(`${m.name||m.id}: ${o.id} 요소 또는 경로가 최저 맵 경계 Y ${bottom}을 넘습니다`);
+    if(o.patrol?.waypoints?.some(p=>p.y+o.h>bottom))throw Error(`${m.name||m.id}: ${o.id} 이동 경로가 최저 맵 경계 Y ${bottom}을 넘습니다`);
+    if(bandAllowed(o)){if(o.y<bottom)kept.push(o.y+o.h>bottom?{...o,h:bottom-o.y}:o);continue;}
+    if(o.y+o.h<=band){const up=o.type==='pipe'&&(o.orientation||'up')==='up';kept.push(up&&o.y+(o.pipeLength??4)>bottom?{...o,pipeLength:bottom-o.y}:o);continue;}
+    const y0=Math.max(o.y,band),y1=Math.min(o.y+o.h,bottom);
+    if(y1>y0)bottomFills.push({id:'bottom-fill:'+o.id,kind:'ground',x:o.x,y:y0,w:o.w,h:y1-y0,bottomFillOf:o.id,bottomFillType:o.type});
   }
+  m.objects=kept;
   m.height=bottom;
-  m.terrain=m.terrain.flatMap(t=>{const h=Math.min(t.h,bottom-t.y);return h>0?[{...t,h}]:[]});
+  m.terrain=m.terrain.flatMap(t=>{const h=Math.min(t.h,bottom-t.y);return h>0?[{...t,h}]:[]}).concat(bottomFills.map(({bottomFillOf,bottomFillType,...t})=>t));
   const tx=v=>Math.round(Number(v)*TILE);
   // Common registry: the wire theme id may be a visual skin over an engine theme.
   const themeInfo=window.HOJA_REGISTRY.resolveMapTheme(m.theme);
@@ -2139,6 +2150,7 @@ function hojaMakerToStage(source,i){
     // B3 (2026-12-08): fake walls (terrain flag `secret`) and decoration lights come
     // only from the map data. A fake wall never collides and is drawn with the map's
     // canonical ground; it is not custom terrain (no older terrain atlas).
+    makerBottomFills:bottomFills.map(f=>({of:f.bottomFillOf,type:f.bottomFillType,x:f.x,y:f.y,w:f.w,h:f.h})),
     makerLamps:objects.filter(o=>o.type==='maker_lamp').map(o=>({id:o.id,x:tx(o.x+o.w/2),ground:tx(o.y+o.h)})),
     makerSecretWalls:m.terrain.filter(t=>t.secret===true).map(t=>({id:t.id,x:tx(t.x),y:tx(t.y),w:tx(t.w),h:tx(t.h)})),
     makerLights:objects.filter(o=>o.light!==undefined).map(o=>{const l=window.HOJA_COMPAT.lightOf(o);return {id:o.id,x:tx(o.x+o.w/2),y:tx(o.y+o.h/2),radius:l.radius,color:l.color,intensity:l.intensity};}),

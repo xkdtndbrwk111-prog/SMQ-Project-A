@@ -64,19 +64,24 @@ test('Maker: street lamp lives in the environment tab (not devices); a map using
 });
 
 test('game: no automatic street lamps in Maker maps; hand-placed lamps keep the existing lamp behaviour', async () => {
+  // Step trace (diagnostic only): this test has timed out intermittently without reproducing under a
+  // debugger; each step is logged with its time so the next TIMEOUT log names the step that stopped.
+  const t0 = Date.now(); const step = (s) => console.log(`[env-lamp ${Date.now() - t0}ms] ${s}`);
+  step('start');
   const { p, errors, close } = await start();
   try {
+    step('play no lamps');
     let g = await play(p, project([surface('night', [])], 'no lamps'), errors);
     assert.deepEqual((await info(g)).streetLamps, [], 'no automatic lamps');
-    await g.close();
+    step('close game'); await g.close();
     for (const tod of ['day', 'night']) {
-      g = await play(p, project([surface(tod, [lamp('l1', 20), lamp('l2', 60)])], 'lamps ' + tod), errors);
+      step('play ' + tod); g = await play(p, project([surface(tod, [lamp('l1', 20), lamp('l2', 60)])], 'lamps ' + tod), errors);
       await settleLamp(g);
       let b = await info(g);
       assert.deepEqual(b.stageLamps, [{ id: 'l1', x: 21 * T, ground: 29 * T }, { id: 'l2', x: 61 * T, ground: 29 * T }]);
       // Same foot geometry as the automatic lamps had: 2x art, 1 empty row + 2 source pixels buried.
       assert.deepEqual(b.streetLamps.map((l) => [l.x, l.artY, l.y, l.pickup]), [[21 * T, 29 * T + 6, 29 * T - 106, true], [61 * T, 29 * T + 6, 29 * T - 106, true]]);
-      await g.evaluate(() => HOJA_TEST_PROBE.moveVisual(21 * 16, 29 * 16 - 21)); await settleLamp(g);
+      step('move ' + tod); await g.evaluate(() => HOJA_TEST_PROBE.moveVisual(21 * 16, 29 * 16 - 21)); await settleLamp(g);
       b = await info(g);
       if (tod === 'day') {
         assert.ok(b.streetLamps.every((l) => l.key === 'hojaStreetLampOff'));
@@ -85,8 +90,8 @@ test('game: no automatic street lamps in Maker maps; hand-placed lamps keep the 
         assert.ok(b.streetLamps.every((l) => l.key === 'hojaStreetLampOn'));
         assert.ok(b.lampIntensity > 0.6, `lamp lights Hoja at night ${b.lampIntensity}`);
       }
-      await g.close();
+      step('close game ' + tod); await g.close();
     }
     assert.deepEqual(errors, []);
-  } finally { await close(); }
+  } finally { step('close browser'); await close(); step('closed'); }
 });
