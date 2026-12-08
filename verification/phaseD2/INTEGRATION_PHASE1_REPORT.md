@@ -668,3 +668,27 @@ Maker 쪽
   - 시험 맵을 고친다(턱을 없애거나 스프링을 옮김).
   - 스프링도 허용한다.
 - 체크포인트(자판기)도 이번 예외 목록에 없어, 구간에 들어가면 기본 지형이 된다.
+
+### 13.6 무효 실행 재시험 (2026-12-09, 잠자기 방지 승인 후)
+
+조건: 감독이 잠자기 방지를 허용했다. 실행 중 잠자기 기록은 없다(마지막 잠자기 08:15, 실행 시작 08:21).
+
+**§13.4 무효 9건 재시험 (`rerun9`)**: 8 PASS, 1 FAIL.
+- PASS: hoja-layers, b3-light-secret, maker-cave-palette, maker-integration-showcase, no-legacy-fallback, swim-ghost-land, terrain-boundary-play, maker-leak-d2.
+- FAIL: `swim-ghost-mask` 1건("left-edge: could not capture a stable water frame").
+  - 바로 3회 반복해서 3/3 PASS였고, 이번 세션의 이전 회귀(§12.3.1)에서도 PASS였다.
+  - 그래서 물 화면 안정 표본 채취가 간헐적으로 실패하는 것으로 기록한다. 원인은 조사하지 않았다.
+  - FAIL 기록은 그대로 두며, 반복 결과로 덮지 않는다.
+
+**`env-lamp` 5회 (`rerun-envlamp`)**: PASS 3, TIMEOUT 2.
+- 두 TIMEOUT 모두 강제 종료가 작동했다. Chrome 프로세스와 그룹은 이미 없었다(ESRCH). 그런데도 시험 프로세스가 끝나지 않아 5분 제한에 걸렸다.
+- 진단 사본(남은 자원 기록, 저장소에 남기지 않음) 4회는 4/4 PASS로, 재현되지 않았다. 기록을 넣으면 재현되지 않는 양상이 반복된다.
+- 결론: 강제 종료 정리는 이 정지를 해결하지 못한다. 정지는 Chrome 종료 뒤 Playwright·node 쪽에서 일어난다.
+- 원인 규명은 별도 시험 인프라 과제로 둔다. 강제 종료 정리는 이번 정지에는 효과가 없지만, Chrome이 실제로 살아 있는 정지에는 유효하므로 남겨 둔다.
+- TIMEOUT은 PASS로 세지 않는다.
+
+**하단 3칸 기능 관련 종합**(§12.3.1, §13.4, §13.6의 유효 실행 합산)
+- 새 시험, 회귀 대상 파일 모두 PASS. 예외 두 가지:
+  - `spring-sinking-platform`: 스프링 결정 대기.
+  - `swim-ghost-mask`: 간헐 1회.
+- 노드 13/13 PASS.
