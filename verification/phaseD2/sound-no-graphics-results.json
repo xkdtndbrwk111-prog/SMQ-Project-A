@@ -1,0 +1,32 @@
+{
+ "public": {
+  "pipe": {
+   "canon": 0,
+   "hop": 1
+  },
+  "waterIn": {
+   "canon": 0,
+   "legacy": 1
+  },
+  "waterOut": {
+   "canon": 0,
+   "legacy": 1
+  },
+  "errors": []
+ },
+ "restricted": {
+  "pipe": {
+   "canon": 1,
+   "hop": 0
+  },
+  "waterIn": {
+   "canon": 1,
+   "legacy": 0
+  },
+  "waterOut": {
+   "canon": 1,
+   "legacy": 0
+  },
+  "errors": []
+ }
+}

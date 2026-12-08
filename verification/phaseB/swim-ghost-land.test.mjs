@@ -1,3 +1,4 @@
+// 2026-12-08 supervisor decision: a Maker Play Test needs the canonical graphics (no fallback to older ones), so this runs on the local restricted build (superset of the test build).
 // Phase B regression: the translucent swim ghost must not be drawn over Hoja on land
 // (its pool GeometryMask does not clip in this renderer; before the fix it tinted
 // Hoja ~4% darker at sunset/night on every map that has swim water).
@@ -15,7 +16,7 @@ const map = { id: 'lab', name: 'lab', theme: 'grassland', hojaGroundStyle: 'seas
   objects: [{ id: 'pool', type: 'water', waterType: 'swim', x: 10, y: 15, w: 10, h: 12, collision: 'pass' }], events: [] };
 
 test('swim ghost: hidden on land (natural play, day and night), shown in water, land render untouched', async () => {
-  const root = path.join(repo, 'dist-current-test');
+  const root = path.join(repo, 'dist-current-restricted');
   const server = createServer(async (req, res) => { try { const f = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(root + path.sep)) throw Error(); res.setHeader('Content-Type', ({ '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.ogg': 'audio/ogg' })[path.extname(f)] || 'text/html'); res.end(await readFile(f)); } catch { res.writeHead(404).end(); } });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader'] });

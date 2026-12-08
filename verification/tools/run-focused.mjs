@@ -60,6 +60,10 @@ function runOne(file, n) {
     }, opt.timeoutMin * 60000);
     child.on('exit', (code, signal) => {
       clearTimeout(timer);
+      // The group leader (node --test) may exit while its test subprocess is
+      // still alive (seen after a timeout: an orphan survived for hours), so
+      // the whole group is killed as soon as the leader is gone.
+      kill(-child.pid, 'SIGKILL');
       fs.closeSync(fd);
       // Leftover browsers from this file (e.g. Chrome reparented after a kill).
       const leftovers = [...playwrightChromes()].filter((p) => !before.has(p));

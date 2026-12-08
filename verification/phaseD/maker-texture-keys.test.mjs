@@ -1,3 +1,4 @@
+// 2026-12-08 supervisor decision: a Maker Play Test needs the canonical graphics (no fallback to older ones), so this runs on the local restricted build (superset of the test build).
 // Phase D-1 Q17: Maker asset textures must not be reused across projects by
 // list index. Loads project A then project B into the same game window.
 import test from 'node:test';
@@ -9,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '../phase2/harness/node_modules/playwright/index.mjs';
 import { installGameHook, markScene, newScene } from './maker-scene-helpers.mjs';
 
-const root = path.resolve(fileURLToPath(new URL('../../dist-current-test/', import.meta.url)));
+const root = path.resolve(fileURLToPath(new URL('../../dist-current-restricted/', import.meta.url)));
 test('Q17: a second project with a different asset shows its own picture', async () => {
   const server = createServer(async (req, res) => { try { const f = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(root + path.sep)) throw Error(); res.setHeader('Content-Type', ({ '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' })[path.extname(f)] || 'text/html'); res.end(await readFile(f)); } catch { res.writeHead(404).end(); } });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));

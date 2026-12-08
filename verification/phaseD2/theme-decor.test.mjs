@@ -3,7 +3,7 @@
 //    flip, x2 display size (224x192) and the open/closed frames are unchanged.
 //  - VFX P29 (checkpoint re-appearance, once per respawn, no new invulnerability).
 // Restricted build (local only) shows the canonical files; the public test build
-// keeps the existing house and plays nothing (counted miss).
+// blocks the map before the game opens (2026-12-08: no fallback graphics).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -121,39 +121,33 @@ test('restricted build: P29 plays once on checkpoint respawn and returns to the 
   await page.context().close();
 });
 
-test('public test build: existing house and no VFX (counted misses), gameplay path unchanged', async () => {
+// Supervisor decision 2026-12-08: no automatic fallback to older graphics.
+// The public test build does not serve C07 / T01, so the Goal-house map is
+// blocked before the game opens (it used to start with the existing house and
+// count the miss). The counted-miss assertions are retired with that premise.
+test('public test build: the Goal-house map is blocked before the game opens (C07 + T01 IDs and reason), no old house', async () => {
   const base = await serve('dist-current-test');
   const page = await maker(base);
-  const game = await play(page, 'winter');
-  const d = await D(game);
-  assert.equal(d.houses.length, 1);
-  assert.equal(d.houses[0].key, 'hojaGoalHouse');
-  assert.equal(d.houses[0].asset, null);
-  assert.deepEqual([d.houses[0].w, d.houses[0].h], [224, 192]);
-  // Request-by-request: one request per house created; every one unavailable
-  // (this build does not serve the canonical file); nothing applied.
-  assert.ok(d.houseCreates >= 1);
-  assert.equal(d.requests.length, d.houseCreates, 'one request per Goal house created (no duplicate requests)');
-  for (const r of d.requests) assert.equal(r.outcome, 'unavailable', `request ${r.seq} (${r.theme})`);
-  assert.equal(d.requests.find((r) => r.seq === d.houses[0].request).theme, 'winter', 'the live house request is for the selected theme');
-  assert.equal(d.stats.requested, d.houseCreates); assert.equal(d.stats.unavailable, d.houseCreates);
-  assert.equal(d.stats.applied, 0); assert.equal(d.stats.failed, 0); assert.equal(d.stats.discarded, 0);
-  const before = d.vfx;
-  await game.evaluate(() => window.HOJA_TEST_PROBE.death());
-  await game.waitForSelector('#hojaDeathOverlay.is-open', { timeout: 10000 });
-  await game.keyboard.press('Enter');
-  await game.waitForFunction(() => !window.HOJA_TEST_PROBE.spikeInfo().dying, null, { timeout: 10000 });
-  const after = (await D(game)).vfx;
-  assert.equal(after.played, before.played);
-  assert.equal(after.missingTexture, before.missingTexture + 1, 'P29 counted as not served');
-  results.public = { house: d.houses[0], decor: d.stats, houseCreates: d.houseCreates, requests: d.requests.map((r) => ({ theme: r.theme, outcome: r.outcome })), vfxBefore: before, vfxAfter: after };
-  assert.deepEqual(game.errors, []);
+  let opened = false; page.context().on('page', () => { opened = true; });
+  await page.evaluate(() => { const m = map(); m.theme = 'winter'; m.width = 64; m.height = 32; m.spawn = { x: 6, y: 26 }; m.terrain = [{ id: 'floor', x: 0, y: 27, w: 64, h: 5, kind: 'ground' }]; m.objects = [mkObj('maker_goal', 30, 26)]; refresh(); });
+  await page.locator('#play').click();
+  await page.waitForFunction(() => /실행 차단/.test(document.getElementById('status').textContent), null, { timeout: 15000 });
+  await page.waitForTimeout(1000);
+  const status = await page.locator('#status').innerText();
+  assert.equal(opened, false, 'no game window');
+  assert.match(status, /common:c07\/house\/winter \[도착 지점: 이 빌드에 정본 에셋이 없습니다\]/);
+  assert.match(status, /recovery:t01\/terrain\/winter \[지형: 이 빌드에 정본 에셋이 없습니다\]/);
+  const marker = await page.evaluate(() => { const im = makerGoalHouseImage(); return { missing: !!im.__hojaMissingArt, legacy: im === imageCache.get('makerHouse') }; });
+  assert.deepEqual(marker, { missing: true, legacy: false });
+  results.public = { blocked: status, marker };
   await page.context().close();
 });
 
-test('underwater: not an engine theme (game refuses a JSON-loaded underwater map), so the C07-3 underwater house cannot be shown yet', async () => {
+test('underwater: not an engine theme (game refuses a JSON-loaded underwater map), so the C07-3 underwater house cannot be shown yet', { skip: !installed && 'restricted common pack not installed' }, async () => {
   // Separates "Maker UI lacks the option" from "engine lacks the theme".
-  const base = await serve('dist-current-test');
+  // Runs on the restricted build: a game page needs a playable map, and since
+  // 2026-12-08 the public test build blocks it (no fallback graphics).
+  const base = await serve('dist-current-restricted');
   const page = await maker(base);
   const makerThemes = await page.evaluate(() => [...document.querySelectorAll('#newMapTheme option')].map((o) => o.value));
   const game = await play(page, 'grassland');

@@ -79,8 +79,10 @@ async function play(p, predicate, arg) {
   return { game, gameErrors };
 }
 
-test('A-4 general path: registry -> palette -> place -> save -> load -> play -> render', async () => {
-  const { p, errors, close } = await open('dist-current-test');
+test('A-4 general path: registry -> palette -> place -> save -> load -> play -> render', { skip: fs.existsSync(path.join(repo, 'dist-current-restricted/BUILD.json')) ? false : 'BLOCKED: restricted local build not present' }, async () => {
+  // 2026-12-08: Play Test needs the canonical graphics (no fallback), so this
+  // runs on the local restricted build; the assertions are unchanged.
+  const { p, errors, close } = await open('dist-current-restricted');
   try {
     // Registry status is visible; unimplemented content is listed but never a brush.
     const pendingRows = await p.locator('#registryStatusBody [data-status="graphics_only"]').count();
@@ -93,10 +95,8 @@ test('A-4 general path: registry -> palette -> place -> save -> load -> play -> 
       const names = (await p.locator('#catalog').innerText()).toLowerCase();
       for (const bad of ['grizzly', 'penguin', '변신 아이템', 'push', 'crab']) assert.ok(!names.includes(bad), `${tab} palette must not offer ${bad}`);
     }
-    // Industrial theme visibly unavailable in a normal build.
-    const opt = p.locator('#mt option[value="industrial"]');
-    assert.equal(await opt.isDisabled(), true);
-    assert.match(await opt.innerText(), /에셋 미설치/);
+    // (Industrial-unavailable check moved to the pack-absent test: this test now
+    // runs on the restricted build, where the pack is installed.)
     // Approved palette tabs where the restricted pack is absent. Premise updated
     // 2026-12-08 (supervisor directive): Maker added the '장식' (decoration) tab
     // (recovered cave decorations, 8f63e49); no factory tab outside factory maps.
@@ -150,7 +150,7 @@ test('A-4 general path: registry -> palette -> place -> save -> load -> play -> 
     assert.deepEqual(info.enemies.sort(), ['JUMPY', 'OWL']);
     assert.deepEqual(info.gimmicks, ['saw']);
     assert.ok(info.bgLayers > 0 && info.defaultSolids > 0);
-    assert.deepEqual(info.groundSheets, ['hojaGround_grassland']);
+    assert.deepEqual(info.groundSheets, ['hojaRecoveryGround_grassland']); // 2026-12-08: canonical T01 sheet (no fallback to the older one)
     assert.deepEqual(await game.evaluate((c) => HOJA_TEST_PROBE.groundPieces(c), CELLS), makerPieces, 'Maker and game choose identical connection pieces');
     await game.screenshot({ path: path.join(shots, 'general-play.png') });
     assert.deepEqual(gameErrors, []);
@@ -159,8 +159,10 @@ test('A-4 general path: registry -> palette -> place -> save -> load -> play -> 
   } finally { await close(); }
 });
 
-test('A-4 underwater map: submerged floor, rock and walls use the shared autotile; swim water unchanged', async () => {
-  const { p, errors, close } = await open('dist-current-test');
+test('A-4 underwater map: submerged floor, rock and walls use the shared autotile; swim water unchanged', { skip: fs.existsSync(path.join(repo, 'dist-current-restricted/BUILD.json')) ? false : 'BLOCKED: restricted local build not present' }, async () => {
+  // 2026-12-08: Play Test needs the canonical graphics (no fallback), so this
+  // runs on the local restricted build; the assertions are unchanged.
+  const { p, errors, close } = await open('dist-current-restricted');
   try {
     await p.evaluate(() => {
       // Spawn on the submerged floor (2026-12-08): the approved Maker bottom rule
@@ -182,7 +184,7 @@ test('A-4 underwater map: submerged floor, rock and walls use the shared autotil
     assert.ok(!makerPieces[3].some((q) => q[1] === 6), 'floor under the rock is not drawn as an exposed underside');
     const { game, gameErrors } = await play(p, () => { try { return window.HOJA_TEST_PROBE.registryInfo().themeId === 'grassland' && HOJA_TEST_PROBE.waterInfo().swim.length > 0; } catch { return false; } });
     const info = await game.evaluate(() => HOJA_TEST_PROBE.registryInfo());
-    assert.deepEqual(info.groundSheets, ['hojaGround_grassland']);
+    assert.deepEqual(info.groundSheets, ['hojaRecoveryGround_grassland']); // 2026-12-08: canonical T01 sheet (no fallback to the older one)
     assert.deepEqual(await game.evaluate((c) => HOJA_TEST_PROBE.groundPieces(c), CELLS), makerPieces, 'Maker and game choose identical pieces under water');
     const water = await game.evaluate(() => HOJA_TEST_PROBE.waterInfo());
     assert.equal(water.swim.length, 1, 'swim zone still created by the unchanged water system');
@@ -196,6 +198,10 @@ test('A-4 underwater map: submerged floor, rock and walls use the shared autotil
 test('A-4 restricted pack absent: industrial project is reported, preserved, and refused by the game', async () => {
   const { p, errors, close } = await open('dist-current-test');
   try {
+    // Industrial theme visibly unavailable in a normal build (moved here from A-4 general).
+    const opt = p.locator('#mt option[value="industrial"]');
+    assert.equal(await opt.isDisabled(), true);
+    assert.match(await opt.innerText(), /에셋 미설치/);
     const project = await p.evaluate(() => structuredClone(project));
     project.title = 'Industrial without pack';
     const m = project.maps[0];
@@ -207,10 +213,26 @@ test('A-4 restricted pack absent: industrial project is reported, preserved, and
     await p.locator('#themeUnavailable').waitFor();
     const roundTrip = await save(p);
     assert.deepEqual(roundTrip, project, 'restricted references are kept byte-for-byte, never silently removed');
-    const [popup] = await Promise.all([p.waitForEvent('popup'), p.locator('#play').click()]);
-    await p.waitForFunction(() => /불러오기 실패/.test(document.getElementById('status').textContent), null, { timeout: 40000 });
-    assert.match(await p.locator('#status').innerText(), /설치되지 않았습니다/);
-    await popup.close();
+    // 2026-12-08 (no fallback graphics): the missing skin canon blocks the
+    // Play Test in the Maker, before any game window, with the IDs and reason.
+    let opened = false; p.context().on('page', () => { opened = true; });
+    await p.locator('#play').click();
+    await p.waitForFunction(() => /실행 차단/.test(document.getElementById('status').textContent), null, { timeout: 15000 });
+    await p.waitForTimeout(1000);
+    assert.equal(opened, false, 'no game window');
+    assert.match(await p.locator('#status').innerText(), /^실행 차단: 정본 에셋 누락 — factory:variant\/industrial_ground_rust \[지형: 이 빌드에 정본 에셋이 없습니다\]/);
+    assert.deepEqual(await save(p), project, 'the blocked Play Test leaves the project untouched');
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+// Moved from the test above (2026-12-08): the public test build can no longer
+// start any map with ground (T01 canon missing, no fallback), so the game-side
+// enemy check and the example project run on the restricted build. Same assertions.
+test('A-4 unknown enemy is an explicit game error; the example project still plays (local restricted build)', { skip: fs.existsSync(path.join(repo, 'dist-current-restricted/BUILD.json')) ? false : 'BLOCKED: restricted local build not present' }, async () => {
+  const { p, errors, close } = await open('dist-current-restricted');
+  try {
+    const roundTrip = await p.evaluate(() => structuredClone(project));
     // Unknown enemy types are an explicit error, not a silent JUMPY.
     const bad = structuredClone(roundTrip); bad.title = 'Bad enemy'; bad.maps[0].theme = 'grassland';
     bad.maps[0].objects = [{ id: 'e1', type: 'enemy', enemyType: 'GRIZZLY', x: 20, y: 20, w: 2, h: 2 }];

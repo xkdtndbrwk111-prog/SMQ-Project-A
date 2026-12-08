@@ -1,3 +1,4 @@
+// 2026-12-08 supervisor decision: a Maker Play Test needs the canonical graphics (no fallback to older ones), so this runs on the local restricted build (superset of the test build).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -5,7 +6,7 @@ import {createServer} from 'node:http';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {chromium} from '../phase2/harness/node_modules/playwright/index.mjs';
-const root=path.resolve(fileURLToPath(new URL('../../dist-current-test/',import.meta.url)));
+const root=path.resolve(fileURLToPath(new URL('../../dist-current-restricted/',import.meta.url)));
 test('실제 V0.61 편집기와 현재 게임의 반복 Play Test 및 응답 계약',async()=>{
  const server=createServer(async(req,res)=>{try{const f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://x').pathname));if(!f.startsWith(root+path.sep))throw Error();res.setHeader('Content-Type',({'.js':'text/javascript','.json':'application/json','.png':'image/png','.ogg':'audio/ogg'})[path.extname(f)]||'text/html');res.end(await readFile(f));}catch{res.writeHead(404).end()}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;

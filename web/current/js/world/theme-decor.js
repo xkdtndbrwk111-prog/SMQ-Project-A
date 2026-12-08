@@ -36,9 +36,20 @@
     const url=a.url(entry.id);
     if(!url){stats.unavailable++;return cb(null);}
     if(pending.has(key)){pending.get(key).push(cb);return;}
-    pending.set(key,[cb]);
+    const list0=[cb];pending.set(key,list0);
     const raw=key+':src';
+    // 2026-12-08: a scene restart shuts the loader down and drops its listeners,
+    // so neither filecomplete nor loaderror arrives. Settle the requests as
+    // aborted (their objects belong to the scene being shut down); otherwise the
+    // key stayed pending and a later request for the same house never resolved.
+    const abort=()=>{
+      if(pending.get(key)!==list0)return;
+      pending.delete(key);
+      for(const f of list0)f(null,'aborted');
+    };
+    scene.events.once('shutdown',abort);
     const done=(ok)=>{
+      scene.events.off('shutdown',abort);
       const list=pending.get(key)||[];pending.delete(key);
       if(ok&&scene.sys&&scene.textures&&!scene.textures.exists(key)){
         const img=scene.textures.get(raw).getSourceImage();
@@ -48,6 +59,8 @@
       if(!ok)stats.failed++;
       for(const f of list)f(ok?key:null);
     };
+    // A file that finished after an aborted request is already in the texture manager.
+    if(scene.textures.exists(raw))return done(true);
     scene.load.image(raw,url);
     scene.load.once('filecomplete-image-'+raw,()=>done(true));
     scene.load.once('loaderror',(file)=>{if(file&&file.key===raw)done(false);});
@@ -68,18 +81,26 @@
     return overlap(x-160,x+64)<overlap(x-64,x+160);
   }
 
-  function goalHouse(scene,image,theme){
+  // opts.required (Maker maps, supervisor decision 2026-12-08): the canonical
+  // house is mandatory. No fallback to the existing house: the image stays
+  // hidden until the canonical sheet is applied, and a missing or failed sheet
+  // is an error. Built-in development maps keep the earlier behaviour.
+  function goalHouse(scene,image,theme,opts){
+    const required=!!(opts&&opts.required);
     stats.requested++;
     const e=themeEntry('goal','common:c07/house/',theme);
     const r=record({seq:++seq,kind:'goalHouse',theme,asset:e?e.id:null,outcome:'pending'});
     image.__hojaDecorRequest=r.seq;
-    if(!e||!A().url(e.id)){stats.unavailable++;r.outcome='unavailable';return false;}
-    texture(scene,e,['closed','open'],(key)=>{
-      if(!key){r.outcome='failed';return;}
+    if(!e||!A().url(e.id)){stats.unavailable++;r.outcome='unavailable';if(required){image.setVisible(false);throw new Error('실행 차단: 도착 집 정본 누락 — '+(e?e.id:'common:c07/house ('+theme+')'));}return false;}
+    if(required)image.setVisible(false);
+    texture(scene,e,['closed','open'],(key,why)=>{
+      if(why==='aborted'){stats.discarded++;r.outcome='discarded';return;}
+      if(!key){r.outcome='failed';if(required)throw new Error('도착 집 정본을 불러오지 못했습니다: '+e.id);return;}
       // The scene may have restarted (Maker Play Test) before the file arrived.
       if(!image.scene||!image.active){stats.discarded++;r.outcome='discarded';return;}
       const name=image.frame&&image.frame.name==='open'?'open':'closed';
       image.setTexture(key,name);
+      if(required)image.setVisible(true);
       image.__hojaThemeAsset=e.id;
       stats.applied++;r.outcome='applied';
     });

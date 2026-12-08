@@ -1,0 +1,111 @@
+{
+  "requirements": [
+    {
+      "id": "recovery:t01/terrain/forest",
+      "role": "terrain",
+      "essential": true
+    },
+    {
+      "id": "common:c07/house/forest",
+      "role": "goal",
+      "essential": true
+    },
+    {
+      "id": "common:c05/pipe-head/forest",
+      "role": "gimmick",
+      "essential": true
+    },
+    {
+      "id": "common:c05/pipe-body/forest",
+      "role": "gimmick",
+      "essential": true
+    },
+    {
+      "id": "common:c05/spring-idle/forest",
+      "role": "gimmick",
+      "essential": true
+    },
+    {
+      "id": "common:c05/spring-jump/forest",
+      "role": "gimmick",
+      "essential": true
+    },
+    {
+      "id": "common:c03/platform/grassland",
+      "role": "platform",
+      "essential": true
+    },
+    {
+      "id": "common:c06/spike-up/forest",
+      "role": "hazard",
+      "essential": true
+    },
+    {
+      "id": "recovery:t04-cave/rock-pile",
+      "role": "decor",
+      "essential": false
+    },
+    {
+      "id": "recovery:t04-cave/crystal-cluster",
+      "role": "decor",
+      "essential": false
+    },
+    {
+      "id": "recovery:t04-cave/crystal-small",
+      "role": "decor",
+      "essential": true
+    }
+  ],
+  "check": {
+    "dev": "실행 차단: 정본 에셋 누락 — recovery:t01/terrain/forest [지형: 이 빌드에 정본 에셋이 없습니다], common:c07/house/forest [도착 지점: 이 빌드에 정본 에셋이 없습니다]",
+    "decorOnly": "경고: 장식 정본 누락으로 Play Test에서 생략 — recovery:t04-cave/rock-pile [장식: 이 빌드에 정본 에셋이 없습니다]",
+    "release": "출시 검증 실패: 정본 에셋 누락 — recovery:t04-cave/rock-pile [장식: 정식 배포 승인(public_approved)되지 않은 정본입니다]"
+  },
+  "releaseTool": {
+    "bad": "출시 검증 실패: 정본 에셋 누락 — recovery:t01/terrain/forest [지형: 정식 배포 승인(public_approved)되지 않은 정본입니다], common:c07/house/forest [도착 지점: 정식 배포 승인(public_approved)되지 않은 정본입니다]"
+  },
+  "publicBlocked": {
+    "status": "실행 차단: 정본 에셋 누락 — recovery:t01/terrain/forest [지형: 이 빌드에 정본 에셋이 없습니다], common:c07/house/forest [도착 지점: 이 빌드에 정본 에셋이 없습니다], common:c05/spring-idle/forest [기믹: 이 빌드에 정본 에셋이 없습니다], common:c05/spring-jump/forest [기믹: 이 빌드에 정본 에셋이 없습니다]",
+    "art": {
+      "house": true,
+      "spring": true,
+      "oldHouse": false,
+      "oldSpring": false
+    }
+  },
+  "gameRefuses": {
+    "status": "불러오기 실패: 실행 차단: 정본 에셋 누락 — recovery:t01/terrain/winter [지형: 이 빌드에 정본 에셋이 없습니다]"
+  },
+  "essential404": {
+    "status": "실행 차단: 정본 에셋 누락 — common:c07/house/forest [도착 지점: 정본 파일을 불러오지 못했습니다]"
+  },
+  "decor404": {
+    "status": "✓ 현재 게임이 1개 맵을 불러왔습니다.",
+    "warning": "복구 장식 이미지를 불러오지 못했습니다 recovery:t04-cave/rock-pile"
+  },
+  "bootPreloadRace": {
+    "spikes": [
+      [
+        "hojaSpike:common:c06/spike-up/winter",
+        "common:c06/spike-up/winter"
+      ]
+    ],
+    "loading": "선택한 맵을 준비하고 있습니다…"
+  },
+  "houseRestart": [
+    {
+      "seq": 1,
+      "kind": "goalHouse",
+      "theme": "grassland",
+      "asset": "common:c07/house/forest",
+      "outcome": "discarded"
+    },
+    {
+      "seq": 2,
+      "kind": "goalHouse",
+      "theme": "grassland",
+      "asset": "common:c07/house/forest",
+      "outcome": "applied"
+    }
+  ]
+}

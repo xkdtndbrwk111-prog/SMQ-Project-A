@@ -1,3 +1,4 @@
+// 2026-12-08 supervisor decision: a Maker Play Test needs the canonical graphics (no fallback to older ones), so this runs on the local restricted build (superset of the test build).
 // B-8: swim ghost clipped to the water by the Phaser 4 WebGL Mask filter.
 // Root cause of the old defect: Phaser 4.2.1 setMask() is a no-op under WebGL
 // (GeometryMask is Canvas-only and only logs a warning).
@@ -16,7 +17,7 @@ const map = (tod) => ({ id: 'lab', name: 'lab', theme: 'grassland', hojaGroundSt
 const B = (s) => Buffer.from(s, 'base64');
 
 test('B-8 swim ghost: clipped exactly at the water surface and pool edge; colour consistent; no mask warnings', async () => {
-  const root = path.join(repo, 'dist-current-test');
+  const root = path.join(repo, 'dist-current-restricted');
   const server = createServer(async (req, res) => { try { const f = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(root + path.sep)) throw Error(); res.setHeader('Content-Type', ({ '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.ogg': 'audio/ogg' })[path.extname(f)] || 'text/html'); res.end(await readFile(f)); } catch { res.writeHead(404).end(); } });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader'] });

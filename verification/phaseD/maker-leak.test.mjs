@@ -1,3 +1,4 @@
+// 2026-12-08 supervisor decision: a Maker Play Test needs the canonical graphics (no fallback to older ones), so this runs on the local restricted build (superset of the test build).
 // Phase D-1 (supervisor review §4): repeated Maker switching must not leak.
 // 15 Play Test loads into one game window, cycling three different projects
 // (surface with monsters/gimmicks/assets, cave, water), each played for ~1.5 s
@@ -17,7 +18,7 @@ import { chromium } from '../phase2/harness/node_modules/playwright/index.mjs';
 import { installGameHook, markScene, newScene, runRight } from './maker-scene-helpers.mjs';
 
 const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
-const root = path.join(repo, 'dist-current-test');
+const root = path.join(repo, 'dist-current-restricted');
 
 test('Maker switching x15: no growth in listeners, timers, textures, objects, VFX pool, audio or heap', async () => {
   const server = createServer(async (req, res) => { try { const f = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(root + path.sep)) throw Error(); res.setHeader('Content-Type', ({ '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' })[path.extname(f)] || 'text/html'); res.end(await readFile(f)); } catch { res.writeHead(404).end(); } });

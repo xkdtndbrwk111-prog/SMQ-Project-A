@@ -1,3 +1,4 @@
+// 2026-12-08 supervisor decision: a Maker Play Test needs the canonical graphics (no fallback to older ones), so this runs on the local restricted build (superset of the test build).
 // Phase D-1 (supervisor review §1): game time, movement, jump, fall, AI,
 // stalls, focus, pause/quiz/background at 20/30/45/60 Hz.
 //
@@ -15,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '../phase2/harness/node_modules/playwright/index.mjs';
 
 const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
-const root = path.join(repo, 'dist-current-test');
+const root = path.join(repo, 'dist-current-restricted');
 const T = 16, FLOOR = 30, WALL = 60;
 let server, browser, base;
 const results = {};

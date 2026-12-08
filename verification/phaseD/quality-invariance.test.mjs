@@ -1,3 +1,4 @@
+// 2026-12-08 supervisor decision: a Maker Play Test needs the canonical graphics (no fallback to older ones), so this runs on the local restricted build (superset of the test build).
 // Phase D-1 (supervisor review §2): every Adaptive Quality level keeps
 // collision, hazards, attack telegraphs, Hoja and monster behaviour and the HUD.
 //
@@ -20,7 +21,7 @@ import { chromium } from '../phase2/harness/node_modules/playwright/index.mjs';
 
 const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const web = path.join(repo, 'web/current');
-const root = path.join(repo, 'dist-current-test');
+const root = path.join(repo, 'dist-current-restricted');
 const LEVELS = ['high', 'medium', 'low', 'minimal'];
 const results = {};
 

@@ -1,3 +1,4 @@
+// 2026-12-08 supervisor decision: a Maker Play Test needs the canonical graphics (no fallback to older ones), so this runs on the local restricted build (superset of the test build).
 // Phase D-1: Adaptive Quality, frame monitor, pooling and game-time
 // independence in the REAL game (dist-current-test, headless Chrome +
 // SwiftShader). Maker → Play Test popup, exactly like phaseA/perf.mjs.
@@ -11,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '../phase2/harness/node_modules/playwright/index.mjs';
 
 const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
-const root = path.join(repo, 'dist-current-test');
+const root = path.join(repo, 'dist-current-restricted');
 const results = {};
 let server, browser, base;
 const TYPES = { '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.ogg': 'audio/ogg' };
@@ -62,9 +63,13 @@ test('D-1 runtime: controller, monitor, pool and VFX contract are live; frames a
   const v = await P(game, '(()=>{const a=window.HOJA_VFX.play(null,"vfx:NOPE",0,0),b=P.vfxPlay("vfx:P17");return {a,b,st:window.HOJA_VFX.stats(),url:window.HOJA_ASSETS.url("vfx:P17")};})()').catch((e) => ({ error: e.message }));
   assert.equal(v.error, undefined);
   assert.equal(v.a, null);
-  assert.equal(v.url, null, 'test build does not serve the restricted VFX pack');
-  assert.equal(v.b, false);
-  assert.ok(v.st.missingMeta >= 1 && v.st.missingTexture >= 1);
+  // 2026-12-08: this test runs on the restricted build (Play Test needs the
+  // graphics canon), which serves the VFX pack, so P17 plays. The "effect this
+  // build does not serve is a counted no-op" contract moved to
+  // verification/phaseD2/vfx-not-served.test.mjs (public test build, canon-free map).
+  assert.match(String(v.url), /^restricted\/vfx\//, 'restricted build serves the VFX pack');
+  assert.equal(v.b, true);
+  assert.ok(v.st.missingMeta >= 1, 'the unknown id is counted');
   assert.deepEqual(game.errors, []);
   await ctx.close();
 });

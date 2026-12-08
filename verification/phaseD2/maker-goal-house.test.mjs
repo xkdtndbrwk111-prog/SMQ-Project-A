@@ -24,7 +24,8 @@ test('Maker and game use the same theme house and preserve node geometry, includ
  }finally{await browser?.close();server.closeAllConnections();await new Promise(r=>server.close(r))}
 });
 
-test('Maker falls back to legacy house when common pack is absent',async()=>{
+// Supervisor decision 2026-12-08: no fallback to the old house; a missing-art marker instead.
+test('Maker shows a missing-art marker (never the legacy house) when the common pack is absent',async()=>{
  const server=await serve('dist-current-test');let browser;
- try{browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--use-gl=angle','--use-angle=swiftshader']});const page=await browser.newPage();await page.goto(`http://127.0.0.1:${server.address().port}/maker-compat.html`);await page.waitForFunction(()=>imageCache.has('makerHouse'));assert.equal(await page.evaluate(()=>{map().theme='winter';return makerGoalHouseImage()===imageCache.get('makerHouse')}),true)}finally{await browser?.close();server.closeAllConnections();await new Promise(r=>server.close(r))}
+ try{browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--use-gl=angle','--use-angle=swiftshader']});const page=await browser.newPage();await page.goto(`http://127.0.0.1:${server.address().port}/maker-compat.html`);await page.waitForFunction(()=>typeof makerGoalHouseImage==='function'&&typeof map==='function');assert.deepEqual(await page.evaluate(()=>{map().theme='winter';const im=makerGoalHouseImage();return {missing:!!im.__hojaMissingArt,legacy:im===imageCache.get('makerHouse'),size:[im.width,im.height]}}),{missing:true,legacy:false,size:[240,96]})}finally{await browser?.close();server.closeAllConnections();await new Promise(r=>server.close(r))}
 });

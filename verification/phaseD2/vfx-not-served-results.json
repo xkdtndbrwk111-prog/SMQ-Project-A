@@ -1,0 +1,22 @@
+{
+ "public": {
+  "a": null,
+  "b": false,
+  "before": {
+   "played": 0,
+   "missingMeta": 0,
+   "missingTexture": 0,
+   "loading": 0,
+   "released": 0
+  },
+  "after": {
+   "played": 0,
+   "missingMeta": 1,
+   "missingTexture": 1,
+   "loading": 0,
+   "released": 0
+  },
+  "url": null,
+  "meta": true
+ }
+}

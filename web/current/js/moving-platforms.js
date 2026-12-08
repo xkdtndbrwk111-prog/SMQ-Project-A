@@ -36,6 +36,10 @@ window.HOJA_CREATE_MOVING_PLATFORMS = function ({TILE, HOJA_MAKER_IMAGES, hojaV2
     const assets=window.HOJA_ASSETS,decor=window.HOJA_THEME_DECOR;
     const entry=HOJA_MAKER_MODE&&STAGE.makerThemeId!=='industrial'&&decor?.themeEntry('terrain','common:c03/platform/',STAGE.theme);
     const url=entry&&assets?.url(entry.id),canonicalKey=entry&&'hojaC03Platform:'+entry.id;
+    // Supervisor decision 2026-12-08: no automatic fallback to the older platform
+    // art. A theme that names a C03 platform must have it served (the Maker
+    // checks before Play Test; this refuses a direct start too).
+    if(entry&&!url&&MOVING_PLATFORMS.length)throw new Error('실행 차단: 정본 에셋 누락 — '+entry.id+' [발판: 이 빌드에 정본 에셋이 없습니다]');
     function useCanonical(){
       if(!canonicalKey||scene.movingPlatforms!==authoredPlatforms||!scene.sys?.isActive()||!scene.textures.exists(canonicalKey))return;
       const texture=scene.textures.get(canonicalKey);

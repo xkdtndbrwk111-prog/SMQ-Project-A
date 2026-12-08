@@ -23,7 +23,15 @@ test('recovery static decorations load in Play Test; unavailable and unsafe IDs 
   const validation=await game.evaluate(async source=>{const check=async(id,collision)=>{const c=structuredClone(source);c.maps[0].objects[0].assetPath=id;c.maps[0].objects[0].collision=collision;try{await HOJA_V061_IMPORT(c);return 'accepted'}catch(e){return e.message}};return [await check('recovery:t04-cave/unknown','pass'),await check('recovery:t01/terrain/cave','pass'),await check('recovery:t04-cave/crystal-small','solid')]},specs.project);
   assert.match(validation[0],/등록되지 않은/);assert.match(validation[1],/정본 지형 타일 범위 오류/);assert.match(validation[2],/충돌 없이/);
   const missing=await game.evaluate(async source=>{const old=window.HOJA_ASSETS;window.HOJA_ASSETS={...old,url:()=>null};try{await HOJA_V061_IMPORT(source);return 'accepted'}catch(e){return e.message}finally{window.HOJA_ASSETS=old}},specs.project);
-  assert.match(missing,/복구 에셋 팩을 사용할 수 없습니다/);
+  // 2026-12-08 (no fallback graphics): with the whole pack unavailable the cave
+  // terrain canon (T01) is missing first, so the map is refused with its ID.
+  assert.match(missing,/^실행 차단: 정본 에셋 누락 — recovery:t01\/terrain\/cave \[지형: 이 빌드에 정본 에셋이 없습니다\]/);
+  // Decorations only unavailable: the dev Play Test starts, the decorations are
+  // skipped with a warning naming them, and stay in the map data.
+  const decorOnly=await game.evaluate(async source=>{const old=window.HOJA_ASSETS,warn=console.warn,warned=[];window.HOJA_ASSETS={...old,url:(id,v)=>String(id).startsWith('recovery:t04-cave/')?null:old.url(id,v)};console.warn=(...a)=>{warned.push(a.join(' '));warn.apply(console,a)};try{await HOJA_V061_IMPORT(source);return {result:'accepted',warned,kept:source.maps[0].objects.length}}catch(e){return {result:e.message,warned}}finally{window.HOJA_ASSETS=old;console.warn=warn}},specs.project);
+  assert.equal(decorOnly.result,'accepted');
+  assert.ok(decorOnly.warned.some(w=>w.includes('경고: 장식 정본 누락으로 Play Test에서 생략 — recovery:t04-cave/rock-small [장식: 이 빌드에 정본 에셋이 없습니다]')),'warning names the skipped decoration');
+  assert.equal(decorOnly.kept,9,'decorations stay in the map data');
   console.log('PASS recovery logical IDs, source image identity and invalid IDs');
  }finally{await browser?.close();server.closeAllConnections();await new Promise(r=>server.close(r))}
 });

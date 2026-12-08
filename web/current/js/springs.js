@@ -18,6 +18,10 @@ window.HOJA_CREATE_SPRING_SYSTEM = function (SFX) {
   }
   function createSprings(scene, springs, theme){
     const visual=visualFor(theme),canonical=!!visual&&scene.textures?.exists(visual.idleKey)&&scene.textures?.exists(visual.jumpKey);
+    // Maker maps (theme given): canonical C05 spring only. No fallback to the
+    // older trampoline art (supervisor decision 2026-12-08). Built-in
+    // development maps (no theme) keep their own spring art.
+    if(theme&&springs.length&&!canonical)throw Error('실행 차단: 스프링 정본 누락 — '+(visual?visual.idle.id+' / '+visual.jump.id:'common:c05/spring ('+theme+')'));
     const original=canonical||(!!scene.textures?.exists('hojaMakerSpringIdle')&&!!scene.textures?.exists('hojaMakerSpringJump'));
     const idleKey=canonical?visual.idleKey:'hojaMakerSpringIdle',jumpKey=canonical?visual.jumpKey:'hojaMakerSpringJump',bounceKey=canonical?'hojaSpringBounce:'+visual.jump.id:'hojaMakerSpringBounce';
     if(original&&!scene.anims.exists(bounceKey))scene.anims.create({key:bounceKey,frames:scene.anims.generateFrameNumbers(jumpKey,{start:0,end:7}),frameRate:20,repeat:0});

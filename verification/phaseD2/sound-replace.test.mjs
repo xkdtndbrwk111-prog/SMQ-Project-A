@@ -1,7 +1,7 @@
 // D-2 supervisor decision (2026-12-05): pipe travel -> canonical PT002 (gimmick.pipe),
 // entering / leaving swim water -> canonical SP118B (env.water.enter), REPLACING the old
-// sounds in the same event (never both). Where the build does not serve the canonical
-// audio (public / test builds), the old sound plays exactly as before.
+// sounds in the same event (never both). (2026-12-08: a public test build no longer
+// starts this map at all — its graphics canon is missing and there is no fallback.)
 // Also: the live sound-tuning panel exists in test / local builds (not in release).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -77,12 +77,34 @@ test('restricted build: pipe plays PT002 and water entry/exit SP118B, the old so
   assert.deepEqual(r.errors, []);
 });
 
-test('public test build: canonical files not served, the old pipe / water sounds play as before (no silence, no double)', async () => {
-  const r = results.public = await run('dist-current-test');
-  assert.deepEqual(r.pipe, { canon: 0, hop: 1 });
-  assert.deepEqual(r.waterIn, { canon: 0, legacy: 1 });
-  assert.deepEqual(r.waterOut, { canon: 0, legacy: 1 });
-  assert.deepEqual(r.errors, []);
+// Supervisor decision 2026-12-08 (no automatic fallback to older graphics):
+// this map's graphics canon (T01 terrain, C05 pipes) is not served by the
+// public test build, so its Play Test is now blocked before the game opens and
+// the old-sound path can no longer be reached through a Maker Play Test. The
+// previous assertions (old pipe / water sounds play) are retired with that
+// premise; the restricted test above still proves the canonical replacement.
+test('public test build: the sound map is blocked before the game opens (graphics canon missing), not played with old graphics', async () => {
+  const base = await serve('dist-current-test');
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage(); page.on('dialog', (d) => d.accept());
+  let opened = false; ctx.on('page', () => { opened = true; });
+  await page.goto(base + '/maker-compat.html');
+  await page.waitForFunction(() => typeof map === 'function' && typeof mkObj === 'function');
+  await page.locator('#newProject').click();
+  await page.evaluate(() => { const m = map(), F = 27; m.theme = 'grassland'; m.width = 96; m.height = 32; m.spawn = { x: 11, y: F - 4 };
+    m.terrain = [{ id: 'floor', x: 0, y: F, w: 96, h: 5, kind: 'ground' }];
+    m.objects = [{ ...mkObj('pipe', 10, F - 4), id: 'pA', orientation: 'up', pipeMode: 'linked', targetMapId: m.id, targetPortalId: 'pB' }, { ...mkObj('pipe', 40, F - 4), id: 'pB', orientation: 'up', pipeMode: 'linked', targetMapId: m.id, targetPortalId: 'pA' }, { ...mkObj('water', 60, F - 6), w: 12, h: 6, waterType: 'swim' }];
+    refresh(); });
+  await page.locator('#play').click();
+  await page.waitForFunction(() => /실행 차단/.test(document.getElementById('status').textContent), null, { timeout: 15000 });
+  await page.waitForTimeout(1000);
+  const status = await page.locator('#status').innerText();
+  results.public = { blocked: status };
+  assert.equal(opened, false, 'no game window');
+  assert.match(status, /recovery:t01\/terrain\/forest \[지형: 이 빌드에 정본 에셋이 없습니다\]/);
+  assert.match(status, /common:c05\/pipe-head\/forest \[기믹: 이 빌드에 정본 에셋이 없습니다\]/);
+  assert.match(status, /common:c05\/pipe-body\/forest \[기믹: 이 빌드에 정본 에셋이 없습니다\]/);
+  await ctx.close();
 });
 
 test('release build: no tuning panel or tuning storage code', () => {

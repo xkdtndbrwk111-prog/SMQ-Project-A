@@ -1,0 +1,126 @@
+{
+ "heads": [
+  {
+   "id": "pipe0",
+   "target": 0,
+   "targetPortalId": "pipe1",
+   "orientation": "up",
+   "x": 160,
+   "y": 224,
+   "angle": 0,
+   "width": 64,
+   "height": 64,
+   "asset": null
+  },
+  {
+   "id": "pipe1",
+   "target": 0,
+   "targetPortalId": "pipe0",
+   "orientation": "right",
+   "x": 352,
+   "y": 224,
+   "angle": 90,
+   "width": 64,
+   "height": 64,
+   "asset": null
+  },
+  {
+   "id": "pipe2",
+   "target": null,
+   "targetPortalId": null,
+   "orientation": "down",
+   "x": 544,
+   "y": 224,
+   "angle": -180,
+   "width": 64,
+   "height": 64,
+   "asset": null
+  },
+  {
+   "id": "pipe3",
+   "target": null,
+   "targetPortalId": null,
+   "orientation": "left",
+   "x": 736,
+   "y": 224,
+   "angle": -90,
+   "width": 64,
+   "height": 64,
+   "asset": null
+  }
+ ],
+ "bodies": [
+  {
+   "id": "pipe0",
+   "x": 130,
+   "y": 192,
+   "w": 60,
+   "h": 64
+  },
+  {
+   "id": "pipe1",
+   "x": 322,
+   "y": 192,
+   "w": 60,
+   "h": 64
+  },
+  {
+   "id": "pipe1",
+   "x": 304,
+   "y": 194,
+   "w": 16,
+   "h": 60
+  },
+  {
+   "id": "pipe2",
+   "x": 514,
+   "y": 160,
+   "w": 60,
+   "h": 96
+  },
+  {
+   "id": "pipe3",
+   "x": 706,
+   "y": 192,
+   "w": 60,
+   "h": 64
+  },
+  {
+   "id": "pipe3",
+   "x": 768,
+   "y": 194,
+   "w": 48,
+   "h": 60
+  }
+ ],
+ "visualBodies": [
+  {
+   "x": 312,
+   "y": 224,
+   "w": 64,
+   "h": 16,
+   "angle": 90
+  },
+  {
+   "x": 544,
+   "y": 176,
+   "w": 64,
+   "h": 32,
+   "angle": 0
+  },
+  {
+   "x": 784,
+   "y": 224,
+   "w": 64,
+   "h": 32,
+   "angle": 90
+  },
+  {
+   "x": 808,
+   "y": 224,
+   "w": 64,
+   "h": 16,
+   "angle": 90
+  }
+ ]
+}

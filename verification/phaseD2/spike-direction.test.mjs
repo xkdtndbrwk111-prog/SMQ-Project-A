@@ -1,3 +1,4 @@
+// 2026-12-08 supervisor decision: a Maker Play Test needs the canonical graphics (no fallback to older ones), so this runs on the local restricted build (superset of the test build).
 // Phase D-2D/E: C06-2 v0.4 fixed spikes in four directions (game + Maker + K3 contract).
 // Approved rule (Notion 04, C06-2): direction = the way the points face
 // (up=floor, down=ceiling, right=left wall, left=right wall); the existing 16x8
@@ -54,7 +55,7 @@ test('contract: up/no-field maps stay 6101 byte-identical; other directions requ
 });
 
 // ---- Real Maker + game (dist-current-test) ----
-const root = path.resolve(fileURLToPath(new URL('../../dist-current-test/', import.meta.url)));
+const root = path.resolve(fileURLToPath(new URL('../../dist-current-restricted/', import.meta.url)));
 let server, browser, page, base;
 test.before(async () => {
   server = createServer(async (req, res) => { try { const f = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(root + path.sep)) throw Error(); res.setHeader('Content-Type', ({ '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' })[path.extname(f)] || 'text/html'); res.end(await readFile(f)); } catch { res.writeHead(404).end(); } });
@@ -95,6 +96,9 @@ test('Maker + game: four directions render rotated, hazards match the geometry a
   const [game] = await Promise.all([page.waitForEvent('popup'), page.locator('#play').click()]);
   const errors = []; game.on('pageerror', (e) => errors.push(e.message));
   await game.waitForFunction(() => window.HOJA_V061_STATUS?.().project === 'spike-dirs' && !!window.HOJA_TEST_PROBE?.state?.(), null, { timeout: 60000 });
+  // Canonical C06 textures load before the Maker objects are built: wait for
+  // the spikes instead of reading the scene as soon as the project is loaded.
+  await game.waitForFunction(() => { try { return window.HOJA_TEST_PROBE.spikeInfo().images.length === 4; } catch { return false; } }, null, { timeout: 30000 });
   const info = await game.evaluate(() => window.HOJA_TEST_PROBE.spikeInfo());
   const byDir = Object.fromEntries(info.images.map((im) => [im.dir, im]));
   assert.deepEqual(Object.keys(byDir).sort(), [...dirs].sort());
@@ -104,10 +108,14 @@ test('Maker + game: four directions render rotated, hazards match the geometry a
   const tile = up.x / 20; // world px per Maker tile
   const out = { tile, up: up.body };
   for (const d of ['down', 'right', 'left']) {
-    const im = byDir[d], ang = { down: 180, right: 90, left: -90 }[d];
-    assert.ok(((im.angle - ang) % 360 + 360) % 360 < 1e-6, d + ' angle ' + im.angle);
-    assert.equal(im.body, null, 'rotated image carries no body; a separate zone does');
-    const ox = im.x - 8, oy = im.y - 8; // tile origin (image centred)
+    // 2026-12-08 (restricted build, no fallback): the canonical C06 sprite is
+    // drawn pre-rotated at the tile origin (angle 0, origin 0), never rotated
+    // again; the older art was rotated about its centre. Hazards are unchanged.
+    const im = byDir[d];
+    assert.equal(im.angle, 0, d + ': canonical sprite is not rotated again');
+    assert.equal(im.originX, 0, d + ': drawn from the tile origin');
+    assert.equal(im.body, null, 'the image carries no body; a separate zone does');
+    const ox = im.x, oy = im.y; // tile origin
     assert.equal(ox, (20 + dirs.indexOf(d) * 4) * tile); assert.equal(oy, up.y);
     const z = info.zones.find((q) => q.dir === d); const [hx, hy, hw, hh] = J(C.SPIKE_GEOMETRY[d].hazard);
     assert.deepEqual(z.body, { x: ox + hx, y: oy + hy, w: hw, h: hh }, d + ' hazard');
