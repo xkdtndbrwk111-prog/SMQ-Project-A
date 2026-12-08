@@ -11,8 +11,14 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '../phase2/harness/node_modules/playwright/index.mjs';
 
 const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
-const map = { id: 'lab', name: 'lab', theme: 'grassland', hojaGroundStyle: 'seasonal', width: 64, height: 32, spawn: { x: 4, y: 15 },
-  terrain: [{ id: 'l', kind: 'ground', x: 0, y: 15, w: 10, h: 17 }, { id: 'r', kind: 'ground', x: 20, y: 15, w: 44, h: 17 }, { id: 'b', kind: 'ground', x: 10, y: 27, w: 10, h: 5 }],
+// Approved Maker bottom rule (2026-12-08): the runtime map ends 3 tiles below the
+// ground under the spawn. With the spawn on a Y 15 bank the 12-tile-deep pool was
+// past the boundary (Y 18) and the game refused the map. This test needs Hoja to
+// start on land, so the land left of the pool is now low ground at the pool floor
+// (Y 27 -> boundary 30) with a 2-tile bank wall holding the pool; pool, right bank
+// and basin are unchanged, and x < 120 px is still open land.
+const map = { id: 'lab', name: 'lab', theme: 'grassland', hojaGroundStyle: 'seasonal', width: 64, height: 32, spawn: { x: 4, y: 27 },
+  terrain: [{ id: 'l', kind: 'ground', x: 0, y: 27, w: 8, h: 5 }, { id: 'lb', kind: 'ground', x: 8, y: 15, w: 2, h: 17 }, { id: 'r', kind: 'ground', x: 20, y: 15, w: 44, h: 17 }, { id: 'b', kind: 'ground', x: 10, y: 27, w: 10, h: 5 }],
   objects: [{ id: 'pool', type: 'water', waterType: 'swim', x: 10, y: 15, w: 10, h: 12, collision: 'pass' }], events: [] };
 
 test('swim ghost: hidden on land (natural play, day and night), shown in water, land render untouched', async () => {
@@ -29,8 +35,11 @@ test('swim ghost: hidden on land (natural play, day and night), shown in water, 
       await p.evaluate((v) => importJson(v), proj);
       const [g] = await Promise.all([p.waitForEvent('popup'), p.locator('#play').click()]);
       g.on('pageerror', (e) => errors.push('GAME ' + e.message));
-      await g.waitForFunction(() => { try { return !!HOJA_TEST_PROBE.hojaLayerState()?.eye; } catch { return false; } }, null, { timeout: 40000 });
+      // The popup boots the built-in stage first; wait for the rebuilt Maker scene.
+      await g.waitForFunction(() => { try { return HOJA_V061_STATUS().makerMode === true && HOJA_TEST_PROBE.stageReady() && !!HOJA_TEST_PROBE.hojaLayerState()?.eye; } catch { return false; } }, null, { timeout: 40000 });
       await g.bringToFront();
+      // Render samples below are taken after the stage-name banner (screen space) has faded.
+      await g.waitForFunction(() => { try { return (HOJA_TEST_PROBE.sceneRef().stageBanner?.alpha ?? 0) === 0; } catch { return false; } }, null, { timeout: 10000 });
       // Natural play on land (no lab pose): record ghost visibility every frame.
       await g.evaluate(() => { window.__g = []; const f = () => { const s = HOJA_TEST_PROBE.hojaLayerState(); if (s) window.__g.push({ swim: s.swim, ghost: s.ghost?.visible, x: s.body.x }); if (window.__g.length < 400) requestAnimationFrame(f); }; requestAnimationFrame(f); });
       // Walk until Hoja is really on land and enough land frames were sampled (host-speed independent).

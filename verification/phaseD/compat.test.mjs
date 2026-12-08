@@ -15,9 +15,11 @@ const saw = { id: 's', type: 'saw', x: 1, y: 1, w: 2, h: 2 };
 
 test('this build: base schema 6101, every Phase C object type and gimmick kind is known', () => {
   assert.equal(C.BASE_SCHEMA, 6101);
-  // D-2: the first post-6101 feature (C06-2 spike direction) raises this build's maximum.
-  assert.equal(C.SCHEMA_MAX, 6102);
-  assert.deepEqual(Object.keys(C.FEATURES), ['prop:spike_direction']);
+  // D-2: the first post-6101 feature (C06-2 spike direction) raised this build's maximum.
+  // Later features: 6103 coin/fruit/spring strength, 6104 canonical T01 tile (Codex,
+  // the table had outgrown this assertion), 6105 B3 decoration light and fake wall.
+  assert.equal(C.SCHEMA_MAX, 6105);
+  assert.deepEqual(Object.keys(C.FEATURES).sort(), ['decor:light', 'pickup:coin', 'pickup:fruit', 'prop:spike_direction', 'spring:strength', 'terrain:recovery_tile', 'terrain:secret']);
   const all = C.OBJECT_TYPES.map((type, i) => ({ id: 'o' + i, type, x: 1, y: 1, w: 1, h: 1, ...(type === 'gimmick' ? { gimmick: { kind: 'saw' } } : {}) }));
   const r = C.check(project(all));
   assert.equal(r.ok, true); assert.deepEqual([...r.warnings], []);

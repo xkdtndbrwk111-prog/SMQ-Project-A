@@ -11,7 +11,11 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '../phase2/harness/node_modules/playwright/index.mjs';
 
 const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
-const map = (tod) => ({ id: 'lab', name: 'lab', theme: 'grassland', hojaGroundStyle: 'seasonal', width: 64, height: 32, spawn: { x: 4, y: 15 }, timeOfDay: tod,
+// Approved Maker bottom rule (2026-12-08): the runtime map ends 3 tiles below the
+// ground under the spawn. A spawn on the bank (Y 15 -> boundary 18) made the
+// 12-tile-deep pool invalid and the game refused the map. The spawn now stands on
+// the submerged floor (Y 27 -> boundary 30); terrain and pool are unchanged.
+const map = (tod) => ({ id: 'lab', name: 'lab', theme: 'grassland', hojaGroundStyle: 'seasonal', width: 64, height: 32, spawn: { x: 15, y: 27 }, timeOfDay: tod,
   terrain: [{ id: 'l', kind: 'ground', x: 0, y: 15, w: 10, h: 17 }, { id: 'r', kind: 'ground', x: 20, y: 15, w: 44, h: 17 }, { id: 'b', kind: 'ground', x: 10, y: 27, w: 10, h: 5 }],
   objects: [{ id: 'pool', type: 'water', waterType: 'swim', x: 10, y: 15, w: 10, h: 12, collision: 'pass' }], events: [] });
 const B = (s) => Buffer.from(s, 'base64');
@@ -31,8 +35,17 @@ test('B-8 swim ghost: clipped exactly at the water surface and pool edge; colour
       const [g] = await Promise.all([p.waitForEvent('popup'), p.locator('#play').click()]);
       g.on('pageerror', (e) => errors.push('GAME ' + e.message));
       g.on('console', (c) => { if (/setMask|not supported in WebGL/i.test(c.text())) errors.push('WARN ' + c.text()); });
-      await g.waitForFunction(() => { try { return !!HOJA_TEST_PROBE.hojaLayerState()?.eye; } catch { return false; } }, null, { timeout: 40000 });
+      // The popup boots the built-in stage first; wait for the rebuilt Maker scene.
+      await g.waitForFunction(() => { try { return HOJA_V061_STATUS().makerMode === true && HOJA_TEST_PROBE.stageReady() && !!HOJA_TEST_PROBE.hojaLayerState()?.eye; } catch { return false; } }, null, { timeout: 40000 });
       await g.waitForFunction(() => { try { return HOJA_TEST_PROBE.waterInfo().swim.length === 1; } catch { return false; } }, null, { timeout: 15000 });
+      // The stage-name banner (screen space, ~1.75 s after stage start) crosses Hoja's
+      // screen position on this map; sample only after it has faded.
+      await g.waitForFunction(() => { try { return (HOJA_TEST_PROBE.sceneRef().stageBanner?.alpha ?? 0) === 0; } catch { return false; } }, null, { timeout: 10000 });
+      // With the spawn on the pool floor the camera/parallax anchor is 12 tiles lower,
+      // so drifting sky clouds (not hills as before) sit behind Hoja at the surface and
+      // no two frames are ever equal. Stop the cloud drift (scenery only; Hoja, the
+      // ghost, the water and every assertion are untouched) so frames can be bracketed.
+      await g.evaluate(() => HOJA_TEST_PROBE.sceneRef().bgLayers.forEach((l) => { l.cloudDrift = 0; }));
       const zone = (await g.evaluate(() => HOJA_TEST_PROBE.waterInfo())).swim[0];
       await g.evaluate(() => HOJA_TEST_PROBE.hojaLab({ freeze: true, motion: 'WALK', frame: 2, expression: 'smile', facing: 'right' }));
       const cases = [

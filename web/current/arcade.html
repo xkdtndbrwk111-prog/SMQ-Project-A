@@ -1787,7 +1787,10 @@ const CAVE_SECRET_WALLS=[{x:37,y:82,w:2,h:9}];
 // Lamps stand on walkable pads. Each is a small, fixed-cost illumination source.
 // V0.48: cave ambient tint is applied only to cave scenery. It does not
 // change wall collision, visibility masks or the surface world's palettes.
-const HOJA_CAVE_AMBIENT_TINT=0xc5c8d7;  // rock: ~16–23% darker
+const HOJA_CAVE_AMBIENT_TINT=0xc5c8d7;
+// B3 (supervisor 2026-12-08): minimum light on Hoja in a Maker cave, so a cave
+// without any placed light is never pitch dark (lamp-copy weight, 0..1).
+const HOJA_MAKER_CAVE_BASE_LIGHT=0.18;  // rock: ~16–23% darker
 const HOJA_CAVE_BG_TINT=0xbcc2d2;       // distant cave: slightly deeper
 const CAVE_LAMPS=[{x:16,y:24},{x:112,y:24},{x:63,y:53},
   {x:67,y:75},{x:16,y:102},{x:112,y:102},{x:23,y:85}];
@@ -2225,7 +2228,12 @@ function hojaMakerToStage(source,i){
     water:objects.filter(o=>o.type==='water').map(o=>[o.x,o.x+o.w,o.y,o.h,o.waterType==='swim'?'swim':'opaque']),decor:[],crumbles:objects.filter(o=>o.type==='crumble').map(o=>({x:tx(o.x),y:tx(o.y),w:tx(o.w),h:tx(o.h)})),
     rafts:[],springs:objects.filter(o=>o.type==='spring').map(o=>({x:tx(o.x),y:tx(o.y+1),strength:o.springStrength||'normal'})),flowers:objects.filter(o=>o.type==='fruit').map(o=>({id:o.id,x:tx(o.x+o.w/2),y:tx(o.y+o.h/2)})),secrets:[],caves:[],
     makerCoins:objects.filter(o=>o.type==='coin').map(o=>({id:o.id,x:tx(o.x+o.w/2),y:tx(o.y+o.h/2)})),
-    makerTerrainCustom:m.terrain.filter(hojaMakerCustomTerrain),makerId:m.id,makerName:m.name,makerHeight:tx(m.height),makerAuthoredHeight:tx(authoredHeight),makerFloorAnchorY:tx(anchor),makerSpawnY:tx(m.spawn?.y??(m.height-5)),makerParallaxAnchorY:Number.isFinite(m.parallaxAnchorY)?tx(m.parallaxAnchorY):null,makerObjects:objects,makerCave:m.theme==='cave',
+    // B3 (2026-12-08): fake walls (terrain flag `secret`) and decoration lights come
+    // only from the map data. A fake wall never collides and is drawn with the map's
+    // canonical ground; it is not custom terrain (no older terrain atlas).
+    makerSecretWalls:m.terrain.filter(t=>t.secret===true).map(t=>({id:t.id,x:tx(t.x),y:tx(t.y),w:tx(t.w),h:tx(t.h)})),
+    makerLights:objects.filter(o=>o.light!==undefined).map(o=>{const l=window.HOJA_COMPAT.lightOf(o);return {id:o.id,x:tx(o.x+o.w/2),y:tx(o.y+o.h/2),radius:l.radius,color:l.color,intensity:l.intensity};}),
+    makerTerrainCustom:m.terrain.filter(t=>hojaMakerCustomTerrain(t)&&t.secret!==true),makerId:m.id,makerName:m.name,makerHeight:tx(m.height),makerAuthoredHeight:tx(authoredHeight),makerFloorAnchorY:tx(anchor),makerSpawnY:tx(m.spawn?.y??(m.height-5)),makerParallaxAnchorY:Number.isFinite(m.parallaxAnchorY)?tx(m.parallaxAnchorY):null,makerObjects:objects,makerCave:m.theme==='cave',
     gimmicks:objects.filter(o=>o.type==='gimmick').map(hojaMakerGimmick),
     makerEvents:objects.filter(o=>o.type==='trigger'),
     makerThemeId:themeInfo.id,makerTimeOfDay:window.HOJA_REGISTRY.resolveTimeOfDay(m.timeOfDay),makerSkin:themeInfo.skin?{...themeInfo.skin,terrainSet:themeInfo.skin.terrainSets.includes(m.industrialTerrainSet)?m.industrialTerrainSet:themeInfo.skin.defaultTerrainSet}:null
@@ -3085,6 +3093,7 @@ class HojaScene extends Phaser.Scene{
     this.createPipes();
     if(!HOJA_MAKER_MODE&&STAGE.theme==='cave')this.createCaveCheckpoint();
     this.createStreetLamps();
+    this.makerSurfaceLights=HOJA_MAKER_MODE&&STAGE.theme!=='cave'?(STAGE.makerLights||[]).map(l=>this.createMakerLight(l,false)):[];
     this.createEnemies();
     if(HOJA_MAKER_MODE)this.createMakerExtraObjects();
     this.hojaGimmicks=STAGE.gimmicks?.length?window.HOJA_CREATE_GIMMICKS(HOJA_MAKER_IMAGES,SFX).create(this,STAGE.gimmicks):null;
@@ -3543,7 +3552,7 @@ class HojaScene extends Phaser.Scene{
     if(HOJA_MAKER_MODE&&HOJA_MAKER_IMAGES.has('recovery:t01/terrain/cave')){
       this.hojaVisualSolids=SOLIDS.map(s=>this.hojaMakerVisualSolid(s));
       const aligned=s=>[s.x,s.y,s.w,s.h].every(v=>Number.isFinite(v)&&Math.abs(v/TILE-Math.round(v/TILE))<1e-6);
-      this.hojaMakerGroundGrid=window.HOJA_GROUND_AUTOTILE.fromRectangles(this.hojaVisualSolids.filter(s=>aligned(s)&&s.kind==='ground'&&s.hojaGroundStyle==='seasonal'));
+      this.hojaMakerGroundGrid=window.HOJA_GROUND_AUTOTILE.fromRectangles(this.hojaVisualSolids.filter(s=>aligned(s)&&s.kind==='ground'&&s.hojaGroundStyle==='seasonal').concat(this.hojaMakerSecretRects()));
     }
     // Solid/semisolid collision stays on the source 16px grid.
     for(const s of SOLIDS){
@@ -3601,6 +3610,14 @@ class HojaScene extends Phaser.Scene{
     // V2 builds direct cave images and never initializes legacy _caveChunks.
     // Only clear a legacy map when it actually exists.
     if(this._caveChunks)this._caveChunks.clear();
+    // B3 (supervisor 2026-12-08): Maker caves take lights, fake walls and
+    // decorations from the map data only. The built-in cave scenery below
+    // (biome tints, crystals, scaffold, boot-seed lamps and fake wall) is not
+    // generated for them.
+    if(HOJA_MAKER_MODE){
+      this.createMakerSecretWalls(true);
+      this.caveLanterns=(STAGE.makerLights||[]).map(l=>this.createMakerLight(l,true));
+    }else{
     // Three separate cavern biomes; distant shafts and alcoves are tinted.
     this.add.rectangle(64*TILE,15*TILE,105*TILE,17*TILE,0x1a2249,.13).setDepth(-39);
     this.add.rectangle(24*TILE,61*TILE,42*TILE,34*TILE,0x15484b,.15).setDepth(-39);
@@ -3643,6 +3660,7 @@ class HojaScene extends Phaser.Scene{
       this.add.image(x+8,y+8,'caveScaffold',rnd()>.5?34:81)
         .setAlpha(.47).setDepth(-2).setTint(HOJA_CAVE_AMBIENT_TINT);
     }
+    }
     // STEP13-5: non-colliding terrain decorations, lamp halos and ambience.
     // Store only visible scenery that was created while building cave terrain.
     // Exclude the V2 solid art so terrain and extras are tested independently.
@@ -3670,7 +3688,7 @@ class HojaScene extends Phaser.Scene{
     this.hojaGroundGrid=window.HOJA_GROUND_AUTOTILE.fromSolids(HOJA_MAKER_MODE?[]:SOLIDS);
     const aligned=s=>[s.x,s.y,s.w,s.h].every(v=>Number.isFinite(v)&&Math.abs(v/TILE-Math.round(v/TILE))<1e-6);
     this.hojaVisualSolids=HOJA_MAKER_MODE?SOLIDS.map(s=>this.hojaMakerVisualSolid(s)):SOLIDS;
-    this.hojaMakerGroundGrid=HOJA_MAKER_MODE?window.HOJA_GROUND_AUTOTILE.fromRectangles(this.hojaVisualSolids.filter(s=>aligned(s)&&s.hojaGroundStyle==='seasonal')):null;
+    this.hojaMakerGroundGrid=HOJA_MAKER_MODE?window.HOJA_GROUND_AUTOTILE.fromRectangles(this.hojaVisualSolids.filter(s=>aligned(s)&&s.hojaGroundStyle==='seasonal').concat(this.hojaMakerSecretRects())):null;
     for(const s of SOLIDS){
       const r=this.add.rectangle(s.x+s.w/2,s.y+s.h/2,s.w,s.h,0x000000,0);
       this.physics.add.existing(r,true);
@@ -3679,6 +3697,7 @@ class HojaScene extends Phaser.Scene{
       else this.oneWayGroup.add(r);
       this.hojaV2DrawSolid(this.hojaMakerVisualSolid(s),false);
     }
+    if(HOJA_MAKER_MODE)this.createMakerSecretWalls(false);
   }
   hojaV2DeleteStaleTextures(){
     for(const k of this.textures.getTextureKeys()){
@@ -3700,6 +3719,7 @@ class HojaScene extends Phaser.Scene{
     if(!original)throw new Error('Terrain image unavailable');
     const cols=Math.round(s.w/TILE),rows=Math.round(s.h/TILE);
     if(!cols||!rows)return;
+    const made=[];
     // One completed image per solid when short. Very wide ground is segmented
     // ONLY on 16px tile borders, never on a 256px source-chunk boundary.
     const n=64; // max 1024px width, a single raster per short/medium platform
@@ -3753,7 +3773,34 @@ class HojaScene extends Phaser.Scene{
       const im=this.add.image(s.x+start*TILE,s.y,key).setOrigin(0,0).setDepth(0).setTint(tint);
       im.__hojaV2Solid=true;im.__hojaGroundRenderer=drawGround;im.__hojaTerrainKind=s.kind;im.__hojaGroundSheet=drawGround?sheet.key:null;
       if(isCave){(this.hojaV2CaveArt||(this.hojaV2CaveArt=[])).push(im);}
+      made.push(im);
     }
+    return made;
+  }
+  // B3: Maker fake walls (terrain flag `secret`). Drawn with the map's canonical
+  // ground as part of the same autotile grid (seamless with real rock), no
+  // collision; faded by updateHojaFalseWalls when Hoja is inside or next to one.
+  hojaMakerSecretRects(){
+    return (STAGE.makerSecretWalls||[]).map(w=>({x:w.x,y:w.y,w:w.w,h:w.h,kind:'ground',hojaGroundStyle:'seasonal',hojaSecret:true}));
+  }
+  createMakerSecretWalls(isCave){
+    this.caveFalseWalls=[];
+    for(const w of STAGE.makerSecretWalls||[]){
+      const objs=this.hojaV2DrawSolid({x:w.x,y:w.y,w:w.w,h:w.h,kind:'ground',hojaGroundStyle:'seasonal',hojaSecret:true},isCave)||[];
+      for(const o of objs){o.setDepth(8);o.__hojaFalseWall=true;}
+      this.caveFalseWalls.push({id:w.id,obj:objs[0]||null,objs,x:w.x,y:w.y,w:w.w,h:w.h});
+    }
+  }
+  // B3: one additive halo per placed decoration light (radius, colour, intensity
+  // from the map). Cave halos are always on; surface halos follow the evening
+  // palette like the street lamps (updateCaveLanternLight).
+  createMakerLight(l,isCave){
+    const size=Math.round(l.radius*292/175);
+    const glow=this.add.image(l.x,l.y,this.createRadialLampTexture()).setDisplaySize(size,size)
+      .setBlendMode(Phaser.BlendModes.ADD).setDepth(isCave?16:65).setTint(parseInt(l.color.slice(1),16))
+      .setAlpha(isCave?.94*l.intensity:0).setVisible(isCave&&l.intensity>0);
+    this.hojaStep136Cullables?.push(glow);
+    return {id:l.id,x:l.x,y:l.y,glow,radius:l.radius,color:l.color,intensity:l.intensity,maker:true};
   }
   // Separate composite per whole tree/decoration, not one old 256px chunk.
   hojaV2CreateDecor(){
@@ -8330,22 +8377,29 @@ class HojaScene extends Phaser.Scene{
     if(!this.lampHero||!this.hoja)return;
     if(this.transitioning){this.lampHero.setVisible(false);return;}
     const isCave=STAGE.theme==='cave';
-    const lights=isCave?(this.caveLanterns||[]):(this.surfaceStreetLamps||[]);
+    const makerSurface=!isCave&&this.makerSurfaceLights?.length?this.makerSurfaceLights:null;
+    const lights=isCave?(this.caveLanterns||[]):makerSurface?(this.surfaceStreetLamps||[]).concat(makerSurface):(this.surfaceStreetLamps||[]);
     if(!isCave)this.updateSurfaceStreetLamps();
-    if(!lights.length)return;
+    this.updateHojaFalseWalls(time);
+    const base=HOJA_MAKER_MODE&&isCave?HOJA_MAKER_CAVE_BASE_LIGHT:0;
+    if(!lights.length&&!base)return;
     if(time-(this.lampLastCalc??-1000)>=110){
       this.lampLastCalc=time;
       const active=isCave?1:Math.min(1,hojaPaletteBand(this.remainingMs,STAGE.theme)/8);
+      // Surface decoration lights follow the evening palette like street lamps.
+      if(makerSurface){const k=Math.max(0,Math.min(1,(hojaPaletteBand(this.remainingMs,STAGE.theme)-8)/8));for(const l of makerSurface){const a=.94*l.intensity*k;l.glow.setAlpha(a).setVisible(a>0.005);}}
+      // Per-light radius and intensity (B3). Defaults (175 px, 1) give the
+      // original (175-d)/135 falloff of the cave lanterns and street lamps.
       const distLight=(x,y)=>{
         if(active<=0)return 0;
         let best=0;
         for(const light of lights){
-          const d=Math.hypot(x-light.x,y-light.y);
-          best=Math.max(best,Phaser.Math.Clamp((175-d)/135,0,1)*active);
+          const d=Math.hypot(x-light.x,y-light.y),R=light.radius??175;
+          best=Math.max(best,Phaser.Math.Clamp((R-d)/(R*135/175),0,1)*(light.intensity??1)*active);
         }
         return best;
       };
-      this.lampIntensity=distLight(this.playerBody.x,this.playerBody.y);
+      this.lampIntensity=Math.max(base,distLight(this.playerBody.x,this.playerBody.y));
       // V0.37: Do NOT re-tint surface enemies here. Their day/sunset/night
       // shade is already set in updateWorldPalette; the former second tint
       // pass created unintended darkening around the lighting transition.
@@ -8361,11 +8415,6 @@ class HojaScene extends Phaser.Scene{
             Math.round(base[2]+(255-base[2])*k)));
         }
       }
-      if(isCave)for(const w of this.caveFalseWalls||[]){
-        const inWall=this.playerBody.x>w.x-18&&this.playerBody.x<w.x+w.w+25&&
-          this.playerBody.y>w.y-24&&this.playerBody.y<w.y+w.h+24;
-        w.obj.setAlpha(inWall ? .19 : 1);
-      }
     }
     const k=this.lampIntensity||0;
     if(k<=0.005){this.lampHero.setVisible(false);return;}
@@ -8378,6 +8427,21 @@ class HojaScene extends Phaser.Scene{
       .setFlipX(this.hoja.flipX).setFlipY(this.hoja.flipY)
       .setAngle(this.hoja.angle).setScale(this.hoja.scaleX,this.hoja.scaleY)
       .setAlpha(this.hoja.alpha*k);
+  }
+
+  // Fake walls fade while Hoja is inside or next to them (built-in cave and,
+  // since B3, Maker maps of any theme). Same 110 ms cadence as before.
+  updateHojaFalseWalls(time){
+    if(STAGE.theme!=='cave'&&!HOJA_MAKER_MODE)return;
+    const walls=this.caveFalseWalls;
+    if(!walls?.length||!this.playerBody)return;
+    if(time-(this.falseWallLastCalc??-1000)<110)return;
+    this.falseWallLastCalc=time;
+    for(const w of walls){
+      const inWall=this.playerBody.x>w.x-18&&this.playerBody.x<w.x+w.w+25&&
+        this.playerBody.y>w.y-24&&this.playerBody.y<w.y+w.h+24;
+      for(const o of w.objs||[w.obj])o?.setAlpha(inWall ? .19 : 1);
+    }
   }
 
   initCaveFov(){

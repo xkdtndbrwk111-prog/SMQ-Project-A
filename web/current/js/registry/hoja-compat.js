@@ -41,7 +41,27 @@
   function spikeDirection(o){if(!isSpike(o))return null;const d=o.spikeDirection===undefined?'up':o.spikeDirection;return SPIKE_DIRECTIONS.includes(d)?d:null;}
   // Features added after 6101 (D-2+). essential=false marks decoration that an
   // older engine may skip; essential features raise schemaVersion.
+  // B3 (supervisor 2026-12-08): a light is a property of an existing decoration
+  // object; a fake wall is the terrain flag `secret`. Light limits and defaults
+  // are shared by the game and the Maker.
+  const LIGHT=Object.freeze({radius:Object.freeze({min:32,max:480,default:175}),intensity:Object.freeze({min:0,max:1,default:1}),color:'#ffd689',maxPerMap:64});
+  /** Normalised light {radius,color,intensity} of a Maker object, or null (no light). Throws on an invalid light. */
+  function lightOf(o){
+    if(!o||o.light===undefined)return null;
+    const l=o.light;
+    if(o.type!=='asset')throw Error(`광원은 장식 객체에만 둘 수 있습니다: ${o.id||o.type}`);
+    if(!l||typeof l!=='object'||Array.isArray(l))throw Error(`광원 형식 오류: ${o.id}`);
+    const radius=l.radius===undefined?LIGHT.radius.default:l.radius;
+    const intensity=l.intensity===undefined?LIGHT.intensity.default:l.intensity;
+    const color=l.color===undefined?LIGHT.color:l.color;
+    if(!Number.isInteger(radius)||radius<LIGHT.radius.min||radius>LIGHT.radius.max)throw Error(`광원 반지름 오류 (${LIGHT.radius.min}–${LIGHT.radius.max}px 정수): ${o.id}`);
+    if(typeof intensity!=='number'||!Number.isFinite(intensity)||intensity<LIGHT.intensity.min||intensity>LIGHT.intensity.max)throw Error(`광원 세기 오류 (0–1): ${o.id}`);
+    if(typeof color!=='string'||!/^#[0-9a-fA-F]{6}$/.test(color))throw Error(`광원 색 오류 (#rrggbb): ${o.id}`);
+    return {radius,intensity,color:color.toLowerCase()};
+  }
   const FEATURES=Object.freeze({
+    'decor:light':Object.freeze({since:6105,essential:true,label:'장식 광원',match:o=>o?.light!==undefined}),
+    'terrain:secret':Object.freeze({since:6105,essential:true,label:'가짜 벽',terrain:true,match:t=>t?.secret===true}),
     'terrain:recovery_tile':Object.freeze({since:6104,essential:true,label:'정본 지형 타일',match:o=>o?.type==='asset'&&typeof o.assetPath==='string'&&o.assetPath.startsWith('recovery:t01/terrain/')}),
     'pickup:coin':Object.freeze({since:6103,essential:true,label:'코인 수집',objectType:'coin'}),
     'pickup:fruit':Object.freeze({since:6103,essential:true,label:'과일 수집',objectType:'fruit'}),
@@ -54,6 +74,8 @@
     let s=BASE_SCHEMA;for(const f of Object.values(features))if(f.since>s)s=f.since;return s;
   }
   function objectsOf(p){const out=[];for(const m of (p&&Array.isArray(p.maps)?p.maps:[]))for(const o of (Array.isArray(m&&m.objects)?m.objects:[]))out.push([m,o]);return out;}
+  function terrainOf(p){const out=[];for(const m of (p&&Array.isArray(p.maps)?p.maps:[]))for(const t of (Array.isArray(m&&m.terrain)?m.terrain:[]))out.push([m,t]);return out;}
+  // A feature marked `terrain` is judged on terrain pieces; every other feature on objects.
   function featureMatches(f,o){
     if(!o)return false;
     if(f.objectType&&o.type===f.objectType)return true;
@@ -64,7 +86,8 @@
   /** Feature ids (from the table) a project uses. */
   function featuresUsed(p,features=FEATURES){
     const used=new Set();
-    for(const [,o] of objectsOf(p))for(const [id,f] of Object.entries(features))if(featureMatches(f,o))used.add(id);
+    for(const [,o] of objectsOf(p))for(const [id,f] of Object.entries(features))if(!f.terrain&&featureMatches(f,o))used.add(id);
+    for(const [,t] of terrainOf(p))for(const [id,f] of Object.entries(features))if(f.terrain&&typeof f.match==='function'&&f.match(t))used.add(id);
     return [...used].sort();
   }
   /**
@@ -104,10 +127,13 @@
       else if(o.type==='spring'&&o.springStrength!==undefined&&!['weak','normal','strong'].includes(o.springStrength))errors.push(`스프링 강도 오류: ${String(o.springStrength)}`);
       else if(isSpike(o)&&o.spikeDirection!==undefined&&!SPIKE_DIRECTIONS.includes(o.spikeDirection))errors.push(`가시 방향 값 오류: ${String(o.spikeDirection)}`);
       else if(o.type==='gimmick'&&o.gimmick&&typeof o.gimmick.kind==='string'&&!gimmickKinds.includes(o.gimmick.kind))unknownKinds[o.gimmick.kind]=(unknownKinds[o.gimmick.kind]||0)+1;
+      if(o.light!==undefined&&features['decor:light']){try{lightOf(o);}catch(e){errors.push(e.message);}}
     }
+    if(features['decor:light'])for(const m of (Array.isArray(p.maps)?p.maps:[])){const n=(Array.isArray(m&&m.objects)?m.objects:[]).filter((o)=>o&&o.light!==undefined).length;if(n>LIGHT.maxPerMap)errors.push(`${m.name||m.id}: 광원은 맵당 ${LIGHT.maxPerMap}개까지입니다 (${n}개)`);}
+    if(features['terrain:secret'])for(const [m,t] of terrainOf(p)){if(t&&t.secret!==undefined&&t.secret!==true&&t.secret!==false)errors.push(`가짜 벽 값 오류: ${t.id}`);else if(t&&t.secret===true&&t.kind!=='ground')errors.push(`${m.name||m.id}: 가짜 벽은 땅 지형만 됩니다: ${t.id}`);}
     for(const [t,n] of Object.entries(unknownTypes))warnings.push(`알 수 없는 오브젝트 '${t}' ${n}개는 이 버전에서 표시되지 않습니다(데이터는 보존).`);
     for(const [k,n] of Object.entries(unknownKinds))errors.push(`지원하지 않는 기믹 종류 '${k}' ${n}개가 있습니다. 최신 버전에서 실행해 주세요.`);
     return {ok:!errors.length,errors,warnings,unknownTypes};
   }
-  root.HOJA_COMPAT=Object.freeze({FORMAT,BASE_SCHEMA,SCHEMA_MAX:maxSchema(FEATURES),OBJECT_TYPES,GIMMICK_KINDS,FEATURES,SPIKE_ASSET,SPIKE_DIRECTIONS,SPIKE_GEOMETRY,spikeDirection,featuresUsed,stamp,check});
+  root.HOJA_COMPAT=Object.freeze({FORMAT,BASE_SCHEMA,SCHEMA_MAX:maxSchema(FEATURES),OBJECT_TYPES,GIMMICK_KINDS,FEATURES,SPIKE_ASSET,SPIKE_DIRECTIONS,SPIKE_GEOMETRY,LIGHT,lightOf,spikeDirection,featuresUsed,stamp,check});
 })(typeof window!=='undefined'?window:globalThis);

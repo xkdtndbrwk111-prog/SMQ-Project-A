@@ -23,8 +23,17 @@ const MOTIONS = { IDLE: 'idle', WALK: 'walk', RUN: 'run', JUMP: 'jump', SIT: 'si
 const EXPR = [null, 'straight face2', 'straight face copy', 'smile', 'angry', 'twinkle1', 'twinkle2', 'twinkle3', 'close eye', 'heart'];
 const b64 = (s) => Buffer.from(s, 'base64');
 // Known-good water/bank layout (maker-water-exit): left bank, pool, right bank.
-const labMap = (id, theme, extra = {}) => ({ id, name: id, theme, hojaGroundStyle: 'seasonal', width: 64, height: 32, spawn: { x: 4, y: 15 },
-  terrain: [{ id: 'l', kind: 'ground', x: 0, y: 15, w: 10, h: 17 }, { id: 'r', kind: 'ground', x: 20, y: 15, w: 44, h: 17 }, { id: 'b', kind: 'ground', x: 10, y: 27, w: 10, h: 5 }],
+// Approved Maker bottom rule (2026-12-08): the runtime map ends 3 tiles below the
+// ground under the spawn. With the spawn on a Y 15 bank the 12-tile-deep pool was
+// past the boundary (Y 18), the game refused the map and these tests silently ran
+// on the popup's built-in boot stage. Hoja must start on land, so the land left of
+// the pool is now low ground at the pool floor (Y 27 -> boundary 30) with a 2-tile
+// bank wall holding the pool; pool, right bank and basin are unchanged. The spawn
+// is at x 2: the game auto-places a street lamp on the pool floor (bulb at 208,326)
+// and at x 4 on the low ground Hoja would be 167 px from it (light radius 175), so
+// the day/sunset/night comparison spot would no longer be unlit as it was before.
+const labMap = (id, theme, extra = {}) => ({ id, name: id, theme, hojaGroundStyle: 'seasonal', width: 64, height: 32, spawn: { x: 2, y: 27 },
+  terrain: [{ id: 'l', kind: 'ground', x: 0, y: 27, w: 8, h: 5 }, { id: 'lb', kind: 'ground', x: 8, y: 15, w: 2, h: 17 }, { id: 'r', kind: 'ground', x: 20, y: 15, w: 44, h: 17 }, { id: 'b', kind: 'ground', x: 10, y: 27, w: 10, h: 5 }],
   objects: [{ id: 'pool', type: 'water', waterType: 'swim', x: 10, y: 15, w: 10, h: 12, collision: 'pass' }], events: [], ...extra });
 const project = { format: 'HOJA_MAKER_PROJECT', schemaVersion: 6101, title: 'Hoja lab', maps: [labMap('lab', 'grassland'), labMap('labcave', 'cave')] };
 
@@ -45,11 +54,16 @@ async function launch(p, proj, errors) {
   await p.evaluate((v) => { importJson(structuredClone(v)); }, proj);
   const [g] = await Promise.all([p.waitForEvent('popup'), p.locator('#play').click()]);
   g.on('pageerror', (e) => errors.push('GAME ' + e.message));
-  await g.waitForFunction(() => { try { return !!HOJA_TEST_PROBE.hojaLayerState()?.eye; } catch { return false; } }, null, { timeout: 40000 });
+  // The popup boots the built-in stage first; wait for the rebuilt Maker scene.
+  await g.waitForFunction(() => { try { return HOJA_V061_STATUS().makerMode === true && HOJA_TEST_PROBE.stageReady() && !!HOJA_TEST_PROBE.hojaLayerState()?.eye; } catch { return false; } }, null, { timeout: 40000 });
+  await bannerGone(g);
   await g.waitForTimeout(600);
   return g;
 }
 const settle = (g, ms = 350) => g.waitForTimeout(ms);
+// The stage-name banner (screen space, ~1.75 s after each stage start) can cover
+// Hoja's screen position; render samples are taken only after it has faded.
+const bannerGone = (g) => g.waitForFunction(() => { try { return (HOJA_TEST_PROBE.sceneRef().stageBanner?.alpha ?? 0) === 0; } catch { return false; } }, null, { timeout: 10000 });
 async function pose(g, cfg) { await g.evaluate((c) => HOJA_TEST_PROBE.hojaLab(c), cfg); await settle(g); return g.evaluate(() => HOJA_TEST_PROBE.hojaLayerState()); }
 async function comp(g, group, i, e) { const r = await g.evaluate(([a, b, c]) => HOJA_TEST_PROBE.hojaLayerComposite(a, b, c), [group, i, e]); return { rgba: b64(r.rgba), eye: r.eye && b64(r.eye) }; }
 
@@ -115,7 +129,8 @@ test('B-2 sunset, night, cave: body and eyes receive the identical palette trans
     s = await pose(g, { timeOfDay: 'night' }); await g.waitForFunction(() => HOJA_TEST_PROBE.hojaLayerState().band === 16, null, { timeout: 8000 });
     const r16 = await check(16, 'grassland');
     await g.evaluate((v) => window.HOJA_V061_IMPORT(v, null, 'labcave'), project);
-    await g.waitForFunction(() => { try { return HOJA_TEST_PROBE.hojaLayerState().theme === 'cave'; } catch { return false; } }, null, { timeout: 30000 });
+    await g.waitForFunction(() => { try { return HOJA_TEST_PROBE.stageReady() && HOJA_TEST_PROBE.hojaLayerState().theme === 'cave'; } catch { return false; } }, null, { timeout: 30000 });
+    await bannerGone(g);
     await pose(g, { freeze: true, motion: 'WALK', frame: 2 });
     const rc = await check(16, 'cave');
     assert.ok(r8.eyePx > 0 && r16.eyePx > 0 && rc.eyePx > 0, 'eye pixels included in the comparison');
@@ -192,9 +207,24 @@ test('B-3 real WebGL render: day/sunset/night/lamp/cave/underwater, both facings
     }
     // Cave (always dark) with and without a lantern.
     await g.evaluate((v) => window.HOJA_V061_IMPORT(v, null, 'labcave'), project);
-    await g.waitForFunction(() => { try { return HOJA_TEST_PROBE.hojaLayerState().theme === 'cave'; } catch { return false; } }, null, { timeout: 30000 });
+    await g.waitForFunction(() => { try { return HOJA_TEST_PROBE.stageReady() && HOJA_TEST_PROBE.hojaLayerState().theme === 'cave'; } catch { return false; } }, null, { timeout: 30000 });
+    await bannerGone(g);
     await pose(g, { freeze: true, motion: 'WALK', frame: 2, expression: 'smile', facing: 'right' });
-    report.cave = exact(await sample(), await comp(g, 'WALK', 2, 'smile'), 'cave');
+    // B3 (approved 2026-12-08): a Maker cave with no lamp gets the minimal base light HOJA_MAKER_CAVE_BASE_LIGHT,
+    // drawn through the same single lamp-copy layer, so the expected render is lerp(cave composite, day*tint, base).
+    {
+      const b3 = await g.evaluate(() => HOJA_TEST_PROBE.b3Info());
+      assert.equal(b3.baseLight, 0.18, 'approved Maker cave base light');
+      await g.waitForFunction(() => HOJA_TEST_PROBE.hojaLayerState().lamp?.visible, null, { timeout: 5000 });
+      const cs = await g.evaluate(() => HOJA_TEST_PROBE.hojaLayerState());
+      assert.ok(Math.abs(cs.lamp.alpha - b3.baseLight) < 1e-6, `cave lamp copy alpha ${cs.lamp.alpha} equals base light`);
+      const kc = cs.lamp.alpha, tc = [(cs.lamp.tint >> 16) & 255, (cs.lamp.tint >> 8) & 255, cs.lamp.tint & 255].map((v) => v / 255);
+      const caveRef = await comp(g, 'WALK', 2, 'smile'), lit = await sample();
+      let bad = 0, n = 0;
+      for (let i = 0; i < 4096; i++) if (caveRef.rgba[i * 4 + 3] === 255) { n++; for (let c = 0; c < 3; c++) { const want = caveRef.rgba[i * 4 + c] * (1 - kc) + dayRef.rgba[i * 4 + c] * tc[c] * kc; if (Math.abs(lit[i * 4 + c] - want) > 3) { bad++; break; } } }
+      assert.ok(n > 1000, 'cave opaque texels'); assert.equal(bad, 0, `cave base light: ${bad}/${n} texels differ from lerp(cave, day, ${kc})`);
+      report.cave = n;
+    }
     await g.screenshot({ path: path.join(shots, 'render-cave.png'), clip: { x: 0, y: 200, width: 640, height: 400 } });
     console.log('B-3', JSON.stringify(report));
     assert.deepEqual(errors, []);
