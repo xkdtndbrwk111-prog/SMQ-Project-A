@@ -763,3 +763,40 @@ Maker 바닥 안내:
   - 필요한 결정:
     - 제한 빌드의 학생용 페이지에도 정본 훅을 넣는다. 로컬 전용이고 배포 빌드는 그대로다.
     - 또는 이 시험의 플레이 단계를 Maker 플레이 페이지로 옮긴다. 이 경우 시험하는 경로가 바뀐다.
+
+### 14.4 제한 빌드 학생용 화면 정본 연결 (2026-12-09 감독 승인)
+
+결정:
+- 로컬 제한 빌드의 `play.html`, `arcade.html`에도 정본 그래픽 연결 파일(`restricted/industrial-local.js`)을 적용한다.
+- `reference-editor`의 경로(Maker 맵을 학생용 화면에서 불러와 플레이)와 기대값은 유지한다.
+- 배포 빌드의 제한 에셋 제외 정책은 바꾸지 않는다. 임의 대체와 구형 그래픽 자동 폴백은 허용하지 않는다.
+
+구현(`tools/build_current.mjs`, `HOJA_RESTRICTED_LOCAL=1`일 때만):
+- `arcade.html`: 레지스트리 스크립트 바로 앞에 연결 파일을 넣는다. Maker 페이지와 같은 위치다.
+- `play.html`: 빌드 정보 스크립트 앞에 넣는다. 게임 자체는 iframe 안의 `arcade.html`에서 실행된다.
+- 제한 빌드의 게임 버전 해시에 이 변경을 반영했다. 페이지가 바뀌었는데 버전이 같아서 이전 캐시가 쓰이는 일을 막는다.
+- 배포·시험 빌드 버전은 변하지 않았다(`fb57f580e8`, `3f1fb16d1d`). 제한 빌드는 `bb9a0a8f1a`이다.
+
+배포 빌드 유출 검증:
+- `registry-guards` 7/7 PASS. 배포 출력에 시험 프로브, 제한 훅, 제한 파일이 없다.
+- `guard.mjs dir dist-current`, `dir dist-current-test` 모두 PASS.
+- `dist-current`의 `play.html`, `arcade.html`에 연결 파일과 프로브가 0회 나온다.
+
+새 시험 `verification/phaseD2/restricted-student-hook.test.mjs`: PASS.
+- 정적 검사: 연결 파일은 제한 빌드의 `play.html`, `arcade.html`과 연결 파일 자체에만 있고, 배포·시험 빌드에는 없다.
+- 제한 빌드 기본 스테이지(학생용 화면, `test-joseon-a`)가 정상 실행된다. 페이지 오류 0, 실패 요청 0, 프레임 안에 연결 파일이 로드된다.
+- 시험 빌드와 이름 있는 텍스처를 비교했다.
+  - 제한 빌드에만 있는 것: 정본 C07 집 장식(`hojaDecor:common:c07/house/forest`), `hojaBankOcclusion_0_16`–`_23`.
+  - 시험 빌드에만 있는 이름 있는 텍스처: 없다. 기존 그래픽이 다른 것으로 바뀐 경우는 없다.
+  - UUID 텍스처는 실행 때마다 생성되는 키라 비교에서 뺐다.
+
+회귀 `hook-reg`(14개 파일, 순차 실행): 13 PASS, 1 FAIL.
+- PASS:
+  - Maker 제작 스테이지가 학생용 화면에서 정본으로 플레이된다: `reference-editor`.
+  - Maker 관련: maker-pickup-spring, maker-spring-levels, terrain-boundary-play, maker-leak, maker-canon-spring, spring-sinking-platform, maker-features, spawn-marker, maker-runtime-floor, bottom-band-layers.
+  - 구형 폴백 금지: no-legacy-fallback.
+  - 제한 빌드 VFX: vfx-restricted.
+- FAIL: `maker-leak-d2` 1건("children: cycle 5 43 within cycles 1-3 41,42,41").
+  - 이 시험은 Maker 페이지(`maker-compat-arcade.html`)를 쓴다. 이번 변경은 이 페이지를 바꾸지 않는다. 연결 파일은 전과 같이 1회다.
+  - 직전 두 실행(`lift-reg`, `final-reg`)에서는 PASS였고, 바로 3회 반복(`leakd2-rep`)에서 3/3 PASS였다.
+  - 객체 수 표본이 간헐적으로 범위를 벗어나는 것으로 기록한다. 원인은 조사하지 않았다. FAIL 기록은 그대로 둔다.

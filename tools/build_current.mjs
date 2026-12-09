@@ -156,7 +156,7 @@ if(restricted){
 }
 // Preserve Phase 1 QR compatibility at the frozen baseline. Any source asset change
 // produces a new version, including copied scripts and cartridge files.
-const version=unchanged&&!test?baseline.gameVersion:hash(JSON.stringify(Object.entries(files).sort())+'\0'+hash(arcade)+'\0'+(test?'test':'production')).slice(0,10);
+const version=unchanged&&!test?baseline.gameVersion:hash(JSON.stringify(Object.entries(files).sort())+'\0'+hash(arcade)+'\0'+(test?'test':'production')+(restricted?'\0restricted-student-hook':'')).slice(0,10);
 const pages={};
 for(const name of ['index.html','play.html']){
  const input=fs.readFileSync(path.join(source,name),'utf8');
@@ -167,6 +167,17 @@ for(const name of ['index.html','play.html']){
 }
 if((arcade.match(/__HOJA_ARCADE_BUILD_VERSION__/g)||[]).length!==1)throw Error('아케이드 버전 표지가 정확히 하나여야 합니다');
 pages['arcade.html']=arcade.replace('__HOJA_ARCADE_BUILD_VERSION__',version);
+// 2026-12-09 supervisor decision: the LOCAL restricted build also gives the student pages (play.html and its
+// arcade.html frame) the canonical-graphics hook, so a Maker map loaded on the student screen plays with canon.
+// Restricted build only: release and test builds never get the hook (leak guard below, registry-guards).
+if(restricted){
+ const tag='<script src="js/registry/hoja-registry.js"></script>';
+ if(pages['arcade.html'].split(tag).length!==2)throw Error('arcade.html: 레지스트리 태그 위치 오류');
+ pages['arcade.html']=pages['arcade.html'].replace(tag,'<script src="restricted/industrial-local.js"></script>'+tag);
+ const info='<script id="hojaBuildInfo">';
+ if(pages['play.html'].split(info).length!==2)throw Error('play.html: 빌드 정보 태그 위치 오류');
+ pages['play.html']=pages['play.html'].replace(info,'<script src="restricted/industrial-local.js"></script>'+info);
+}
 if(test){
  pages['teacher-review-arcade.html']=reviewFiles['teacher-review-arcade.html'].replace('__HOJA_ARCADE_BUILD_VERSION__',version);
  pages['maker-compat-arcade.html']=reviewFiles['maker-compat-arcade.html'].replace('__HOJA_ARCADE_BUILD_VERSION__',version);
