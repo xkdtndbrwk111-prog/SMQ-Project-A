@@ -737,3 +737,29 @@ Maker 바닥 안내:
 - `lift-reg`(겹침 제거 추가 전, 스프링·자판기 사용 Maker 시험 12개): 10 PASS, 2 FAIL.
   - `maker-runtime-floor`: 위의 기대값 변경 전. 이후 PASS.
   - `reference-editor`: 배포용 빌드(`dist-current`)에서 정본 에셋 누락으로 프리로드 단계(`hojaMakerPreload`)에서 차단됐다. 하단 구간 변환(`hojaMakerToStage`)보다 앞 단계라 이번 변경과 무관하다. 정본 없는 빌드에서 Maker 플레이를 막는 2026-12-08 결정의 결과로 보이며, 시험이 어느 빌드를 써야 하는지는 별도 판단이 필요하다. FAIL로 남긴다.
+
+### 14.3 후속 결정 반영과 전체 재실행 (2026-12-09)
+
+감독 결정:
+- 올라간 자판기끼리 서로 제거하지 않는 예외를 승인했다.
+- 스프링에 겹침 제거를 적용하지 않는 현재 구현을 승인했다.
+- `reference-editor`는 정본 그래픽이 있는 로컬 제한 빌드에서 실행한다. 편집 검증 항목과 기대값은 유지한다. 배포 빌드의 제한 에셋 제외 정책은 바꾸지 않는다.
+
+변경:
+- `reference-editor`의 구 클라이언트 플레이 단계와 프로브 단계 경로를 `dist-current`, `dist-current-test`에서 `dist-current-restricted`로 바꿨다. 검증 항목과 기대값은 그대로다.
+
+배포 빌드 유출 검증(별도 시험): `verification/phaseA/registry-guards.test.mjs` 7/7 PASS. 확인 항목:
+- 배포 출력에 시험 프로브, 제한 훅, 제한 파일이 없다.
+- 운영 빌드가 제한 모드를 거부한다.
+- 저장소에 제한 바이트가 없다.
+
+전체 재실행 `final-reg`(13개 파일, 순차 실행, 겹침 제거 반영 빌드): 12 PASS, 1 FAIL.
+- PASS: maker-pickup-spring, maker-spring-levels, terrain-boundary-play, maker-leak, maker-canon-spring, no-legacy-fallback, maker-leak-d2, spring-sinking-platform, maker-features, spawn-marker, maker-runtime-floor, bottom-band-layers.
+  - §14.2 보고 정정: 겹침 제거 전 회귀에서만 돌았던 시험은 8건이 아니라 7건이었다. 이번에는 12개를 모두 다시 돌렸다.
+- FAIL: `reference-editor`. 제한 빌드에서도 같은 정본 누락으로 차단됐다(T01 지형, C05 토관·스프링, C03 발판).
+  - 원인: 제한 빌드의 정본 훅(`restricted/industrial-local.js`)은 빌드 도구가 Maker 두 페이지(`maker-compat.html`, `maker-compat-arcade.html`)에만 넣는다(`tools/build_current.mjs`).
+  - 이 시험의 구 클라이언트 플레이 단계는 학생용 경로(`play.html` → `arcade.html`)로 Maker 프로젝트를 불러온다. 이 경로에는 어느 빌드에도 정본이 없어서 차단된다.
+  - 빌드 폴더만 바꿔서는 해결되지 않는다. 시험 기대값과 빌드 정책은 바꾸지 않았고, FAIL로 남긴다.
+  - 필요한 결정:
+    - 제한 빌드의 학생용 페이지에도 정본 훅을 넣는다. 로컬 전용이고 배포 빌드는 그대로다.
+    - 또는 이 시험의 플레이 단계를 Maker 플레이 페이지로 옮긴다. 이 경우 시험하는 경로가 바뀐다.
