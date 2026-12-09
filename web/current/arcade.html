@@ -2112,17 +2112,21 @@ function hojaMakerToStage(source,i){
   // Movement paths (moving platforms, saws) are all allowed (supervisor 2026-12-08); like every other
   // part below the boundary, path points are cut there: the object stops at the boundary.
   const band=Math.min(anchor,bottom),BB=window.HOJA_BOTTOM_BAND;
-  const bottomFills=[],kept=[];
+  const bottomFills=[],bottomLifts=[],kept=[];
   for(const src of m.objects||[]){
     const o=src.patrol?.waypoints?.some(p=>p.y+src.h>bottom)?{...src,patrol:{...src.patrol,waypoints:src.patrol.waypoints.map(p=>p.y+src.h>bottom?{...p,y:Math.max(0,bottom-src.h)}:p)}}:src;
     const c=BB.classify(o,band,bottom);
     if(c.action==='cut')kept.push({...o,h:bottom-o.y});
     else if(c.action==='keep'){const up=o.type==='pipe'&&(o.orientation||'up')==='up';kept.push(up&&o.y+(o.pipeLength??4)>bottom?{...o,pipeLength:bottom-o.y}:o);}
     else if(c.action==='replace')bottomFills.push({id:'bottom-fill:'+o.id,kind:'ground',...c.fill,bottomFillOf:o.id,bottomFillType:o.type});
+    else if(c.action==='lift'){kept.push({...o,y:c.y});bottomLifts.push({of:o.id,type:o.type,fromY:o.y,y:c.y});if(c.fill)bottomFills.push({id:'bottom-fill:'+o.id,kind:'ground',...c.fill,bottomFillOf:o.id,bottomFillType:o.type});}
   }
-  m.objects=kept;
+  // A lifted vending checkpoint removes the terrain and objects it then overlaps (supervisor 2026-12-09).
+  const removed=BB.liftRemovals(m.objects,m.terrain,band,bottom);
+  const bottomRemoved={objects:removed.objects.slice(),terrain:removed.terrain.map(i=>m.terrain[i].id??null)};
+  m.objects=kept.filter(o=>!removed.objects.includes(o.id));
   m.height=bottom;
-  m.terrain=m.terrain.flatMap(t=>{const h=Math.min(t.h,bottom-t.y);return h>0?[{...t,h}]:[]}).concat(bottomFills.map(({bottomFillOf,bottomFillType,...t})=>t));
+  m.terrain=m.terrain.filter((t,i)=>!removed.terrain.includes(i)).flatMap(t=>{const h=Math.min(t.h,bottom-t.y);return h>0?[{...t,h}]:[]}).concat(bottomFills.map(({bottomFillOf,bottomFillType,...t})=>t));
   const tx=v=>Math.round(Number(v)*TILE);
   // Common registry: the wire theme id may be a visual skin over an engine theme.
   const themeInfo=window.HOJA_REGISTRY.resolveMapTheme(m.theme);
@@ -2149,6 +2153,7 @@ function hojaMakerToStage(source,i){
     // B3 (2026-12-08): fake walls (terrain flag `secret`) and decoration lights come
     // only from the map data. A fake wall never collides and is drawn with the map's
     // canonical ground; it is not custom terrain (no older terrain atlas).
+    makerBottomLifts:bottomLifts,makerBottomRemoved:bottomRemoved,
     makerBottomFills:bottomFills.map(f=>({of:f.bottomFillOf,type:f.bottomFillType,x:f.x,y:f.y,w:f.w,h:f.h})),
     makerLamps:objects.filter(o=>o.type==='maker_lamp').map(o=>({id:o.id,x:tx(o.x+o.w/2),ground:tx(o.y+o.h)})),
     makerSecretWalls:m.terrain.filter(t=>t.secret===true).map(t=>({id:t.id,x:tx(t.x),y:tx(t.y),w:tx(t.w),h:tx(t.h)})),

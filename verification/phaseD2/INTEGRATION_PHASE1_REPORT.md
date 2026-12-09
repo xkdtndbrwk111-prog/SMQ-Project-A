@@ -692,3 +692,48 @@ Maker 쪽
   - `spring-sinking-platform`: 스프링 결정 대기.
   - `swim-ghost-mask`: 간헐 1회.
 - 노드 13/13 PASS.
+
+## 14. 스프링·자판기 결정 반영 (2026-12-09 감독 결정)
+
+결정:
+- 스프링은 하단 구간에 허용하지 않는다. 스프링 바닥을 3칸 지형 위에 놓는다.
+- 체크포인트(자판기)도 허용하지 않는다. 구간 안이나 그 아래에 있으면 위로 올리고, 빈 곳은 지형으로 채운다.
+- 올라간 자판기와 겹치는 지형·오브젝트는 제거하고 맵을 구현한다.
+
+### 14.1 구현
+
+공용 모듈 `js/world/bottom-band.js`:
+- `classify`에 `lift` 동작을 추가했다. 대상은 `spring`, `maker_checkpoint`(`LIFT_TYPES`)이고, 아래끝이 구간 위끝(band)보다 아래이면 적용한다. 경계 아래에 완전히 있는 것도 포함한다.
+- 결과: `y = band - h`(바닥이 구간 위끝에 닿음). 그 아래 너비만큼 구간 위끝부터 경계까지는 기본 지형으로 채운다.
+- `liftRemovals(objects, terrain, band, bottom)`: 런타임에 남는 모양(잘린 높이, 올라간 위치, 경계에서 잘린 지형)으로 올라간 자판기와 겹치는지 판정한다.
+  - 겹친 오브젝트 id와 지형 인덱스를 돌려준다.
+  - 올라간 자판기끼리는 서로 제거하지 않는다(판단: 둘 다 사라지는 것을 막음).
+  - 겹침 제거는 결정대로 자판기에만 적용한다. 올라간 스프링이 겹쳐도 제거하지 않는다.
+
+게임(`hojaMakerToStage`):
+- 올라간 대상은 새 y로 유지하고, 채움 지형을 `makerBottomFills`에 더한다.
+- 기록 필드 `makerBottomLifts`(of, type, fromY, y)와 `makerBottomRemoved`(objects, terrain id)를 둔다.
+
+Maker 바닥 안내:
+- 상태 문구에 "위로 올림 N개"와 "자판기와 겹쳐 제거 N개"를 표시한다.
+- 버튼 `[data-bottom-lift]`, `[data-bottom-removed]`를 둔다.
+- 올라갈 위치는 하늘색 점선 테두리와 ⬆로, 제거 대상은 빨간 ✕로 표시한다.
+- 채움 지형은 기존 빗금 표시를 함께 쓴다. "기본 지형으로 바뀜" 개수는 교체된 것만 센다.
+
+### 14.2 시험
+
+- `bottom-band-layers` 새 사례를 추가했다. 확인 항목:
+  - 스프링 2개(구간 위, 구간 안)와 자판기 2개(구간 걸침, 경계 아래로 걸침)를 올리는지.
+  - 채움 지형 3개와 실제 충돌 지형.
+  - 스프링 Y와 자판기 화면 위치가 모두 Y29 위인지.
+  - 겹친 턱 지형과 코인은 제거하고, 겹치지 않은 코인은 남기는지.
+  - Maker 표시가 게임 결과와 같은지.
+- `maker-runtime-floor`: 전제가 바뀌어(스프링은 교체가 아니라 올림) 기대값을 올림·채움으로 고쳤다. 시험 맵은 그대로다.
+- `spring-sinking-platform`: 시험 맵을 고치지 않고 PASS. 본 바닥 위 스프링이 구간 위끝 위로 올라가 동작을 확인했다.
+
+결과(유효, 순차 실행):
+- `lift2`: bottom-band-layers, maker-runtime-floor, spring-sinking-platform 3/3 PASS.
+- `lift3`(자판기 사용 시험): maker-features, spawn-marker, stage-diagnostics 3/3 PASS.
+- `lift-reg`(겹침 제거 추가 전, 스프링·자판기 사용 Maker 시험 12개): 10 PASS, 2 FAIL.
+  - `maker-runtime-floor`: 위의 기대값 변경 전. 이후 PASS.
+  - `reference-editor`: 배포용 빌드(`dist-current`)에서 정본 에셋 누락으로 프리로드 단계(`hojaMakerPreload`)에서 차단됐다. 하단 구간 변환(`hojaMakerToStage`)보다 앞 단계라 이번 변경과 무관하다. 정본 없는 빌드에서 Maker 플레이를 막는 2026-12-08 결정의 결과로 보이며, 시험이 어느 빌드를 써야 하는지는 별도 판단이 필요하다. FAIL로 남긴다.

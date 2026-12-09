@@ -92,6 +92,54 @@ test('bottom band: other objects become default ground, pipe body / water / terr
   } finally { await close(); }
 });
 
+// Supervisor 2026-12-09: springs and vending checkpoints are not allowed in the band either; they are
+// lifted so their bottom stands on the band top, and the band under them is filled with default ground.
+// Terrain and objects that a lifted vending machine then overlaps are removed.
+test('bottom band: springs and checkpoints are lifted onto the band, ground fills the band under them, overlaps removed', async () => {
+  const { p, errors, close } = await start();
+  try {
+    // 64x34, floor Y 29-31 under the spawn: band = Y 29..31, boundary 32.
+    const m = { id: 'lift', name: 'lift', theme: 'grassland', hojaGroundStyle: 'seasonal', width: 64, height: 34, spawn: { x: 4, y: 29 },
+      terrain: [{ id: 'floor', kind: 'ground', x: 0, y: 29, w: 16, h: 3 }, { id: 'ledge', kind: 'ground', x: 31, y: 23, w: 2, h: 3 }],
+      objects: [
+        { id: 'sp-above', type: 'spring', x: 8, y: 28, w: 2, h: 1 },
+        { id: 'sp-band', type: 'spring', x: 20, y: 30, w: 2, h: 1 },
+        { id: 'cp-band', type: 'maker_checkpoint', x: 30, y: 27, w: 4, h: 4 },
+        { id: 'cp-deep', type: 'maker_checkpoint', x: 40, y: 30, w: 4, h: 4 },
+        // cp-band ends at X 30-33, Y 25-28: the ledge (Y 23-25) and coin-hit overlap it; coin-miss does not.
+        { id: 'coin-hit', type: 'coin', x: 33, y: 26, w: 1, h: 1 },
+        { id: 'coin-miss', type: 'coin', x: 36, y: 26, w: 1, h: 1 }], events: [] };
+    const g = await play(p, project([m], 'lift'), errors);
+    const b = await g.evaluate(() => HOJA_TEST_PROBE.bandInfo());
+    assert.deepEqual(b.lifts, [
+      { of: 'sp-band', type: 'spring', fromY: 30, y: 28 },
+      { of: 'cp-band', type: 'maker_checkpoint', fromY: 27, y: 25 },
+      { of: 'cp-deep', type: 'maker_checkpoint', fromY: 30, y: 25 }]);
+    assert.deepEqual(b.fills, [
+      { of: 'sp-band', type: 'spring', x: 20, y: 29, w: 2, h: 3 },
+      { of: 'cp-band', type: 'maker_checkpoint', x: 30, y: 29, w: 4, h: 3 },
+      { of: 'cp-deep', type: 'maker_checkpoint', x: 40, y: 29, w: 4, h: 3 }]);
+    for (const f of b.fills) assert.ok(b.solids.some((q) => q[0] === f.x * T && q[1] === f.y * T && q[2] === f.w * T && q[3] === f.h * T && q[4] === 'ground'), `ground under ${f.of}`);
+    assert.deepEqual(b.objectIds, ['sp-above', 'sp-band', 'cp-band', 'cp-deep', 'coin-miss'], 'lifted objects are kept, the overlapped coin is removed');
+    assert.deepEqual(b.removed, { objects: ['coin-hit'], terrain: ['ledge'] });
+    assert.ok(!b.solids.some((q) => q[0] === 31 * T && q[1] === 23 * T), 'overlapped ledge removed');
+    assert.deepEqual(b.springs, [{ x: 8 * T, y: 29 * T }, { x: 20 * T, y: 29 * T }], 'both springs stand on Y 29');
+    assert.deepEqual(b.checkpoints, [{ id: 'cp-band', x: 32 * T, y: 29 * T }, { id: 'cp-deep', x: 42 * T, y: 29 * T }], 'vending machines stand on Y 29');
+    const marked = await p.evaluate(() => { const g = floorGuide(map()); render(); return { replaced: g.replaced.map((r) => ({ of: r.id, type: r.type, x: r.x, y: r.y, w: r.w, h: r.h })), lifted: g.lifted.map((l) => [l.id, l.fromY, l.y]), removed: g.removed.map((r) => [r.id, r.x, r.y]), removedButtons: [...document.querySelectorAll('#floorGuideWarnings [data-bottom-removed]')].map((x) => x.dataset.bottomRemoved), fillButtons: document.querySelectorAll('#floorGuideWarnings [data-bottom-fill]').length, liftButtons: [...document.querySelectorAll('#floorGuideWarnings [data-bottom-lift]')].map((x) => x.dataset.bottomLift), status: document.getElementById('floorGuideStatus').textContent }; });
+    assert.deepEqual(marked.replaced, b.fills, 'the Maker marks the same ground fills');
+    assert.deepEqual(marked.lifted, b.lifts.map((l) => [l.of, l.fromY, l.y]));
+    assert.equal(marked.fillButtons, 0);
+    assert.deepEqual(marked.liftButtons, ['sp-band', 'cp-band', 'cp-deep']);
+    assert.match(marked.status, /위로 올림 3개/);
+    assert.deepEqual(marked.removed, [['ledge', 31, 23], ['coin-hit', 33, 26]]);
+    assert.deepEqual(marked.removedButtons, ['ledge', 'coin-hit']);
+    assert.match(marked.status, /자판기와 겹쳐 제거 2개/);
+    assert.doesNotMatch(marked.status, /기본 지형으로 바뀜/);
+    await g.close();
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
 test('Maker layers: environment tab edits environment objects only; elsewhere they are locked; toggle hides locked objects', async () => {
   const { p, errors, close } = await start();
   try {
