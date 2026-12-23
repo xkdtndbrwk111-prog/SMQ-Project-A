@@ -1,0 +1,40 @@
+name: HOJA 1.5 choice order QA
+on:
+  push:
+    branches: ['fix/hoja15-choice-order-20261223']
+  pull_request:
+    paths:
+      - 'experimental/unified-quiz-renderer/**'
+      - 'experimental/usage-v4-unified/**'
+      - '.github/workflows/hoja15-choice-order-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Get exact published question package
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/charlotte.json" "https://raw.githubusercontent.com/xkdtndbrwk111-prog/HOJA-QUESTION-BANK/e633427ceda62f27c0cadef60f7b3253c52b3265/game-runtime/approved-packages/v1/kor5-s2-u6-charlotte.json"
+          echo "661732368d747407f1c28b8ffae18a29934e255a5b6184648fd48f1c84bf2a6c  $RUNNER_TEMP/charlotte.json" | sha256sum -c -
+      - name: Deterministic ID and order regression
+        run: node experimental/unified-quiz-renderer/test_choice_order.mjs "$RUNNER_TEMP/charlotte.json"
+      - name: Build and audit release candidate (no deployment)
+        run: |
+          python experimental/usage-v4-unified/build_unified_gas.py --output "$RUNNER_TEMP/rc" --game approved-rc > "$RUNNER_TEMP/build.json"
+          python experimental/usage-v4-unified/verify_release_candidate.py "$RUNNER_TEMP/rc" "$RUNNER_TEMP/build.json"
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Actual approved iframe and host regression
+        run: python experimental/unified-quiz-renderer/test_choice_order_browser.py "$RUNNER_TEMP/charlotte.json"
