@@ -1,7 +1,7 @@
 /* HOJA 1.5 game-only choice presentation, 2026-12-23.
  * The game already selects three options and scores by immutable choice ID.
  * The approved renderer used to filter the omitted option but draw the other
- * options in source order. Shuffle a renderer-local copy for each game show.
+ * options in source order. Shuffle only the selected three options for each game show.
  * Keep approved content, IDs, omissions, OX/SHORT and standalone review unchanged.
  */
 (function () {
@@ -37,7 +37,14 @@
       if (!canonicalById.has(q.id)) canonicalById.set(q.id, q.choices.slice());
       const canonical = canonicalById.get(q.id);
       if (window.HOJA_APPROVED_RENDERER_CAPTURE) {
-        DATA_CONCISE[index] = {...q, choices: shuffled(canonical)};
+        // Keep the host-selected excluded distractor. If none is provided,
+        // match the bridge's canonical fallback (last wrong choice).
+        const wrong = canonical.filter(c => c.id !== q.answer.choiceId);
+        const omitted = wrong.find(c => c.id === input?.omitChoiceId) || wrong[wrong.length - 1];
+        if (canonical.length === 4 && omitted && wrong.length === 3) {
+          const visible = canonical.filter(c => c.id !== omitted.id);
+          DATA_CONCISE[index] = {...q, choices: [...shuffled(visible), omitted]};
+        }
       } else if (q.choices.some((c, i) => c !== canonical[i])) {
         DATA_CONCISE[index] = {...q, choices: canonical.slice()};
       }

@@ -15,10 +15,11 @@ const beforeJSON=JSON.stringify(bank);
 const src=bank.questions.map(r=>r.rendererQuestion);
 assert.equal(src.length,25);
 assert.equal(src.filter(q=>q.type==='MCQ').length,21);
-const bridge=read('HOJA_APPROVED_RENDERER_BRIDGE.html');
+const opt=flag=>{const i=process.argv.indexOf(flag);return i<0?null:process.argv[i+1]};
+const bridge=opt('--renderer')?readFileSync(opt('--renderer'),'utf8'):read('HOJA_APPROVED_RENDERER_BRIDGE.html');
 const show=bridge.match(/show:function\(input\)\{[\s\S]*?\n\s*\},\n\s*embed:function/)[0].replace(/,\n\s*embed:function$/,'');
 const filter=bridge.match(/let visible=q\.choices\.filter\(x=>x\.id!==state\.removed\);/)[0];
-const part=read('game-trial/part-22.txt');
+const part=opt('--game-source')?readFileSync(opt('--game-source'),'utf8').replace(/\r\n/g,'\n'):read('game-trial/part-22.txt');
 const start=part.indexOf('window.HOJA_UNIFIED_TRIAL_CORE=(()=>{');
 const end=part.indexOf('\n})();',start)+6;
 const host=vm.createContext({window:{}});vm.runInContext(part.slice(start,end),host);
@@ -67,13 +68,14 @@ for(const row of bank.questions) {
  old.window.HOJA_APPROVED_RENDERER.show(request);oldCount[old.drawn.indexOf(q.answer.choiceId)]++;
  for(const label of Object.keys(counts)){
    for(let pos=0;pos<3;pos++){
-     const ids=q.choices.map(c=>c.id);
+     const ids=q.choices.filter(c=>c.id!==binding.omitChoiceId).map(c=>c.id);
      const distract=ids.filter(id=>id!==binding.omitChoiceId&&id!==q.answer.choiceId);
-     const desired=[...distract];desired.splice(pos,0,q.answer.choiceId);desired.push(binding.omitChoiceId);
+     const desired=[...distract];desired.splice(pos,0,q.answer.choiceId);
      const working=ids.slice(),draws=[];
      for(let i=working.length-1;i>0;i--){const j=working.indexOf(desired[i]);assert(j>=0&&j<=i);draws.push((j+.25)/(i+1));[working[i],working[j]]=[working[j],working[i]];}
-     fixed.Math.random=()=>draws.shift();
+     fixed.Math.random=()=>{assert(draws.length>0);return draws.shift()};
      fixed.window.HOJA_APPROVED_RENDERER.show({...request,mode:label==='team'?'team':label==='review'?'review':'solo'});
+     assert.equal(draws.length,0);
      const actual=[...fixed.drawn];
      assert.equal(actual.length,3);assert.equal(new Set(actual).size,3);assert(!actual.includes(binding.omitChoiceId));
      assert.equal(actual.indexOf(q.answer.choiceId),pos);counts[label][pos]++;
@@ -92,7 +94,28 @@ for(const row of bank.questions) {
  assert.deepEqual([...fixed.drawn],q.choices.filter(c=>c.id!==binding.omitChoiceId).map(c=>c.id));
  fixed.window.HOJA_APPROVED_RENDERER_CAPTURE=true;
 }
+// Exhaust all 3 possible omitted distractors and all 6 permutations of the
+// remaining 3 objects (including correct), for every Charlotte MCQ.
+let exhaustiveCases=0;
+for(const q of src.filter(q=>q.type==='MCQ')){
+  for(const omitted of q.choices.filter(c=>c.id!==q.answer.choiceId)){
+    const visible=q.choices.filter(c=>c.id!==omitted.id).map(c=>c.id);
+    const expected=new Set();
+    for(let a=0;a<3;a++) for(let b=0;b<2;b++){
+      const draws=[(a+.25)/3,(b+.25)/2];
+      fixed.Math.random=()=>{assert(draws.length>0);return draws.shift()};
+      fixed.window.HOJA_APPROVED_RENDERER.show({questionId:q.id,mode:'solo',omitChoiceId:omitted.id});
+      assert.equal(draws.length,0);
+      assert.deepEqual([...fixed.drawn].sort(),visible.slice().sort());
+      assert(fixed.drawn.includes(q.answer.choiceId));
+      expected.add(fixed.drawn.join(','));
+      exhaustiveCases++;
+    }
+    assert.equal(expected.size,6);
+  }
+}
+assert.equal(exhaustiveCases,378);
 assert.deepEqual(oldCount,[16,5,0]);
 for(const c of Object.values(counts))assert.deepEqual(c,[21,21,21]);
 assert.equal(JSON.stringify(bank),beforeJSON);
-console.log(JSON.stringify({result:'PASS',originalPositions:oldCount,correctPositions:counts,mcCases:21*3*4,gradedOptions:21*3*4*3,oxCases:4*2,sourceUnchanged:true,standaloneOrder:true,stableRedraw:true},null,2));
+console.log(JSON.stringify({result:'PASS',originalPositions:oldCount,correctPositions:counts,mcCases:21*3*4,exhaustiveSelected3Cases:exhaustiveCases,gradedOptions:21*3*4*3,oxCases:4*2,sourceUnchanged:true,standaloneOrder:true,stableRedraw:true},null,2));

@@ -12,13 +12,14 @@ P = Path(__file__).resolve().parent
 ap = argparse.ArgumentParser()
 ap.add_argument('package', type=Path)
 ap.add_argument('--renderer', type=Path)
+ap.add_argument('--game-source', type=Path, help='Extract the actual host from an existing Game.html without deploying it')
 ap.add_argument('--expect-bug', action='store_true')
 args = ap.parse_args()
 bank = json.loads(args.package.read_text())
 rows = bank['questions']
 mc = [r for r in rows if r['type'] == 'MULTIPLE']
 assert len(rows) == 25 and len(mc) == 21, 'Expected Charlotte runtime package'
-part = (P / 'game-trial/part-22.txt').read_text()
+part = (args.game_source or P / 'game-trial/part-22.txt').read_text()
 start = part.index('window.HOJA_UNIFIED_TRIAL_CORE=(()=>{')
 end = part.index('\n})();', start) + len('\n})();')
 core = part[start:end]
@@ -73,15 +74,15 @@ with tempfile.TemporaryDirectory() as tmp:
                           arcadeMap=resolveApprovedArcadeChoice(arcade,{type:'MC',familyKey:'Charlotte\\u0000'+row.familyId,choices,answer:hostAnswer},core);
                           b=arcadeMap.binding;
                         }
-                        // All four original choices are shuffled; pick one of six permutations
+                        // Only the selected three choices are shuffled; pick one of six permutations
                         // of visible choices deterministically, then choose RNG values producing it.
                         const ids=q.choices.map(c=>c.id);
                         const visible=ids.filter(id=>id!==b.omitChoiceId);
                         const correctId=q.answer.choiceId;
                         const distract=visible.filter(id=>id!==correctId);
                         const target=[...distract];target.splice(trial%3,0,correctId);
-                        const desired=[...target,b.omitChoiceId];
-                        const working=ids.slice();const draws=[];
+                        const desired=target;
+                        const working=visible.slice();const draws=[];
                         for(let i=working.length-1;i>0;i--){
                           const j=working.indexOf(desired[i]); if(j<0||j>i)throw Error('test permutation');
                           draws.push((j+.25)/(i+1));[working[i],working[j]]=[working[j],working[i]];

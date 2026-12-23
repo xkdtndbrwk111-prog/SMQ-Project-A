@@ -54,7 +54,7 @@ if without_display.count(mark) == 1:
 # UsageTelemetryClient.html block byte-for-byte (so the client policy file is the only source of that change).
 # 40-6BV: re-pinned after HOJA 1.5 UX fixes (was 22aa9041… 40-6BG, 1cb387c7… 40-6BF, 617f2228… before)
 # 2026-12-23: only the composed renderer's choice-order extension changed.
-ok(rc.get('rcGameSha256') == 'ecd21862eaf53b82e55370023bbfee5dd81b0beb0ef9460b7ae8f4f694ffe66e', 'RC_GAME_BEFORE_PATCHES_IS_NOT_THE_F3_3_AUDITED_GAME')
+ok(rc.get('rcGameSha256') == '405dfa1154061ffccdd0ff1d7fab3bb0592ea88957a2d8909cb66ef83db6ee40', 'RC_GAME_BEFORE_PATCHES_IS_NOT_THE_F3_3_AUDITED_GAME')
 tblock = (Path(__file__).resolve().parent / 'gas/UsageTelemetryClient.html').read_bytes().strip()
 ok(game.count(tblock) == 1 and info.get('telemetryBlockNewSha256') == hashlib.sha256(tblock).hexdigest(), 'TELEMETRY_BLOCK_IS_NOT_THE_CURRENT_CLIENT')
 gs = {f.name: f.read_text(encoding='utf-8') for f in d.glob('*.gs')}
