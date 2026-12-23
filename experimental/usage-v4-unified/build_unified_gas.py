@@ -113,11 +113,11 @@ def approved_rc_game(original_sha):
         import contextlib, io
         with contextlib.redirect_stdout(io.StringIO()): build_trial.build(game, comp)
         data = game.read_bytes()
-    if b'HOJA_TRIAL_APPROVED_HTML' not in data or any(m not in data for m in (b'hoja-ext-media-v1', b'hoja-ext-math-v1', b'hoja-ext-input-guard-v1')):
+    if b'HOJA_TRIAL_APPROVED_HTML' not in data or any(m not in data for m in (b'hoja-ext-media-v1', b'hoja-ext-math-v1', b'hoja-ext-choice-order-v1', b'hoja-ext-input-guard-v1')):
         raise SystemExit('RC_RENDERER_NOT_EMBEDDED')
     return data, {'originalSha256': original_sha, 'changedParts': changed,
                   'part14Sha256': hashlib.sha256(trial[13]).hexdigest(), 'part22Sha256': hashlib.sha256(trial[21]).hexdigest(),
-                  'bridgeSha256': info['bridgeSha256'], 'mediaExtSha256': info['extSha256'], 'mathExtSha256': info['mathExtSha256'], 'inputGuardSha256': info['inputGuardSha256'],
+                  'bridgeSha256': info['bridgeSha256'], 'mediaExtSha256': info['extSha256'], 'mathExtSha256': info['mathExtSha256'], 'inputGuardSha256': info['inputGuardSha256'], 'choiceOrderSha256': info['choiceOrderSha256'],
                   'composedRendererSha256': info['composedSha256'], 'rcGameSha256': hashlib.sha256(data).hexdigest()}
 
 def main():

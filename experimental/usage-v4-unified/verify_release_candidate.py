@@ -14,11 +14,13 @@ ok(info.get('variant') == 'release' and info.get('game') == 'approved-rc', 'NOT_
 ok(rc.get('originalSha256') == '4ac5c4efc985c4c5d08f10a4410a48d7b49070c30fb10651a0c78cec6b3ecfc6', 'ORIGINAL_SNAPSHOT_SHA')
 ok(rc.get('changedParts') == [14, 22, 23, 24], 'CHANGED_PARTS')   # 40-6BG: practice-mode control update in 23/24
 ok(rc.get('bridgeSha256') == '12b76fbbf667f3408f19059c0b0d3febd9bc471c038ddd004333ce135633b157', 'BRIDGE_SHA')
+choice_ext = Path(__file__).resolve().parent.parent / 'unified-quiz-renderer' / 'HOJA_RENDERER_CHOICE_ORDER.js'
+ok(rc.get('choiceOrderSha256') == hashlib.sha256(choice_ext.read_bytes()).hexdigest(), 'CHOICE_ORDER_SHA')
 game = (d / 'Game.html').read_bytes()
 from solo_jump_patch import verify, PATCH_SHA256
 ok(verify(game) and rc.get('soloJumpPatchSha256') == PATCH_SHA256, 'SOLO_JUMP_PATCH_MISMATCH')
 ok(hashlib.sha256(game).hexdigest() == info['patchedGameSha256'], 'GAME_SHA_MISMATCH_WITH_BUILD_REPORT')
-for marker in (b'hoja-ext-media-v1', b'hoja-ext-math-v1', b'hoja-ext-input-guard-v1', b'HOJA_TRIAL_APPROVED_HTML', b'hoja_usage_pending_v1'):
+for marker in (b'hoja-ext-media-v1', b'hoja-ext-math-v1', b'hoja-ext-choice-order-v1', b'hoja-ext-input-guard-v1', b'HOJA_TRIAL_APPROVED_HTML', b'hoja_usage_pending_v1'):
     ok(marker in game, 'MISSING_IN_GAME ' + marker.decode())
 ok(b'withFailureHandler(()=>{}).recordUsageStartU1' not in game, 'OLD_TELEMETRY_STILL_PRESENT')
 # HOJA 1.5: display-only title overlay is injected AFTER the package cache. Removing it
@@ -51,7 +53,8 @@ if without_display.count(mark) == 1:
 # Pin instead: (1) the F3-3-audited game BEFORE any patch, (2) the telemetry block in the game == the current
 # UsageTelemetryClient.html block byte-for-byte (so the client policy file is the only source of that change).
 # 40-6BV: re-pinned after HOJA 1.5 UX fixes (was 22aa9041… 40-6BG, 1cb387c7… 40-6BF, 617f2228… before)
-ok(rc.get('rcGameSha256') == '9c9c6c041463cb1a3c017f4c57e7ac11ba1dc662ce56ffba7b56cee16ff75874', 'RC_GAME_BEFORE_PATCHES_IS_NOT_THE_F3_3_AUDITED_GAME')
+# 2026-12-23: only the composed renderer's choice-order extension changed.
+ok(rc.get('rcGameSha256') == 'ecd21862eaf53b82e55370023bbfee5dd81b0beb0ef9460b7ae8f4f694ffe66e', 'RC_GAME_BEFORE_PATCHES_IS_NOT_THE_F3_3_AUDITED_GAME')
 tblock = (Path(__file__).resolve().parent / 'gas/UsageTelemetryClient.html').read_bytes().strip()
 ok(game.count(tblock) == 1 and info.get('telemetryBlockNewSha256') == hashlib.sha256(tblock).hexdigest(), 'TELEMETRY_BLOCK_IS_NOT_THE_CURRENT_CLIENT')
 gs = {f.name: f.read_text(encoding='utf-8') for f in d.glob('*.gs')}
